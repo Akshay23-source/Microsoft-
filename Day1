@@ -1,0 +1,861 @@
+# TODAY’S LEARNING — DAY 1
+
+# Microsoft SWE + AI Engineer Journey Begins
+
+# TODAY’S MISSION
+
+Today is about building your foundation correctly.
+
+By the end of today you will:
+
+* Setup complete coding environment
+* Understand programming basics deeply
+* Learn how software actually runs
+* Learn Git + GitHub
+* Write your first Python programs
+* Understand memory + execution flow
+* Begin engineering mindset
+
+---
+
+# TODAY’S SCHEDULE
+
+| Time             | Activity                    |
+| ---------------- | --------------------------- |
+| 7:00 – 8:00 AM   | Setup Python + VS Code      |
+| 8:00 – 9:00 AM   | Learn how programming works |
+| 9:00 – 10:00 AM  | Break                       |
+| 10:00 – 12:00 PM | Python basics + first code  |
+| 12:00 – 1:00 PM  | Notes + revision            |
+| 2:00 – 4:00 PM   | Git + GitHub setup          |
+| 4:00 – 5:00 PM   | Logic-building exercises    |
+| 6:00 – 7:00 PM   | AI engineering basics       |
+| 8:00 – 9:00 PM   | Interview preparation       |
+| 9:00 – 10:00 PM  | Revision + GitHub push      |
+
+---
+
+# SECTION 1 — HOW PROGRAMMING ACTUALLY WORKS
+
+Most beginners skip this.
+
+That is why they struggle later.
+
+You won’t.
+
+---
+
+# WHAT HAPPENS WHEN YOU RUN CODE?
+
+Example:
+
+```python id="o9xjz4"
+print("Hello")
+```
+
+---
+
+# INTERNAL FLOW
+
+```text id="c5o42z"
+1. You write code
+↓
+2. Python interpreter reads code
+↓
+3. Converts to machine-understandable instructions
+↓
+4. CPU executes instructions
+↓
+5. Output displayed on screen
+```
+
+---
+
+# WHAT IS PYTHON?
+
+Python is:
+
+# High-Level Programming Language
+
+Meaning:
+Humans can read it easily.
+
+Unlike machine language:
+
+```text id="2rpn2k"
+101010101010
+```
+
+---
+
+# WHY COMPANIES USE PYTHON
+
+| Reason         | Explanation             |
+| -------------- | ----------------------- |
+| Simple syntax  | Faster development      |
+| Huge libraries | AI + Web + Automation   |
+| Readability    | Easy team collaboration |
+| AI dominance   | Used heavily in AI/ML   |
+
+Microsoft itself uses Python heavily in AI.
+
+---
+
+# WHAT IS AN INTERPRETER?
+
+Python uses:
+
+# Interpreter
+
+Meaning:
+Code executes line-by-line.
+
+---
+
+# EXAMPLE
+
+```python id="zc1fca"
+print("A")
+print("B")
+```
+
+Execution:
+
+```text id="6vywhn"
+Line 1 executes
+↓
+Output A
+↓
+Line 2 executes
+↓
+Output B
+```
+
+---
+
+# COMPILER VS INTERPRETER
+
+| Compiler                      | Interpreter            |
+| ----------------------------- | ---------------------- |
+| Entire code compiled together | Line-by-line execution |
+| Faster execution              | Easier debugging       |
+| Example: C++                  | Example: Python        |
+
+---
+
+# SECTION 2 — INSTALLATIONS
+
+# 1. INSTALL PYTHON
+
+## Download:
+
+[Python Official Download](https://www.python.org/downloads/?utm_source=chatgpt.com)
+
+---
+
+# IMPORTANT
+
+While installing:
+✔ Tick:
+
+```text id="cnf7va"
+Add Python to PATH
+```
+
+---
+
+# WHAT IS PATH?
+
+PATH tells operating system:
+
+```text id="wby5e5"
+Where Python is installed.
+```
+
+So terminal can run:
+
+```bash id="mbg8mh"
+python
+```
+
+from anywhere.
+
+---
+
+# VERIFY INSTALLATION
+
+Open terminal:
+
+```bash id="hcrlqv"
+python --version
+```
+
+Expected:
+
+```text id="rl7o16"
+Python 3.x.x
+```
+
+---
+
+# 2. INSTALL VS CODE
+
+[VS Code Download](https://code.visualstudio.com/?utm_source=chatgpt.com)
+
+---
+
+# WHAT IS VS CODE?
+
+VS Code =
+
+# IDE / Code Editor
+
+Used for:
+
+* writing code
+* debugging
+* extensions
+* projects
+
+---
+
+# INSTALL EXTENSIONS
+
+Search inside Extensions tab:
+
+| Extension          | Purpose           |
+| ------------------ | ----------------- |
+| Python             | Python support    |
+| Pylance            | Smart suggestions |
+| GitLens            | Git integration   |
+| Prettier           | Formatting        |
+| ES7 React Snippets | React shortcuts   |
+
+---
+
+# SECTION 3 — YOUR FIRST PROGRAM
+
+Create file:
+
+```text id="nkprqy"
+hello.py
+```
+
+---
+
+# CODE
+
+```python id="gbk7vr"
+print("Hello Microsoft")
+```
+
+---
+
+# LINE-BY-LINE DEEP EXPLANATION
+
+---
+
+## print()
+
+Built-in Python function.
+
+Purpose:
+
+```text id="lj4d5j"
+Display output on screen.
+```
+
+---
+
+# WHAT IS A FUNCTION?
+
+Function =
+
+# reusable block of code
+
+Example:
+
+```text id="gwfg8l"
+Microwave
+```
+
+You press button → task happens.
+
+Same idea.
+
+---
+
+## ("Hello Microsoft")
+
+This is:
+
+# String
+
+Strings store text.
+
+---
+
+# EXECUTION FLOW
+
+```text id="tt6mce"
+Python interpreter sees print()
+↓
+Evaluates string
+↓
+Sends output to terminal
+↓
+Displays:
+Hello Microsoft
+```
+
+---
+
+# RUNNING PROGRAM
+
+Terminal command:
+
+```bash id="hfsc0o"
+python hello.py
+```
+
+---
+
+# SECTION 4 — VARIABLES
+
+# WHAT IS VARIABLE?
+
+Variable =
+
+# named memory container
+
+Example:
+
+```python id="e8h4eu"
+name = "Akshay"
+```
+
+---
+
+# MEMORY UNDERSTANDING
+
+Internally:
+
+```text id="c4kx6d"
+Memory Address → "Akshay"
+↓
+Variable name points to memory
+```
+
+---
+
+# VARIABLES STORE:
+
+* usernames
+* passwords
+* scores
+* messages
+* AI outputs
+
+Everything in apps.
+
+---
+
+# VARIABLE RULES
+
+Correct:
+
+```python id="g25k3v"
+user_name = "Akshay"
+```
+
+Wrong:
+
+```python id="wdt6i8"
+1name = "Akshay"
+```
+
+Because variables cannot start with numbers.
+
+---
+
+# SECTION 5 — DATA TYPES
+
+# MAIN DATA TYPES
+
+| Type  | Example | Usage       |
+| ----- | ------- | ----------- |
+| int   | 10      | Numbers     |
+| float | 10.5    | Decimal     |
+| str   | "hello" | Text        |
+| bool  | True    | Conditions  |
+| list  | [1,2,3] | Collections |
+
+---
+
+# EXAMPLE CODE
+
+```python id="q41mtx"
+age = 21
+height = 5.9
+name = "Akshay"
+is_student = True
+```
+
+---
+
+# LINE-BY-LINE EXPLANATION
+
+---
+
+## age = 21
+
+Integer object created in memory.
+
+---
+
+## height = 5.9
+
+Float object created.
+
+Used when decimals needed.
+
+---
+
+## is_student = True
+
+Boolean value.
+
+Used in:
+
+* login systems
+* authentication
+* AI decision systems
+
+---
+
+# SECTION 6 — INPUT OUTPUT
+
+# TAKING INPUT
+
+```python id="ncbf23"
+name = input("Enter your name: ")
+```
+
+---
+
+# INTERNAL FLOW
+
+```text id="k3cz71"
+Program pauses
+↓
+Waits for user typing
+↓
+Stores entered value
+↓
+Returns string
+```
+
+---
+
+# IMPORTANT CONCEPT
+
+input() ALWAYS returns string.
+
+Even:
+
+```text id="d5r56q"
+25
+```
+
+becomes:
+
+```text id="f8p4t4"
+"25"
+```
+
+---
+
+# TYPE CONVERSION
+
+```python id="qfmnrs"
+age = int(input("Enter age: "))
+```
+
+---
+
+# FLOW
+
+```text id="sqwq5d"
+User enters "21"
+↓
+input() receives string
+↓
+int() converts string → integer
+↓
+Stored in age
+```
+
+---
+
+# PRACTICE TASK
+
+Create program:
+
+```text id="yxw48g"
+Ask user:
+- name
+- age
+
+Print:
+Hello Akshay, you are 21 years old.
+```
+
+---
+
+# SECTION 7 — LOGIC BUILDING
+
+# PROBLEM 1
+
+# EVEN OR ODD
+
+```python id="1j3jlwm"
+num = int(input("Enter number: "))
+
+if num % 2 == 0:
+    print("Even")
+else:
+    print("Odd")
+```
+
+---
+
+# DEEP EXPLANATION
+
+---
+
+## %
+
+Modulo operator.
+
+Returns remainder.
+
+Example:
+
+```python id="y4lpk5"
+10 % 2 = 0
+```
+
+---
+
+# WHY EVEN CHECK WORKS?
+
+Even numbers divide completely by 2.
+
+So:
+
+```python id="wm5r2o"
+remainder == 0
+```
+
+means even.
+
+---
+
+# IF CONDITION FLOW
+
+```text id="b0tcnf"
+Condition true?
+↓
+YES → Even
+NO → Odd
+```
+
+---
+
+# TIME COMPLEXITY
+
+Constant operations:
+
+# O(1)
+
+---
+
+# SECTION 8 — GIT + GITHUB
+
+# WHY GIT EXISTS?
+
+Software teams need:
+
+* version tracking
+* backup
+* collaboration
+
+Git solves this.
+
+Microsoft engineers use Git daily.
+
+---
+
+# GIT BASIC COMMANDS
+
+---
+
+# git init
+
+```bash id="jlwm5j"
+git init
+```
+
+Creates git repository.
+
+---
+
+# git add .
+
+```bash id="4b4tsp"
+git add .
+```
+
+Adds files for tracking.
+
+---
+
+# git commit
+
+```bash id="cgrr5v"
+git commit -m "Day 1 completed"
+```
+
+Creates checkpoint/save point.
+
+---
+
+# git push
+
+Uploads code to GitHub.
+
+---
+
+# SECTION 9 — AI ENGINEERING BASICS
+
+# WHAT IS AI?
+
+AI =
+
+# systems that simulate intelligent behavior
+
+Examples:
+
+* ChatGPT
+* Gemini
+* Recommendation systems
+* Voice assistants
+
+---
+
+# WHAT IS AN LLM?
+
+LLM =
+
+# Large Language Model
+
+Trained on huge text data.
+
+Learns:
+
+* patterns
+* language
+* reasoning
+
+---
+
+# HOW CHATGPT WORKS (SIMPLE)
+
+```text id="1qxqx5"
+Input text
+↓
+Model predicts next words
+↓
+Generates response
+```
+
+---
+
+# WHY THIS MATTERS FOR YOU
+
+Future SWE roles require:
+
+* AI integration
+* API usage
+* automation
+* AI-assisted development
+
+---
+
+# SECTION 10 — INTERVIEW PREP
+
+# QUESTIONS + ANSWERS
+
+---
+
+# Q1. What is Python?
+
+## Answer:
+
+Python is a high-level interpreted programming language known for readability and simplicity.
+
+---
+
+# Q2. What is variable?
+
+## Answer:
+
+A variable is a named memory location used to store data during program execution.
+
+---
+
+# Q3. Difference between compiler and interpreter?
+
+| Compiler                | Interpreter            |
+| ----------------------- | ---------------------- |
+| Entire program compiled | Line-by-line execution |
+| Faster                  | Easier debugging       |
+
+---
+
+# SECTION 11 — PRACTICE QUESTIONS
+
+# THEORY
+
+1. Why is Python called interpreted language?
+2. Why input() returns string?
+3. Why variables important?
+4. Difference between int and float?
+
+---
+
+# CODING
+
+1. Calculator
+2. Swap 2 numbers
+3. Area of circle
+4. Simple interest
+5. Odd/even checker
+
+---
+
+# SECTION 12 — MINI PROJECT
+
+# STUDENT INFORMATION SYSTEM
+
+---
+
+# REQUIREMENTS
+
+Program should:
+
+* ask name
+* ask age
+* ask marks
+* print result
+
+---
+
+# SAMPLE OUTPUT
+
+```text id="az4yjlwm"
+Enter name: Akshay
+Enter age: 21
+Enter marks: 95
+
+Akshay scored 95 marks
+```
+
+---
+
+# PROJECT TASKS
+
+| Step | Task                   |
+| ---- | ---------------------- |
+| 1    | Create Python file     |
+| 2    | Take inputs            |
+| 3    | Store variables        |
+| 4    | Print formatted output |
+| 5    | Push to GitHub         |
+
+---
+
+# SECTION 13 — REVISION TASKS
+
+Before sleeping revise:
+
+* variables
+* data types
+* input/output
+* modulo
+* if else
+* Git basics
+
+---
+
+# SECTION 14 — PROGRESS TRACKING
+
+| Topic          | Status |
+| -------------- | ------ |
+| Python Setup   | ⬜      |
+| VS Code Setup  | ⬜      |
+| First Program  | ⬜      |
+| Variables      | ⬜      |
+| Data Types     | ⬜      |
+| Input Output   | ⬜      |
+| Logic Building | ⬜      |
+| Git Basics     | ⬜      |
+| AI Intro       | ⬜      |
+
+---
+
+# TODAY’S RESOURCES
+
+## Python Full Course
+
+[Python for Beginners (Mosh)](https://www.youtube.com/watch?v=_uQrJ0TkZlc&utm_source=chatgpt.com)
+
+## Git & GitHub
+
+[Git and GitHub Crash Course](https://www.youtube.com/watch?v=Ez8F0nW6S-w&utm_source=chatgpt.com)
+
+## VS Code Setup
+
+[VS Code Tutorial](https://www.youtube.com/watch?v=WPqXP_kLzpo&utm_source=chatgpt.com)
+
+## LeetCode
+
+[LeetCode Official Website](https://leetcode.com/?utm_source=chatgpt.com)
+
+
+
+
+
+
+
+Program 1
+print("Hello Microsoft")
+
+Program 2
+name = input("Enter your name: ")
+age = int(input("Enter your age: "))
+
+print("Hello", name)
+print("You are", age, "years old")
+
+
+Program 3
+
+Even/Odd checker.
+
+num = int(input("Enter number: "))
+
+if num % 2 == 0:
+    print("Even")
+else:
+    print("Odd")
