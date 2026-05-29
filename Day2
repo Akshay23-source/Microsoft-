@@ -1,0 +1,595 @@
+
+
+### 🎯 Today's Goal
+
+By the end of today, you should be able to:
+
+* Understand **variables** deeply
+* Master **data types**
+* Learn **operators**
+* Understand **input/output**
+* Learn **if-else conditions**
+* Build logical thinking
+* Solve your first DSA-style logic problems
+* Complete one mini project
+
+---
+
+# ⏰ Today's Schedule
+
+| Time           | Activity                    |
+| -------------- | --------------------------- |
+| 7:00–9:00 AM   | Variables + Data Types      |
+| 9:00–10:00 AM  | Break                       |
+| 10:00–12:00 PM | Operators + Input/Output    |
+| 12:00–1:00 PM  | Notes + Revision            |
+| 2:00–4:00 PM   | Conditions (if, elif, else) |
+| 4:00–5:00 PM   | Logic Building Problems     |
+| 6:00–7:00 PM   | DSA Introduction            |
+| 8:00–9:00 PM   | Interview Questions         |
+| 9:00–10:00 PM  | Revision + GitHub Push      |
+
+---
+
+# 1️⃣ VARIABLES (DEEP UNDERSTANDING)
+
+## What is a Variable?
+
+A variable is a name given to a memory location.
+
+Example:
+
+```python
+name = "Akshay"
+```
+
+---
+
+### What happens internally?
+
+```python
+name = "Akshay"
+```
+
+Step 1:
+Python creates string object:
+
+```text
+"Akshay"
+```
+
+Step 2:
+Memory allocated:
+
+```text
+Address: 1001
+Value: Akshay
+```
+
+Step 3:
+Variable points to memory:
+
+```text
+name → 1001
+```
+
+---
+
+## Real-Life Example
+
+Imagine:
+
+```text
+Cup = Variable
+Water = Data
+```
+
+Cup stores water.
+
+Variable stores data.
+
+---
+
+# 2️⃣ DATA TYPES
+
+## Why Data Types Exist
+
+Computer must know:
+
+```text
+What kind of data is stored?
+```
+
+Example:
+
+```python
+age = 21
+```
+
+Python knows:
+
+```text
+Integer
+```
+
+---
+
+## Main Types
+
+```python
+age = 21
+height = 5.9
+name = "Akshay"
+is_student = True
+```
+
+| Data Type | Meaning        |
+| --------- | -------------- |
+| int       | Whole Number   |
+| float     | Decimal Number |
+| str       | Text           |
+| bool      | True/False     |
+
+---
+
+## Check Data Type
+
+```python
+print(type(age))
+```
+
+Output:
+
+```python
+<class 'int'>
+```
+
+---
+
+# 3️⃣ OPERATORS
+
+## Arithmetic Operators
+
+```python
+a = 10
+b = 5
+```
+
+### Addition
+
+```python
+print(a + b)
+```
+
+Output:
+
+```python
+15
+```
+
+---
+
+### Subtraction
+
+```python
+print(a - b)
+```
+
+Output:
+
+```python
+5
+```
+
+---
+
+### Multiplication
+
+```python
+print(a * b)
+```
+
+Output:
+
+```python
+50
+```
+
+---
+
+### Division
+
+```python
+print(a / b)
+```
+
+Output:
+
+```python
+2.0
+```
+
+---
+
+### Modulus
+
+```python
+print(a % b)
+```
+
+Output:
+
+```python
+0
+```
+
+---
+
+## Why Modulus Important?
+
+Used in:
+
+* Even/Odd checking
+* Hashing
+* DSA
+* Cryptography
+
+---
+
+# 4️⃣ INPUT & OUTPUT
+
+## Input
+
+```python
+name = input("Enter name: ")
+```
+
+Program waits.
+
+User enters:
+
+```text
+Akshay
+```
+
+Stored inside variable.
+
+---
+
+## Output
+
+```python
+print(name)
+```
+
+Output:
+
+```text
+Akshay
+```
+
+---
+
+## Important
+
+Input always returns:
+
+```text
+String
+```
+
+Even if user enters:
+
+```text
+21
+```
+
+It becomes:
+
+```text
+"21"
+```
+
+---
+
+## Convert to Integer
+
+```python
+age = int(input("Enter age: "))
+```
+
+---
+
+# 5️⃣ CONDITIONS
+
+## Why Conditions Exist?
+
+Programs make decisions.
+
+Examples:
+
+* Login
+* ATM
+* Microsoft Teams
+* YouTube recommendations
+
+---
+
+## IF Statement
+
+```python
+age = 20
+
+if age >= 18:
+    print("Adult")
+```
+
+---
+
+### Execution
+
+```text
+20 >= 18
+True
+```
+
+Output:
+
+```text
+Adult
+```
+
+---
+
+# IF ELSE
+
+```python
+age = 15
+
+if age >= 18:
+    print("Adult")
+else:
+    print("Minor")
+```
+
+---
+
+# IF ELIF ELSE
+
+```python
+marks = 85
+
+if marks >= 90:
+    print("A")
+elif marks >= 75:
+    print("B")
+else:
+    print("C")
+```
+
+---
+
+# 6️⃣ DSA FOUNDATION
+
+## What is DSA?
+
+DSA =
+
+```text
+Data Structures + Algorithms
+```
+
+Companies use DSA because:
+
+```text
+Better thinking
+Better coding
+Better optimization
+```
+
+---
+
+## First DSA Problem
+
+### Find Largest Number
+
+```python
+nums = [3, 8, 2, 10, 5]
+
+largest = nums[0]
+
+for num in nums:
+    if num > largest:
+        largest = num
+
+print(largest)
+```
+
+---
+
+### Dry Run
+
+| Current Number | Largest |
+| -------------- | ------- |
+| 3              | 3       |
+| 8              | 8       |
+| 2              | 8       |
+| 10             | 10      |
+| 5              | 10      |
+
+Output:
+
+```text
+10
+```
+
+---
+
+## Time Complexity
+
+Loop runs n times:
+
+```text
+O(n)
+```
+
+---
+
+# 7️⃣ MINI PROJECT
+
+## Student Grade Calculator
+
+Requirements:
+
+```text
+Input Name
+Input Marks
+
+90+ → A
+75+ → B
+60+ → C
+Below → Fail
+```
+
+---
+
+### Solution
+
+```python
+name = input("Enter Name: ")
+marks = int(input("Enter Marks: "))
+
+if marks >= 90:
+    grade = "A"
+elif marks >= 75:
+    grade = "B"
+elif marks >= 60:
+    grade = "C"
+else:
+    grade = "Fail"
+
+print(name, "Grade:", grade)
+```
+
+---
+
+# 8️⃣ AI ENGINEERING CONCEPT
+
+## What is Prompt Engineering?
+
+Prompt:
+
+```text
+Instruction given to AI.
+```
+
+Example:
+
+Bad Prompt:
+
+```text
+Teach Python
+```
+
+Good Prompt:
+
+```text
+Teach Python variables from beginner level with examples and interview questions.
+```
+
+---
+
+### Why Important?
+
+AI Engineers spend a lot of time writing:
+
+* Better prompts
+* Better instructions
+* Better workflows
+
+---
+
+# 9️⃣ MICROSOFT INTERVIEW QUESTIONS
+
+### Q1 What is a variable?
+
+Answer:
+
+A variable is a named memory location used to store data during program execution.
+
+---
+
+### Q2 Difference between int and float?
+
+Answer:
+
+| int           | float           |
+| ------------- | --------------- |
+| Whole numbers | Decimal numbers |
+
+---
+
+### Q3 What is if statement?
+
+Answer:
+
+An if statement allows a program to make decisions based on conditions.
+
+---
+
+# 🔟 PRACTICE QUESTIONS
+
+## Theory
+
+1. Why do variables exist?
+2. What is memory allocation?
+3. Difference between int and str?
+4. Why input returns string?
+
+---
+
+## Coding
+
+1. Even/Odd Checker
+2. Largest among 3 numbers
+3. Calculator
+4. Grade Calculator
+5. Area of Circle
+
+---
+
+# 📝 REVISION TASK
+
+Revise:
+
+✅ Variables
+✅ Data Types
+✅ Operators
+✅ Input/Output
+✅ Conditions
+✅ Largest Number Logic
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic        | Status |
+| ------------ | ------ |
+| Python Setup | ✅      |
+| Variables    | ✅      |
+| Data Types   | ✅      |
+| Operators    | ✅      |
+| Input/Output | ✅      |
+| Conditions   | ✅      |
+| DSA Intro    | ✅      |
+| Mini Project | ⬜      |
+| GitHub Push  | ⬜      |
+
+### Today's Deliverables
+
+1. Complete all 5 coding exercises.
+2. Complete Grade Calculator project.
+3. Push all code to GitHub repository:
+   `Microsoft-Day-2`
+4. Spend at least **30 minutes understanding the code**, not just typing it.
+
