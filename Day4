@@ -1,0 +1,616 @@
+# 📅 TODAY'S LEARNING — DAY 4
+
+## Microsoft SWE + AI Engineer Preparation
+
+**Date: 31 May 2026**
+
+---
+
+# 🎯 DAY 4 GOAL
+
+Today you will learn:
+
+✅ Strings (Deep Understanding)
+✅ String Operations
+✅ String Traversal
+✅ String Algorithms Basics
+✅ Time Complexity Introduction
+✅ DSA: Reverse String & Palindrome
+✅ Python Built-in Functions
+✅ AI Concept: Prompt Engineering Fundamentals
+✅ Mini Project
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time           | Activity            |
+| -------------- | ------------------- |
+| 7:00–9:00 AM   | Strings Theory      |
+| 10:00–12:00 PM | String Operations   |
+| 2:00–4:00 PM   | DSA String Problems |
+| 4:00–5:00 PM   | Complexity Basics   |
+| 6:00–7:00 PM   | Mini Project        |
+| 8:00–9:00 PM   | AI Concepts         |
+| 9:00–10:00 PM  | Revision + GitHub   |
+
+---
+
+# 1️⃣ STRINGS
+
+## What is a String?
+
+A string is a sequence of characters.
+
+Example:
+
+```python
+name = "Akshay"
+```
+
+---
+
+# MEMORY REPRESENTATION
+
+```text
+Index:  0 1 2 3 4 5
+Value:  A k s h a y
+```
+
+Each character has an index.
+
+---
+
+# ACCESSING CHARACTERS
+
+```python
+name = "Akshay"
+
+print(name[0])
+```
+
+Output:
+
+```text
+A
+```
+
+---
+
+# LINE-BY-LINE EXPLANATION
+
+```python
+name[0]
+```
+
+Python:
+
+```text
+Go to index 0
+Return character stored there
+```
+
+Output:
+
+```text
+A
+```
+
+---
+
+# NEGATIVE INDEXING
+
+```python
+name = "Akshay"
+
+print(name[-1])
+```
+
+Output:
+
+```text
+y
+```
+
+---
+
+# WHY?
+
+Negative indexing starts from end.
+
+```text
+A  k  s  h  a  y
+0  1  2  3  4  5
+
+-6 -5 -4 -3 -2 -1
+```
+
+---
+
+# 2️⃣ STRING OPERATIONS
+
+## LENGTH
+
+```python
+name = "Akshay"
+
+print(len(name))
+```
+
+Output:
+
+```text
+6
+```
+
+---
+
+## UPPERCASE
+
+```python
+print(name.upper())
+```
+
+Output:
+
+```text
+AKSHAY
+```
+
+---
+
+## LOWERCASE
+
+```python
+print(name.lower())
+```
+
+Output:
+
+```text
+akshay
+```
+
+---
+
+## REPLACE
+
+```python
+print(name.replace("Akshay","Microsoft"))
+```
+
+Output:
+
+```text
+Microsoft
+```
+
+---
+
+# 3️⃣ STRING TRAVERSAL
+
+## LOOPING THROUGH STRING
+
+```python
+name = "Akshay"
+
+for char in name:
+    print(char)
+```
+
+---
+
+# DRY RUN
+
+| Iteration | char |
+| --------- | ---- |
+| 1         | A    |
+| 2         | k    |
+| 3         | s    |
+| 4         | h    |
+| 5         | a    |
+| 6         | y    |
+
+---
+
+# OUTPUT
+
+```text
+A
+k
+s
+h
+a
+y
+```
+
+---
+
+# 4️⃣ SLICING
+
+Very important for interviews.
+
+```python
+name = "Akshay"
+
+print(name[0:3])
+```
+
+Output:
+
+```text
+Aks
+```
+
+---
+
+# INTERNAL WORKING
+
+```text
+Start = 0
+End = 3 (excluded)
+
+Take:
+0
+1
+2
+```
+
+---
+
+# 5️⃣ DSA PROBLEM
+
+# REVERSE STRING
+
+Input:
+
+```text
+hello
+```
+
+Output:
+
+```text
+olleh
+```
+
+---
+
+# METHOD 1
+
+```python
+word = "hello"
+
+print(word[::-1])
+```
+
+---
+
+# EXPLANATION
+
+```python
+[start:end:step]
+```
+
+Step = -1
+
+Meaning:
+
+```text
+Move backwards
+```
+
+---
+
+# METHOD 2 (INTERVIEW METHOD)
+
+```python
+word = "hello"
+
+reversed_word = ""
+
+for char in word:
+    reversed_word = char + reversed_word
+
+print(reversed_word)
+```
+
+---
+
+# DRY RUN
+
+| char | reversed_word |
+| ---- | ------------- |
+| h    | h             |
+| e    | eh            |
+| l    | leh           |
+| l    | lleh          |
+| o    | olleh         |
+
+---
+
+# TIME COMPLEXITY
+
+f(n)=n
+
+O(n)
+
+---
+
+# 6️⃣ DSA PROBLEM
+
+# PALINDROME CHECK
+
+Palindrome:
+
+```text
+madam
+```
+
+Reverse:
+
+```text
+madam
+```
+
+Same.
+
+Therefore palindrome.
+
+---
+
+# SOLUTION
+
+```python
+word = input("Enter word: ")
+
+if word == word[::-1]:
+    print("Palindrome")
+else:
+    print("Not Palindrome")
+```
+
+---
+
+# INTERVIEW THINKING
+
+Interviewer checks:
+
+* String understanding
+* Logic building
+* Complexity awareness
+
+---
+
+# 7️⃣ TIME COMPLEXITY INTRODUCTION
+
+## What is Time Complexity?
+
+Measures how algorithm grows with input size.
+
+---
+
+# O(1)
+
+```python
+print(nums[0])
+```
+
+Constant time.
+
+---
+
+# O(n)
+
+```python
+for num in nums:
+    print(num)
+```
+
+Runs n times.
+
+---
+
+# WHY IMPORTANT?
+
+Microsoft cares about:
+
+```text
+Optimization
+Efficiency
+Scalability
+```
+
+Not just correct answers.
+
+---
+
+# 8️⃣ MINI PROJECT
+
+# PASSWORD STRENGTH CHECKER
+
+Requirements:
+
+Input password.
+
+Check:
+
+* Length ≥ 8
+* Contains digit
+* Contains uppercase letter
+
+---
+
+# EXAMPLE
+
+Input:
+
+```text
+Akshay123
+```
+
+Output:
+
+```text
+Strong Password
+```
+
+---
+
+# LOGIC HINT
+
+Use:
+
+```python
+len()
+isdigit()
+isupper()
+```
+
+---
+
+# 9️⃣ AI ENGINEERING CONCEPT
+
+# PROMPT ENGINEERING
+
+Prompt:
+
+Instruction given to AI.
+
+---
+
+# BAD PROMPT
+
+```text
+Teach Python
+```
+
+---
+
+# GOOD PROMPT
+
+```text
+Teach Python strings from beginner to advanced with examples, interview questions and projects.
+```
+
+---
+
+# WHY IMPORTANT?
+
+Better prompts →
+
+Better outputs.
+
+Modern AI engineers spend huge time designing prompts.
+
+---
+
+# 🔟 MICROSOFT INTERVIEW QUESTIONS
+
+## Q1. What is a string?
+
+Answer:
+
+A string is a sequence of characters stored in a specific order.
+
+---
+
+## Q2. Difference between list and string?
+
+| String    | List     |
+| --------- | -------- |
+| Immutable | Mutable  |
+| Text data | Any data |
+
+---
+
+## Q3. What is slicing?
+
+Answer:
+
+Extracting a portion of a sequence using indexes.
+
+---
+
+## Q4. What is palindrome?
+
+Answer:
+
+A word or sequence that reads the same forward and backward.
+
+---
+
+# PRACTICE QUESTIONS
+
+## Theory
+
+1. Why are strings immutable?
+2. Difference between upper() and lower()?
+3. What is slicing?
+4. What is O(n)?
+
+---
+
+## Coding
+
+1. Count vowels in string
+2. Reverse string
+3. Check palindrome
+4. Count words in sentence
+5. Find longest word
+
+---
+
+# REVISION TASK
+
+Revise:
+
+✅ Variables
+✅ Data Types
+✅ Input/Output
+✅ Conditions
+✅ Loops
+✅ Functions
+✅ Lists
+✅ Strings
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic            | Status |
+| ---------------- | ------ |
+| Python Basics    | ✅      |
+| Variables        | ✅      |
+| Conditions       | ✅      |
+| Loops            | ✅      |
+| Functions        | ✅      |
+| Lists            | ✅      |
+| Strings          | ✅      |
+| DSA Strings      | ✅      |
+| Complexity Intro | ✅      |
+| Mini Project     | ⬜      |
+| GitHub Push      | ⬜      |
+
+---
+
+# TODAY'S DELIVERABLES
+
+1. Complete Reverse String program.
+2. Complete Palindrome Checker.
+3. Build Password Strength Checker.
+4. Push code to GitHub repository:
+
+```text
+Microsoft-Day-4
+```
+
+5. Write notes on:
+
+   * Strings
+   * Slicing
+   * Time Complexity O(1) and O(n)
+
+🚀 **Journey Status: Day 4/150**
+
+
