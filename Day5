@@ -1,0 +1,664 @@
+# 📅 TODAY'S LEARNING — DAY 5
+
+## Microsoft SWE + AI Engineer Preparation
+
+**Date: 1 June 2026**
+
+---
+
+# 🎯 DAY 5 GOAL
+
+Today you will learn:
+
+✅ Dictionaries (Hash Maps)
+✅ Sets
+✅ Hashing Fundamentals
+✅ Why Microsoft Loves Hash Tables
+✅ DSA: Two Sum Problem
+✅ DSA: Frequency Counter
+✅ Python Dictionary Methods
+✅ AI Concept: APIs & AI Applications
+✅ Mini Project
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time           | Activity          |
+| -------------- | ----------------- |
+| 7:00–9:00 AM   | Dictionaries      |
+| 10:00–12:00 PM | Sets              |
+| 2:00–4:00 PM   | Hashing & DSA     |
+| 4:00–5:00 PM   | Two Sum Problem   |
+| 6:00–7:00 PM   | Mini Project      |
+| 8:00–9:00 PM   | AI Concepts       |
+| 9:00–10:00 PM  | Revision + GitHub |
+
+---
+
+# 1️⃣ DICTIONARIES (MOST IMPORTANT PYTHON DATA STRUCTURE)
+
+## What is a Dictionary?
+
+Dictionary stores data as:
+
+```text
+Key → Value
+```
+
+Example:
+
+```python
+student = {
+    "name": "Akshay",
+    "age": 21,
+    "branch": "CSE"
+}
+```
+
+---
+
+# REAL-WORLD EXAMPLE
+
+Imagine:
+
+```text
+USN      → Student Data
+Email    → User Account
+Username → Profile
+```
+
+Microsoft services use structures similar to dictionaries millions of times every second.
+
+---
+
+# MEMORY REPRESENTATION
+
+```text
+"name"   → "Akshay"
+"age"    → 21
+"branch" → "CSE"
+```
+
+---
+
+# ACCESSING VALUES
+
+```python
+student = {
+    "name": "Akshay",
+    "age": 21
+}
+
+print(student["name"])
+```
+
+Output:
+
+```text
+Akshay
+```
+
+---
+
+# LINE-BY-LINE EXPLANATION
+
+```python
+student["name"]
+```
+
+Python:
+
+```text
+1. Search key "name"
+2. Find matching entry
+3. Return value
+```
+
+---
+
+# ADD NEW DATA
+
+```python
+student["college"] = "XYZ"
+```
+
+Dictionary becomes:
+
+```python
+{
+    "name":"Akshay",
+    "age":21,
+    "college":"XYZ"
+}
+```
+
+---
+
+# UPDATE VALUE
+
+```python
+student["age"] = 22
+```
+
+---
+
+# DELETE VALUE
+
+```python
+del student["age"]
+```
+
+---
+
+# WHY DICTIONARIES ARE POWERFUL
+
+Finding a key is usually:
+
+# O(1)
+
+Constant time.
+
+Microsoft interviews love questions involving dictionaries.
+
+---
+
+# 2️⃣ SETS
+
+## What is a Set?
+
+A collection of unique elements.
+
+Example:
+
+```python
+nums = {1,2,3,4}
+```
+
+---
+
+# DUPLICATES REMOVED
+
+```python
+nums = {1,1,1,2,2,3}
+
+print(nums)
+```
+
+Output:
+
+```text
+{1,2,3}
+```
+
+---
+
+# WHY SETS EXIST
+
+Suppose:
+
+```text
+1 million usernames
+```
+
+Need to quickly check:
+
+```text
+Does username exist?
+```
+
+Set is perfect.
+
+---
+
+# CHECK EXISTENCE
+
+```python
+users = {"akshay","microsoft","python"}
+
+print("akshay" in users)
+```
+
+Output:
+
+```text
+True
+```
+
+---
+
+# TIME COMPLEXITY
+
+Checking existence:
+
+# O(1)
+
+Very fast.
+
+---
+
+# 3️⃣ HASHING (VERY IMPORTANT)
+
+## What is Hashing?
+
+Hashing converts data into a unique location.
+
+Think:
+
+```text
+Roll Number
+↓
+Locker Number
+```
+
+Instead of searching all lockers,
+go directly.
+
+---
+
+# WHY HASHING MATTERS
+
+Used in:
+
+* Databases
+* Search Engines
+* Authentication
+* Caching
+* AI Systems
+
+---
+
+# INTERVIEW GOLDEN RULE
+
+Whenever question says:
+
+```text
+Find quickly
+Count frequency
+Check duplicates
+```
+
+Think:
+
+# Dictionary / HashMap
+
+---
+
+# 4️⃣ DSA PROBLEM — FREQUENCY COUNTER
+
+Input:
+
+```python
+nums = [1,2,1,3,2,1]
+```
+
+Output:
+
+```python
+{
+ 1:3,
+ 2:2,
+ 3:1
+}
+```
+
+---
+
+# SOLUTION
+
+```python
+nums = [1,2,1,3,2,1]
+
+freq = {}
+
+for num in nums:
+
+    if num in freq:
+        freq[num] += 1
+
+    else:
+        freq[num] = 1
+
+print(freq)
+```
+
+---
+
+# DRY RUN
+
+| num | freq          |
+| --- | ------------- |
+| 1   | {1:1}         |
+| 2   | {1:1,2:1}     |
+| 1   | {1:2,2:1}     |
+| 3   | {1:2,2:1,3:1} |
+| 2   | {1:2,2:2,3:1} |
+| 1   | {1:3,2:2,3:1} |
+
+---
+
+# TIME COMPLEXITY
+
+Loop through array once:
+
+# O(n)
+
+---
+
+# 5️⃣ MICROSOFT FAVORITE PROBLEM
+
+# TWO SUM
+
+Input:
+
+```python
+nums = [2,7,11,15]
+target = 9
+```
+
+Output:
+
+```text
+[0,1]
+```
+
+Because:
+
+```text
+2 + 7 = 9
+```
+
+---
+
+# BRUTE FORCE
+
+```python
+for i in range(len(nums)):
+    for j in range(i+1,len(nums)):
+        if nums[i] + nums[j] == target:
+            return [i,j]
+```
+
+Complexity:
+
+```text
+O(n²)
+```
+
+Bad.
+
+---
+
+# OPTIMIZED HASHMAP SOLUTION
+
+```python
+nums = [2,7,11,15]
+target = 9
+
+seen = {}
+
+for i,num in enumerate(nums):
+
+    complement = target - num
+
+    if complement in seen:
+        print([seen[complement], i])
+
+    seen[num] = i
+```
+
+---
+
+# DRY RUN
+
+### Iteration 1
+
+```text
+num = 2
+complement = 7
+
+seen = {2:0}
+```
+
+---
+
+### Iteration 2
+
+```text
+num = 7
+complement = 2
+
+2 exists in seen
+```
+
+Answer:
+
+```text
+[0,1]
+```
+
+---
+
+# WHY MICROSOFT LIKES THIS?
+
+Tests:
+
+* Hashing
+* Optimization
+* Thinking process
+
+---
+
+# LEETCODE
+
+[Two Sum Problem](https://leetcode.com/problems/two-sum/?utm_source=chatgpt.com)
+
+---
+
+# 6️⃣ MINI PROJECT
+
+# STUDENT DATABASE
+
+Requirements:
+
+Store:
+
+```text
+Name
+Age
+Branch
+CGPA
+```
+
+Using dictionary.
+
+---
+
+# SAMPLE
+
+```python
+student = {
+    "name":"Akshay",
+    "age":21,
+    "branch":"CSE",
+    "cgpa":8.5
+}
+```
+
+Print all details neatly.
+
+---
+
+# 7️⃣ AI ENGINEERING CONCEPT
+
+# WHAT IS AN API?
+
+API:
+
+```text
+Application Programming Interface
+```
+
+Allows two systems to communicate.
+
+---
+
+# EXAMPLE
+
+ChatGPT App
+
+```text
+User
+↓
+Frontend
+↓
+Backend
+↓
+OpenAI API
+↓
+Response
+```
+
+---
+
+# WHY YOU MUST LEARN APIS
+
+Modern software:
+
+* AI apps
+* Payment apps
+* Maps
+* Social media
+
+All use APIs.
+
+---
+
+# SIMPLE PYTHON API EXAMPLE
+
+```python
+import requests
+
+response = requests.get(
+    "https://api.github.com"
+)
+
+print(response.status_code)
+```
+
+Don't memorize yet.
+Just understand the idea.
+
+---
+
+# 8️⃣ MICROSOFT INTERVIEW QUESTIONS
+
+### Q1 What is Dictionary?
+
+Answer:
+
+Dictionary is a key-value data structure that provides fast lookup operations.
+
+---
+
+### Q2 What is Hashing?
+
+Answer:
+
+Hashing maps data to a unique location for efficient storage and retrieval.
+
+---
+
+### Q3 Difference Between List and Dictionary?
+
+| List               | Dictionary     |
+| ------------------ | -------------- |
+| Uses index         | Uses key       |
+| Ordered collection | Key-value pair |
+
+---
+
+### Q4 What is Set?
+
+Answer:
+
+A collection of unique elements with fast membership checking.
+
+---
+
+# PRACTICE QUESTIONS
+
+## Theory
+
+1. Why is dictionary lookup fast?
+2. What is hashing?
+3. Difference between set and list?
+4. Why does Two Sum use hashmap?
+
+---
+
+## Coding
+
+1. Count character frequency.
+2. Find duplicate elements.
+3. Count words in sentence.
+4. Student database using dictionary.
+5. Find first non-repeating character.
+
+---
+
+# REVISION TASK
+
+Revise:
+
+✅ Variables
+✅ Data Types
+✅ Conditions
+✅ Loops
+✅ Functions
+✅ Lists
+✅ Strings
+✅ Dictionaries
+✅ Sets
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic         | Status |
+| ------------- | ------ |
+| Python Basics | ✅      |
+| Variables     | ✅      |
+| Loops         | ✅      |
+| Functions     | ✅      |
+| Lists         | ✅      |
+| Strings       | ✅      |
+| Dictionaries  | ✅      |
+| Sets          | ✅      |
+| Hashing       | ✅      |
+| DSA Hashing   | ✅      |
+| Mini Project  | ⬜      |
+| GitHub Push   | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+1. Complete Frequency Counter.
+2. Understand and solve Two Sum.
+3. Build Student Database project.
+4. Push code to GitHub:
+
+```text
+Microsoft-Day-5
+```
+
+5. Write notes on:
+
+* Dictionary
+* Set
+* Hashing
+* Two Sum Pattern
+
+🚀 **Journey Status: Day 5/150**
+
