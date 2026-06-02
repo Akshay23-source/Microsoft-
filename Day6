@@ -1,0 +1,700 @@
+
+
+## Microsoft SWE + AI Engineer Preparation
+
+**Date: 2 June 2026**
+
+---
+
+# 🎯 DAY 6 GOAL
+
+Today you will learn:
+
+✅ Tuples
+✅ Exception Handling
+✅ File Handling
+✅ Why Error Handling is Critical in Real Software
+✅ DSA: Linear Search
+✅ DSA: Find Second Largest Element
+✅ AI Concept: What is an LLM?
+✅ Mini Project: Student Record File System
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time           | Activity           |
+| -------------- | ------------------ |
+| 7:00–9:00 AM   | Tuples             |
+| 10:00–12:00 PM | Exception Handling |
+| 2:00–4:00 PM   | File Handling      |
+| 4:00–5:00 PM   | DSA Problems       |
+| 6:00–7:00 PM   | Mini Project       |
+| 8:00–9:00 PM   | AI Concepts        |
+| 9:00–10:00 PM  | Revision + GitHub  |
+
+---
+
+# 1️⃣ TUPLES
+
+## What is a Tuple?
+
+A tuple is an ordered collection of items like a list.
+
+Difference:
+
+| List    | Tuple     |
+| ------- | --------- |
+| Mutable | Immutable |
+| []      | ()        |
+
+---
+
+## Example
+
+```python
+student = ("Akshay", 21, "CSE")
+```
+
+---
+
+# MEMORY VIEW
+
+```text
+Index: 0        1    2
+Value: Akshay  21   CSE
+```
+
+---
+
+## Accessing Values
+
+```python
+student = ("Akshay",21,"CSE")
+
+print(student[0])
+```
+
+Output:
+
+```text
+Akshay
+```
+
+---
+
+## Why Tuples Exist?
+
+Suppose:
+
+```text
+Date of Birth
+Coordinates
+Database IDs
+```
+
+Should never change.
+
+Tuples protect data.
+
+---
+
+## Example
+
+```python
+coordinates = (12.9716, 77.5946)
+```
+
+Google Maps uses structures similar to this.
+
+---
+
+# 2️⃣ EXCEPTION HANDLING
+
+---
+
+## What is an Exception?
+
+An exception is an error that occurs while the program runs.
+
+Example:
+
+```python
+num = int(input("Enter Number: "))
+```
+
+User enters:
+
+```text
+hello
+```
+
+Program crashes.
+
+---
+
+# ERROR
+
+```text
+ValueError
+```
+
+---
+
+# SOLUTION
+
+```python
+try:
+    num = int(input("Enter Number: "))
+    print(num)
+
+except:
+    print("Invalid Input")
+```
+
+---
+
+# LINE-BY-LINE EXPLANATION
+
+---
+
+## try
+
+Python attempts code.
+
+---
+
+## except
+
+If error occurs:
+
+```text
+Jump here
+```
+
+---
+
+# FLOW
+
+```text
+Try Code
+↓
+Error?
+↓
+No → Continue
+Yes → Except Block
+```
+
+---
+
+# WHY IMPORTANT?
+
+Real apps cannot crash.
+
+Microsoft software handles millions of errors every day.
+
+---
+
+# EXAMPLE
+
+Login System:
+
+```python
+try:
+    age = int(input())
+except:
+    print("Enter valid number")
+```
+
+---
+
+# SPECIFIC EXCEPTIONS
+
+```python
+try:
+    num = int(input())
+except ValueError:
+    print("Only numbers allowed")
+```
+
+---
+
+# INTERVIEW QUESTION
+
+Why use exception handling?
+
+Answer:
+
+Exception handling prevents application crashes and improves reliability.
+
+---
+
+# 3️⃣ FILE HANDLING
+
+---
+
+# WHY FILES?
+
+Variables disappear when program ends.
+
+Files store data permanently.
+
+Examples:
+
+* User records
+* Logs
+* Chat history
+* Databases
+
+---
+
+# OPEN FILE
+
+```python
+file = open("data.txt","w")
+```
+
+---
+
+# PARAMETERS
+
+```python
+open(filename, mode)
+```
+
+---
+
+## Modes
+
+| Mode | Meaning |
+| ---- | ------- |
+| r    | Read    |
+| w    | Write   |
+| a    | Append  |
+
+---
+
+# WRITE FILE
+
+```python
+file = open("data.txt","w")
+
+file.write("Hello Microsoft")
+
+file.close()
+```
+
+---
+
+# INTERNAL FLOW
+
+```text
+Create/Open File
+↓
+Write Data
+↓
+Save
+↓
+Close
+```
+
+---
+
+# READ FILE
+
+```python
+file = open("data.txt","r")
+
+content = file.read()
+
+print(content)
+
+file.close()
+```
+
+---
+
+# BETTER METHOD
+
+```python
+with open("data.txt","r") as file:
+    content = file.read()
+
+print(content)
+```
+
+---
+
+# WHY BETTER?
+
+Automatically closes file.
+
+Professional approach.
+
+---
+
+# 4️⃣ DSA PROBLEM
+
+# LINEAR SEARCH
+
+Input:
+
+```python
+nums = [4,7,1,9,5]
+target = 9
+```
+
+Output:
+
+```text
+Found at index 3
+```
+
+---
+
+# SOLUTION
+
+```python
+nums = [4,7,1,9,5]
+target = 9
+
+for i in range(len(nums)):
+
+    if nums[i] == target:
+        print(i)
+```
+
+---
+
+# DRY RUN
+
+| i | nums[i] |
+| - | ------- |
+| 0 | 4       |
+| 1 | 7       |
+| 2 | 1       |
+| 3 | 9 ✅     |
+
+---
+
+# TIME COMPLEXITY
+
+f(n)=n
+
+O(n)
+
+---
+
+# 5️⃣ DSA PROBLEM
+
+# SECOND LARGEST ELEMENT
+
+Input:
+
+```python
+nums = [5,9,3,8,1]
+```
+
+Output:
+
+```text
+8
+```
+
+---
+
+# SOLUTION
+
+```python
+nums = [5,9,3,8,1]
+
+largest = second = float('-inf')
+
+for num in nums:
+
+    if num > largest:
+        second = largest
+        largest = num
+
+    elif num > second and num != largest:
+        second = num
+
+print(second)
+```
+
+---
+
+# DRY RUN
+
+| num | largest | second |
+| --- | ------- | ------ |
+| 5   | 5       | -∞     |
+| 9   | 9       | 5      |
+| 3   | 9       | 5      |
+| 8   | 9       | 8      |
+| 1   | 9       | 8      |
+
+Output:
+
+```text
+8
+```
+
+---
+
+# WHY INTERVIEWERS ASK THIS?
+
+Tests:
+
+* Traversal
+* Conditions
+* Optimization
+
+---
+
+# 6️⃣ MINI PROJECT
+
+# STUDENT RECORD FILE SYSTEM
+
+---
+
+## REQUIREMENTS
+
+1. Input student name
+2. Input marks
+3. Save into file
+4. Read all records
+5. Display records
+
+---
+
+# EXAMPLE OUTPUT
+
+```text
+Akshay - 90
+Rahul - 85
+```
+
+---
+
+# STEPS
+
+### Step 1
+
+Take Input
+
+```python
+name = input("Enter Name: ")
+marks = input("Enter Marks: ")
+```
+
+---
+
+### Step 2
+
+Save
+
+```python
+with open("students.txt","a") as file:
+    file.write(name + " - " + marks + "\n")
+```
+
+---
+
+### Step 3
+
+Read
+
+```python
+with open("students.txt","r") as file:
+    print(file.read())
+```
+
+---
+
+# 7️⃣ AI ENGINEERING CONCEPT
+
+# WHAT IS AN LLM?
+
+LLM =
+
+```text
+Large Language Model
+```
+
+Examples:
+
+* ChatGPT
+* Gemini
+* Claude
+
+---
+
+# HOW IT WORKS
+
+Simplified:
+
+```text
+Text
+↓
+Tokenization
+↓
+Neural Network
+↓
+Predict Next Word
+↓
+Response
+```
+
+---
+
+# EXAMPLE
+
+Input:
+
+```text
+I love
+```
+
+Model predicts:
+
+```text
+programming
+```
+
+or
+
+```text
+learning
+```
+
+based on probability.
+
+---
+
+# WHY IMPORTANT?
+
+Future AI Engineers work with:
+
+* LLM APIs
+* Prompt Engineering
+* AI Agents
+* RAG Systems
+
+---
+
+# 8️⃣ MICROSOFT INTERVIEW QUESTIONS
+
+### Q1 What is a Tuple?
+
+Answer:
+
+A tuple is an immutable ordered collection of elements.
+
+---
+
+### Q2 Difference Between List and Tuple?
+
+| List    | Tuple     |
+| ------- | --------- |
+| Mutable | Immutable |
+| []      | ()        |
+
+---
+
+### Q3 Why Use Exception Handling?
+
+Answer:
+
+To prevent program crashes and handle errors gracefully.
+
+---
+
+### Q4 Difference Between Read and Write Mode?
+
+| Read       | Write           |
+| ---------- | --------------- |
+| Reads file | Overwrites file |
+| r          | w               |
+
+---
+
+# PRACTICE QUESTIONS
+
+## Theory
+
+1. Why are tuples immutable?
+2. Why use try-except?
+3. What is file handling?
+4. What is an LLM?
+
+---
+
+## Coding
+
+1. Search element in list
+2. Find smallest number
+3. Find second largest
+4. Save names to file
+5. Read file content
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+✅ Variables
+✅ Data Types
+✅ Conditions
+✅ Loops
+✅ Functions
+✅ Lists
+✅ Strings
+✅ Dictionaries
+✅ Sets
+✅ Hashing
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic              | Status |
+| ------------------ | ------ |
+| Python Basics      | ✅      |
+| Lists              | ✅      |
+| Strings            | ✅      |
+| Dictionaries       | ✅      |
+| Sets               | ✅      |
+| Hashing            | ✅      |
+| Tuples             | ✅      |
+| Exception Handling | ✅      |
+| File Handling      | ✅      |
+| Linear Search      | ✅      |
+| Second Largest     | ✅      |
+| Mini Project       | ⬜      |
+| GitHub Push        | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+1. Complete Linear Search program.
+2. Complete Second Largest program.
+3. Build Student Record File System.
+4. Push all code to GitHub:
+
+```text
+Microsoft-Day-6
+```
+
+5. Write notes on:
+
+* Tuple
+* Exception Handling
+* File Handling
+* LLM Basics
+
+🚀 **Journey Status: Day 6/150**
+
+
