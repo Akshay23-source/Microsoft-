@@ -1,0 +1,702 @@
+# 📅 TODAY'S LEARNING — DAY 7
+
+## Microsoft SWE + AI Engineer Preparation
+
+**Date: 3 June 2026**
+
+---
+
+# 🎯 DAY 7 GOAL
+
+Today you will learn:
+
+✅ Object-Oriented Programming (OOP)
+✅ Classes & Objects
+✅ Constructors (`__init__`)
+✅ Attributes & Methods
+✅ Encapsulation Basics
+✅ DSA: Count Vowels Problem
+✅ DSA: Character Frequency Counter
+✅ AI Concept: AI APIs (ChatGPT/Gemini APIs)
+✅ Mini Project: Student Management System
+
+---
+
+# 🚨 WHY OOP IS IMPORTANT?
+
+Almost every large software system is built using OOP:
+
+* Microsoft Office
+* Windows
+* Instagram
+* WhatsApp
+* Banking Systems
+
+Without OOP, managing millions of lines of code becomes difficult.
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time           | Activity               |
+| -------------- | ---------------------- |
+| 7:00–9:00 AM   | OOP Theory             |
+| 10:00–12:00 PM | Classes & Objects      |
+| 2:00–4:00 PM   | Constructors & Methods |
+| 4:00–5:00 PM   | DSA Problems           |
+| 6:00–7:00 PM   | Mini Project           |
+| 8:00–9:00 PM   | AI APIs Concept        |
+| 9:00–10:00 PM  | Revision + GitHub      |
+
+---
+
+# 1️⃣ WHAT IS OOP?
+
+Before OOP:
+
+```python
+student1_name = "Akshay"
+student1_marks = 90
+
+student2_name = "Rahul"
+student2_marks = 85
+```
+
+Imagine 10,000 students.
+
+Messy.
+
+---
+
+OOP groups data and behavior together.
+
+Example:
+
+```python
+Student
+├── name
+├── marks
+└── display()
+```
+
+---
+
+# REAL LIFE ANALOGY
+
+Think of:
+
+```text
+Car Blueprint
+```
+
+From one blueprint:
+
+* BMW
+* Audi
+* Mercedes
+
+can be created.
+
+Similarly:
+
+```text
+Class = Blueprint
+Object = Real Thing
+```
+
+---
+
+# 2️⃣ CLASS
+
+A class is a blueprint.
+
+---
+
+## Example
+
+```python
+class Student:
+    pass
+```
+
+---
+
+# LINE BY LINE
+
+```python
+class Student:
+```
+
+### class
+
+Keyword used to create a class.
+
+---
+
+### Student
+
+Class name.
+
+Convention:
+
+```text
+Start with Capital Letter
+```
+
+---
+
+### pass
+
+Temporary placeholder.
+
+---
+
+# 3️⃣ OBJECTS
+
+Objects are real instances of a class.
+
+---
+
+```python
+class Student:
+    pass
+
+s1 = Student()
+```
+
+---
+
+# EXPLANATION
+
+```python
+s1 = Student()
+```
+
+Python:
+
+```text
+Create Student object
+Allocate memory
+Store reference in s1
+```
+
+---
+
+# MEMORY VIEW
+
+```text
+s1
+ ↓
+Student Object
+```
+
+---
+
+# 4️⃣ CONSTRUCTOR
+
+Special function:
+
+```python
+__init__()
+```
+
+Runs automatically when object is created.
+
+---
+
+## Example
+
+```python
+class Student:
+
+    def __init__(self, name, marks):
+        self.name = name
+        self.marks = marks
+```
+
+---
+
+# LINE BY LINE
+
+### def
+
+Creates function.
+
+---
+
+### **init**
+
+Constructor.
+
+Automatically called.
+
+---
+
+### self
+
+Refers to current object.
+
+Very important.
+
+---
+
+### self.name = name
+
+Store value inside object.
+
+---
+
+# OBJECT CREATION
+
+```python
+s1 = Student("Akshay", 90)
+```
+
+---
+
+# INTERNAL FLOW
+
+```text
+Student("Akshay",90)
+↓
+__init__ called
+↓
+name stored
+marks stored
+↓
+Object created
+```
+
+---
+
+# MEMORY STRUCTURE
+
+```text
+s1
+ ↓
+{
+ name: "Akshay",
+ marks: 90
+}
+```
+
+---
+
+# 5️⃣ METHODS
+
+Methods = functions inside class.
+
+---
+
+## Example
+
+```python
+class Student:
+
+    def __init__(self, name):
+        self.name = name
+
+    def greet(self):
+        print("Hello", self.name)
+```
+
+---
+
+# CALLING METHOD
+
+```python
+s1 = Student("Akshay")
+
+s1.greet()
+```
+
+Output:
+
+```text
+Hello Akshay
+```
+
+---
+
+# WHY METHODS EXIST?
+
+Instead of:
+
+```python
+print(student_name)
+```
+
+everywhere,
+
+keep behavior inside class.
+
+Cleaner design.
+
+---
+
+# 6️⃣ ENCAPSULATION
+
+Encapsulation means:
+
+```text
+Protect data
+Control access
+```
+
+---
+
+## Example
+
+```python
+class BankAccount:
+
+    def __init__(self):
+        self.balance = 0
+```
+
+Only account object should manage balance.
+
+Not random code.
+
+---
+
+# WHY IMPORTANT?
+
+Microsoft asks OOP heavily.
+
+Interviewers love:
+
+* Class
+* Object
+* Constructor
+* Encapsulation
+
+---
+
+# 7️⃣ DSA PROBLEM
+
+# COUNT VOWELS
+
+Input:
+
+```text
+Akshay
+```
+
+Output:
+
+```text
+2
+```
+
+(A and a)
+
+---
+
+## Solution
+
+```python
+word = input("Enter word: ")
+
+count = 0
+
+for char in word.lower():
+
+    if char in "aeiou":
+        count += 1
+
+print(count)
+```
+
+---
+
+# DRY RUN
+
+| char | vowel? | count |
+| ---- | ------ | ----- |
+| a    | Yes    | 1     |
+| k    | No     | 1     |
+| s    | No     | 1     |
+| h    | No     | 1     |
+| a    | Yes    | 2     |
+| y    | No     | 2     |
+
+---
+
+# TIME COMPLEXITY
+
+Loop over all characters:
+
+f(n)=n
+
+O(n)
+
+---
+
+# 8️⃣ DSA PROBLEM
+
+# CHARACTER FREQUENCY COUNTER
+
+Input:
+
+```text
+banana
+```
+
+Output:
+
+```python
+{
+ 'b':1,
+ 'a':3,
+ 'n':2
+}
+```
+
+---
+
+## Solution
+
+```python
+word = "banana"
+
+freq = {}
+
+for char in word:
+
+    if char in freq:
+        freq[char] += 1
+
+    else:
+        freq[char] = 1
+
+print(freq)
+```
+
+---
+
+# INTERVIEW PATTERN
+
+Whenever question says:
+
+```text
+Count
+Frequency
+Occurrences
+```
+
+Think:
+
+```text
+Dictionary / HashMap
+```
+
+---
+
+# 9️⃣ MINI PROJECT
+
+# STUDENT MANAGEMENT SYSTEM
+
+---
+
+## FEATURES
+
+1. Store student name
+2. Store marks
+3. Display details
+
+---
+
+## Structure
+
+```python
+class Student:
+
+    def __init__(self,name,marks):
+        self.name = name
+        self.marks = marks
+
+    def display(self):
+        print(self.name)
+        print(self.marks)
+```
+
+---
+
+## Create Object
+
+```python
+s1 = Student("Akshay",90)
+
+s1.display()
+```
+
+---
+
+# 🔟 AI ENGINEERING CONCEPT
+
+# WHAT IS AN API?
+
+Yesterday:
+You learned API basics.
+
+Today:
+
+How AI apps use APIs.
+
+---
+
+## Flow
+
+```text
+User
+ ↓
+Your App
+ ↓
+OpenAI API
+ ↓
+LLM
+ ↓
+Response
+```
+
+---
+
+# EXAMPLE
+
+When you ask ChatGPT:
+
+```text
+Explain Python
+```
+
+Your app sends request to OpenAI API.
+
+The model generates response.
+
+Returns answer.
+
+---
+
+# WHY IMPORTANT?
+
+Every AI app you build later will use:
+
+* OpenAI API
+* Gemini API
+* Claude API
+
+---
+
+# MICROSOFT INTERVIEW QUESTIONS
+
+### Q1 What is OOP?
+
+Answer:
+
+OOP is a programming paradigm that organizes code using classes and objects.
+
+---
+
+### Q2 What is a Class?
+
+Answer:
+
+A class is a blueprint used to create objects.
+
+---
+
+### Q3 What is an Object?
+
+Answer:
+
+An object is an instance of a class containing data and behavior.
+
+---
+
+### Q4 What is a Constructor?
+
+Answer:
+
+A constructor is a special method automatically executed when an object is created.
+
+---
+
+### Q5 What is Encapsulation?
+
+Answer:
+
+Encapsulation is the process of bundling data and methods together while controlling access.
+
+---
+
+# PRACTICE QUESTIONS
+
+## Theory
+
+1. Why use OOP?
+2. Difference between class and object?
+3. Why is self required?
+4. What is encapsulation?
+
+---
+
+## Coding
+
+1. Create Car class
+2. Create Employee class
+3. Count vowels
+4. Character frequency
+5. Student management system
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+✅ Variables
+✅ Data Types
+✅ Loops
+✅ Functions
+✅ Lists
+✅ Strings
+✅ Dictionaries
+✅ Sets
+✅ Hashing
+✅ Tuples
+✅ Exception Handling
+✅ File Handling
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic         | Status |
+| ------------- | ------ |
+| Python Basics | ✅      |
+| Lists         | ✅      |
+| Strings       | ✅      |
+| Dictionaries  | ✅      |
+| Sets          | ✅      |
+| Hashing       | ✅      |
+| Tuples        | ✅      |
+| File Handling | ✅      |
+| OOP Basics    | ✅      |
+| Classes       | ✅      |
+| Objects       | ✅      |
+| Constructors  | ✅      |
+| DSA Frequency | ✅      |
+| Mini Project  | ⬜      |
+| GitHub Push   | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+1. Build the Student Management System.
+2. Solve Count Vowels problem.
+3. Solve Character Frequency problem.
+4. Create a Car class and Employee class.
+5. Push all code to GitHub:
+
