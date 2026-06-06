@@ -1,0 +1,638 @@
+# 📅 TODAY'S LEARNING — DAY 10
+
+## Microsoft SWE + AI Engineer Preparation
+
+**Date: 6 June 2026**
+
+---
+
+# 🎯 DAY 10 GOAL
+
+Today you will learn:
+
+✅ Searching Algorithms
+✅ Linear Search vs Binary Search
+✅ Binary Search Deep Dive
+✅ Time Complexity O(log n)
+✅ Dry Run Technique (Interview Skill)
+✅ LeetCode Binary Search Problem
+✅ DSA: First and Last Position Problem
+✅ AI Concept: RAG (Retrieval-Augmented Generation)
+✅ Mini Project: Student Search System
+
+---
+
+# 🚨 WHY TODAY IS IMPORTANT
+
+Today's topic is one of the most frequently asked Microsoft interview topics.
+
+Interviewers love Binary Search because it tests:
+
+* Problem-solving
+* Optimization
+* Logic
+* Time Complexity understanding
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time           | Activity                |
+| -------------- | ----------------------- |
+| 7:00–9:00 AM   | Searching Algorithms    |
+| 10:00–12:00 PM | Binary Search Deep Dive |
+| 2:00–4:00 PM   | DSA Problems            |
+| 4:00–5:00 PM   | Complexity Analysis     |
+| 6:00–7:00 PM   | Mini Project            |
+| 8:00–9:00 PM   | AI Concept              |
+| 9:00–10:00 PM  | Revision + GitHub       |
+
+---
+
+# 1️⃣ WHAT IS SEARCHING?
+
+Searching means:
+
+```text
+Finding something from a collection.
+```
+
+Examples:
+
+* Find username
+* Find student record
+* Find product on Amazon
+* Find file on computer
+
+---
+
+# 2️⃣ LINEAR SEARCH
+
+## Idea
+
+Start from beginning.
+
+Check every element.
+
+---
+
+## Example
+
+```python
+nums = [4, 7, 1, 9, 5]
+target = 9
+```
+
+---
+
+## Solution
+
+```python
+for i in range(len(nums)):
+
+    if nums[i] == target:
+        print("Found at", i)
+```
+
+---
+
+# DRY RUN
+
+| Index | Value |
+| ----- | ----- |
+| 0     | 4     |
+| 1     | 7     |
+| 2     | 1     |
+| 3     | 9 ✅   |
+
+---
+
+# TIME COMPLEXITY
+
+If array size is:
+
+```text
+n
+```
+
+Need to check all elements.
+
+Complexity:
+
+f(n)=n
+
+O(n)
+
+---
+
+# PROBLEM
+
+Suppose:
+
+```text
+10,000,000 records
+```
+
+Checking one by one is slow.
+
+---
+
+# 3️⃣ BINARY SEARCH
+
+## Big Idea
+
+Instead of searching every element:
+
+```text
+Keep cutting search space into half.
+```
+
+---
+
+## REQUIREMENT
+
+Array MUST be sorted.
+
+Example:
+
+```python
+nums = [1,2,3,4,5,6,7,8,9]
+```
+
+---
+
+# REAL LIFE ANALOGY
+
+Searching word in dictionary.
+
+You don't start from page 1.
+
+You open near middle.
+
+Then:
+
+```text
+Left?
+Right?
+```
+
+Continue.
+
+---
+
+# BINARY SEARCH ALGORITHM
+
+1. Find middle
+2. Compare target
+3. If target smaller → go left
+4. If target larger → go right
+5. Repeat
+
+---
+
+# IMPLEMENTATION
+
+```python
+nums = [1,2,3,4,5,6,7,8,9]
+
+target = 7
+
+left = 0
+right = len(nums)-1
+
+while left <= right:
+
+    mid = (left + right)//2
+
+    if nums[mid] == target:
+        print(mid)
+        break
+
+    elif nums[mid] < target:
+        left = mid + 1
+
+    else:
+        right = mid - 1
+```
+
+---
+
+# LINE-BY-LINE EXPLANATION
+
+```python
+left = 0
+```
+
+Start index.
+
+---
+
+```python
+right = len(nums)-1
+```
+
+Last index.
+
+---
+
+```python
+mid = (left+right)//2
+```
+
+Middle element.
+
+---
+
+Why `//`?
+
+Integer division.
+
+---
+
+# DRY RUN
+
+Array:
+
+```text
+1 2 3 4 5 6 7 8 9
+```
+
+Target:
+
+```text
+7
+```
+
+---
+
+### Iteration 1
+
+```text
+mid = 4
+value = 5
+```
+
+Target greater.
+
+Move right.
+
+---
+
+### Iteration 2
+
+```text
+mid = 6
+value = 7
+```
+
+Found.
+
+---
+
+# TIME COMPLEXITY
+
+Every step:
+
+```text
+Half removed
+Half removed
+Half removed
+```
+
+Complexity:
+
+f(n)=\log n
+
+O(log n)
+
+---
+
+# WHY IS THIS AMAZING?
+
+| Elements  | Linear Search    | Binary Search |
+| --------- | ---------------- | ------------- |
+| 100       | 100 checks       | ~7 checks     |
+| 1000      | 1000 checks      | ~10 checks    |
+| 1,000,000 | 1,000,000 checks | ~20 checks    |
+
+---
+
+# MICROSOFT INTERVIEW QUESTION
+
+Why is Binary Search faster?
+
+Answer:
+
+Because it reduces the search space by half after every comparison.
+
+---
+
+# 4️⃣ DSA PROBLEM
+
+# FIND FIRST OCCURRENCE
+
+Input:
+
+```python
+nums = [1,2,2,2,3,4]
+target = 2
+```
+
+Output:
+
+```text
+1
+```
+
+---
+
+## Simple Solution
+
+```python
+for i in range(len(nums)):
+
+    if nums[i] == target:
+        print(i)
+        break
+```
+
+---
+
+Later we'll solve this using Binary Search.
+
+---
+
+# 5️⃣ DSA PROBLEM
+
+# FIND MIDDLE ELEMENT
+
+```python
+nums = [10,20,30,40,50]
+```
+
+Find middle.
+
+---
+
+## Solution
+
+```python
+mid = len(nums)//2
+
+print(nums[mid])
+```
+
+Output:
+
+```text
+30
+```
+
+---
+
+# 6️⃣ MINI PROJECT
+
+# STUDENT SEARCH SYSTEM
+
+---
+
+## FEATURES
+
+Store:
+
+```python
+students = {
+    "Akshay":90,
+    "Rahul":80,
+    "John":95
+}
+```
+
+---
+
+User enters:
+
+```text
+Akshay
+```
+
+---
+
+Output:
+
+```text
+Marks: 90
+```
+
+---
+
+## Hint
+
+Use:
+
+```python
+if name in students:
+```
+
+---
+
+# 7️⃣ AI ENGINEERING CONCEPT
+
+# WHAT IS RAG?
+
+RAG =
+
+```text
+Retrieval Augmented Generation
+```
+
+One of the most important AI concepts today.
+
+---
+
+# PROBLEM
+
+Normal LLM:
+
+```text
+Only knows training data.
+```
+
+Cannot know your private documents.
+
+---
+
+# SOLUTION
+
+RAG
+
+---
+
+# FLOW
+
+```text
+User Question
+↓
+Search Documents
+↓
+Retrieve Relevant Data
+↓
+Send Context To LLM
+↓
+Generate Better Answer
+```
+
+---
+
+# REAL EXAMPLE
+
+Suppose:
+
+You upload:
+
+```text
+Company PDF
+```
+
+Then ask:
+
+```text
+What is the leave policy?
+```
+
+---
+
+RAG:
+
+```text
+Search PDF
+Find leave section
+Send section to LLM
+Generate answer
+```
+
+---
+
+# WHY IMPORTANT?
+
+Modern AI products use:
+
+* RAG
+* Embeddings
+* Vector Databases
+
+Almost everywhere.
+
+---
+
+# TOOLS USED
+
+* LangChain
+* LlamaIndex
+* ChromaDB
+* Pinecone
+
+You'll learn them later.
+
+---
+
+# MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. What is Binary Search?
+
+Answer:
+
+Binary Search is an efficient searching algorithm that repeatedly divides a sorted search space into halves.
+
+---
+
+### Q2. What is prerequisite for Binary Search?
+
+Answer:
+
+The data must be sorted.
+
+---
+
+### Q3. Why is Binary Search O(log n)?
+
+Answer:
+
+Because each step eliminates half of the remaining search space.
+
+---
+
+### Q4. What is RAG?
+
+Answer:
+
+RAG combines information retrieval with LLM generation to provide accurate answers using external knowledge.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Why must Binary Search use sorted data?
+2. Difference between Linear and Binary Search?
+3. Why is O(log n) efficient?
+4. What is RAG?
+
+---
+
+## Coding
+
+1. Linear Search
+2. Binary Search
+3. Find maximum element
+4. Find minimum element
+5. Student Search System
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+✅ OOP Basics
+✅ Inheritance
+✅ Polymorphism
+✅ Recursion
+✅ Factorial
+✅ Fibonacci
+✅ NumPy Basics
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic               | Status |
+| ------------------- | ------ |
+| Python Fundamentals | ✅      |
+| OOP                 | ✅      |
+| Recursion           | ✅      |
+| NumPy               | ✅      |
+| Searching           | ✅      |
+| Linear Search       | ✅      |
+| Binary Search       | ✅      |
+| O(log n)            | ✅      |
+| RAG Intro           | ✅      |
+| Mini Project        | ⬜      |
+| GitHub Push         | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+1. Implement Linear Search.
+2. Implement Binary Search.
+3. Complete Student Search System.
+4. Solve 2 Binary Search practice problems.
+5. Push code to GitHub:
+
+```text
+Microsoft-Day-10
+```
+
+
