@@ -1,0 +1,703 @@
+# 📅 TODAY'S LEARNING — DAY 11
+
+## Microsoft SWE + AI Engineer Preparation
+
+**Date: 7 June 2026**
+
+---
+
+# 🎯 DAY 11 GOAL
+
+Today you will learn:
+
+✅ Sorting Algorithms
+✅ Bubble Sort
+✅ Selection Sort
+✅ Insertion Sort
+✅ Stable vs Unstable Sorting
+✅ Time Complexity Comparison
+✅ DSA: Sort Colors (Microsoft Pattern)
+✅ AI Concept: Vector Databases Deep Dive
+✅ Mini Project: Student Ranking System
+
+---
+
+# 🚨 WHY SORTING IS IMPORTANT
+
+Almost every software system uses sorting:
+
+* Amazon products
+* YouTube videos
+* Instagram feeds
+* Search engines
+* Databases
+
+Microsoft interviews frequently ask sorting questions because they test:
+
+* Logic
+* Optimization
+* Understanding of algorithms
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time           | Activity          |
+| -------------- | ----------------- |
+| 7:00–9:00 AM   | Bubble Sort       |
+| 10:00–12:00 PM | Selection Sort    |
+| 2:00–3:30 PM   | Insertion Sort    |
+| 3:30–5:00 PM   | DSA Problems      |
+| 6:00–7:00 PM   | Mini Project      |
+| 8:00–9:00 PM   | AI Concept        |
+| 9:00–10:00 PM  | Revision + GitHub |
+
+---
+
+# 1️⃣ WHAT IS SORTING?
+
+Sorting means arranging data in a specific order.
+
+Example:
+
+Unsorted:
+
+```text
+5 2 8 1 4
+```
+
+Sorted:
+
+```text
+1 2 4 5 8
+```
+
+---
+
+# WHY SORT?
+
+Searching becomes faster.
+
+Example:
+
+Finding:
+
+```text
+8
+```
+
+In:
+
+```text
+1 2 4 5 8
+```
+
+is much easier than:
+
+```text
+5 2 8 1 4
+```
+
+---
+
+# 2️⃣ BUBBLE SORT
+
+## IDEA
+
+Largest element "bubbles" to the end.
+
+---
+
+## Example
+
+Array:
+
+```text
+5 2 8 1
+```
+
+---
+
+### Pass 1
+
+Compare:
+
+```text
+5 and 2
+```
+
+Swap:
+
+```text
+2 5 8 1
+```
+
+---
+
+Compare:
+
+```text
+5 and 8
+```
+
+No swap.
+
+---
+
+Compare:
+
+```text
+8 and 1
+```
+
+Swap:
+
+```text
+2 5 1 8
+```
+
+Largest element reaches end.
+
+---
+
+# IMPLEMENTATION
+
+```python
+nums = [5,2,8,1]
+
+n = len(nums)
+
+for i in range(n):
+
+    for j in range(n-i-1):
+
+        if nums[j] > nums[j+1]:
+
+            nums[j], nums[j+1] = nums[j+1], nums[j]
+
+print(nums)
+```
+
+---
+
+# LINE-BY-LINE EXPLANATION
+
+### Outer Loop
+
+```python
+for i in range(n):
+```
+
+Controls passes.
+
+---
+
+### Inner Loop
+
+```python
+for j in range(n-i-1):
+```
+
+Compares adjacent elements.
+
+---
+
+### Swap
+
+```python
+nums[j], nums[j+1] = nums[j+1], nums[j]
+```
+
+Python swaps values directly.
+
+---
+
+# TIME COMPLEXITY
+
+f(n)=n^2
+
+O(n²)
+
+---
+
+# PROBLEM
+
+Very slow for large datasets.
+
+---
+
+# 3️⃣ SELECTION SORT
+
+## IDEA
+
+Find smallest element.
+
+Place it in correct position.
+
+---
+
+Array:
+
+```text
+5 2 8 1
+```
+
+---
+
+Smallest:
+
+```text
+1
+```
+
+Swap with first position:
+
+```text
+1 2 8 5
+```
+
+Continue.
+
+---
+
+# IMPLEMENTATION
+
+```python
+nums = [5,2,8,1]
+
+n = len(nums)
+
+for i in range(n):
+
+    min_index = i
+
+    for j in range(i+1,n):
+
+        if nums[j] < nums[min_index]:
+            min_index = j
+
+    nums[i], nums[min_index] = nums[min_index], nums[i]
+
+print(nums)
+```
+
+---
+
+# TIME COMPLEXITY
+
+f(n)=n^2
+
+O(n²)
+
+---
+
+# ADVANTAGE
+
+Fewer swaps than Bubble Sort.
+
+---
+
+# 4️⃣ INSERTION SORT
+
+## IDEA
+
+Build sorted portion gradually.
+
+---
+
+Example:
+
+```text
+5 2 8 1
+```
+
+---
+
+Take:
+
+```text
+2
+```
+
+Insert before:
+
+```text
+5
+```
+
+Result:
+
+```text
+2 5 8 1
+```
+
+Continue.
+
+---
+
+# IMPLEMENTATION
+
+```python
+nums = [5,2,8,1]
+
+for i in range(1,len(nums)):
+
+    key = nums[i]
+
+    j = i - 1
+
+    while j >= 0 and nums[j] > key:
+
+        nums[j+1] = nums[j]
+
+        j -= 1
+
+    nums[j+1] = key
+
+print(nums)
+```
+
+---
+
+# DRY RUN
+
+Array:
+
+```text
+5 2 8 1
+```
+
+After insertion:
+
+```text
+2 5 8 1
+```
+
+Then:
+
+```text
+2 5 8 1
+```
+
+Then:
+
+```text
+1 2 5 8
+```
+
+---
+
+# TIME COMPLEXITY
+
+Worst Case:
+
+f(n)=n^2
+
+O(n²)
+
+---
+
+# BEST CASE
+
+Already sorted:
+
+f(n)=n
+
+O(n)
+
+---
+
+# 5️⃣ COMPARISON TABLE
+
+| Algorithm      | Best  | Worst |
+| -------------- | ----- | ----- |
+| Bubble Sort    | O(n)  | O(n²) |
+| Selection Sort | O(n²) | O(n²) |
+| Insertion Sort | O(n)  | O(n²) |
+
+---
+
+# STABLE VS UNSTABLE SORT
+
+## Stable Sort
+
+Maintains original order of equal elements.
+
+Examples:
+
+✅ Bubble Sort
+✅ Insertion Sort
+
+---
+
+## Unstable Sort
+
+May change order.
+
+Example:
+
+❌ Selection Sort
+
+---
+
+# 6️⃣ MICROSOFT DSA PROBLEM
+
+# SORT COLORS
+
+Input:
+
+```python
+[2,0,2,1,1,0]
+```
+
+Output:
+
+```python
+[0,0,1,1,2,2]
+```
+
+---
+
+# SIMPLE SOLUTION
+
+```python
+nums = [2,0,2,1,1,0]
+
+nums.sort()
+
+print(nums)
+```
+
+Later you'll learn the optimal Dutch National Flag algorithm.
+
+---
+
+# 7️⃣ MINI PROJECT
+
+# STUDENT RANKING SYSTEM
+
+---
+
+## FEATURES
+
+Input:
+
+```python
+students = {
+    "Akshay":90,
+    "Rahul":85,
+    "John":95
+}
+```
+
+---
+
+Sort by marks.
+
+Output:
+
+```text
+John 95
+Akshay 90
+Rahul 85
+```
+
+---
+
+## Hint
+
+```python
+sorted(
+    students.items(),
+    key=lambda x:x[1],
+    reverse=True
+)
+```
+
+Don't memorize. Understand.
+
+---
+
+# 8️⃣ AI ENGINEERING CONCEPT
+
+# VECTOR DATABASES DEEP DIVE
+
+Yesterday:
+
+You learned embeddings.
+
+Today:
+
+Where embeddings are stored.
+
+---
+
+# PROBLEM
+
+Normal Database:
+
+```text
+Store text
+```
+
+Cannot efficiently find:
+
+```text
+Similar meaning
+```
+
+---
+
+# VECTOR DATABASE
+
+Stores:
+
+```text
+Embeddings
+```
+
+Example:
+
+```text
+Apple
+↓
+[0.12,0.88,0.41...]
+```
+
+---
+
+# HOW SEARCH WORKS
+
+User asks:
+
+```text
+Tell me about fruit
+```
+
+Vector database:
+
+```text
+Finds embeddings
+closest to fruit
+```
+
+Not exact keyword match.
+
+---
+
+# USED IN
+
+* ChatGPT memory
+* RAG systems
+* Semantic search
+* AI assistants
+
+---
+
+# POPULAR VECTOR DATABASES
+
+* ChromaDB
+* Pinecone
+* Weaviate
+* Milvus
+
+---
+
+# MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. What is Sorting?
+
+Answer:
+
+Sorting is the process of arranging data in a particular order.
+
+---
+
+### Q2. Difference between Bubble and Selection Sort?
+
+Answer:
+
+Bubble Sort repeatedly swaps adjacent elements, while Selection Sort repeatedly selects the minimum element.
+
+---
+
+### Q3. Which sorting algorithm is stable?
+
+Answer:
+
+Bubble Sort and Insertion Sort.
+
+---
+
+### Q4. What is a Vector Database?
+
+Answer:
+
+A database optimized for storing and searching vector embeddings.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Why is sorting important?
+2. Why is Bubble Sort slow?
+3. What is stable sorting?
+4. Why do AI systems need vector databases?
+
+---
+
+## Coding
+
+1. Bubble Sort
+2. Selection Sort
+3. Insertion Sort
+4. Sort student marks
+5. Sort list of names
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+✅ Binary Search
+✅ Recursion
+✅ OOP
+✅ Hashing
+✅ Dictionaries
+✅ Sets
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic               | Status |
+| ------------------- | ------ |
+| Python Fundamentals | ✅      |
+| OOP                 | ✅      |
+| Recursion           | ✅      |
+| Binary Search       | ✅      |
+| Bubble Sort         | ✅      |
+| Selection Sort      | ✅      |
+| Insertion Sort      | ✅      |
+| Sorting Theory      | ✅      |
+| Vector DB Intro     | ✅      |
+| Mini Project        | ⬜      |
+| GitHub Push         | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+1. Implement Bubble Sort.
+2. Implement Selection Sort.
+3. Implement Insertion Sort.
+4. Build Student Ranking System.
+5. Push code to GitHub:
+
+```text
+Microsoft-Day-11
+```
+
