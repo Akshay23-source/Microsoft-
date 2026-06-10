@@ -1,0 +1,777 @@
+# 📅 TODAY'S LEARNING — DAY 12
+
+## Microsoft SWE + AI Engineer Preparation
+
+**Date: 8 June 2026**
+
+---
+
+# 🎯 DAY 12 GOAL
+
+Today you will learn:
+
+✅ Stack Data Structure
+✅ Queue Data Structure
+✅ Stack Operations (Push, Pop, Peek)
+✅ Queue Operations (Enqueue, Dequeue)
+✅ Applications of Stack & Queue
+✅ DSA: Valid Parentheses Problem
+✅ DSA: Implement Queue Using List
+✅ AI Concept: How RAG Systems Are Built
+✅ Mini Project: Browser History Simulator
+
+---
+
+# 🚨 WHY TODAY IS IMPORTANT
+
+Stacks and Queues are among Microsoft's favorite interview topics.
+
+Used in:
+
+* Browsers
+* Operating Systems
+* Undo/Redo
+* Compilers
+* AI Agents
+* Task Scheduling
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time           | Activity             |
+| -------------- | -------------------- |
+| 7:00–9:00 AM   | Stack Theory         |
+| 10:00–12:00 PM | Queue Theory         |
+| 2:00–4:00 PM   | Stack & Queue Coding |
+| 4:00–5:00 PM   | DSA Problems         |
+| 6:00–7:00 PM   | Mini Project         |
+| 8:00–9:00 PM   | AI Concept           |
+| 9:00–10:00 PM  | Revision + GitHub    |
+
+---
+
+# 1️⃣ STACK DATA STRUCTURE
+
+## What is a Stack?
+
+A stack follows:
+
+```text
+LIFO
+```
+
+# Last In First Out
+
+Example:
+
+Imagine a stack of plates.
+
+```text
+Plate 3 ← Top
+Plate 2
+Plate 1
+```
+
+The last plate added is removed first.
+
+---
+
+# REAL WORLD USES
+
+* Browser Back Button
+* Undo Operation
+* Function Calls
+* Expression Evaluation
+
+---
+
+# STACK OPERATIONS
+
+## PUSH
+
+Add element.
+
+```python
+stack = []
+
+stack.append(10)
+stack.append(20)
+stack.append(30)
+
+print(stack)
+```
+
+Output:
+
+```text
+[10,20,30]
+```
+
+---
+
+## POP
+
+Remove top element.
+
+```python
+stack.pop()
+```
+
+Output:
+
+```text
+30 removed
+```
+
+---
+
+## PEEK
+
+View top element.
+
+```python
+print(stack[-1])
+```
+
+Output:
+
+```text
+20
+```
+
+---
+
+# INTERNAL VIEW
+
+```text
+TOP
+ ↓
+30
+20
+10
+```
+
+After pop:
+
+```text
+TOP
+ ↓
+20
+10
+```
+
+---
+
+# TIME COMPLEXITY
+
+Push:
+
+# O(1)
+
+Pop:
+
+# O(1)
+
+Peek:
+
+# O(1)
+
+---
+
+# 2️⃣ QUEUE DATA STRUCTURE
+
+Queue follows:
+
+```text
+FIFO
+```
+
+# First In First Out
+
+---
+
+## REAL LIFE
+
+Ticket Counter:
+
+```text
+A arrives first
+B arrives second
+C arrives third
+```
+
+Service order:
+
+```text
+A → B → C
+```
+
+---
+
+# IMPLEMENTATION
+
+```python
+from collections import deque
+
+queue = deque()
+```
+
+---
+
+# ENQUEUE
+
+Add element.
+
+```python
+queue.append(10)
+queue.append(20)
+queue.append(30)
+```
+
+Queue:
+
+```text
+10 20 30
+```
+
+---
+
+# DEQUEUE
+
+Remove first element.
+
+```python
+queue.popleft()
+```
+
+Output:
+
+```text
+10 removed
+```
+
+---
+
+# INTERNAL VIEW
+
+```text
+FRONT → 10 20 30 ← REAR
+```
+
+After dequeue:
+
+```text
+FRONT → 20 30 ← REAR
+```
+
+---
+
+# TIME COMPLEXITY
+
+Enqueue:
+
+# O(1)
+
+Dequeue:
+
+# O(1)
+
+---
+
+# STACK VS QUEUE
+
+| Feature | Stack        | Queue        |
+| ------- | ------------ | ------------ |
+| Order   | LIFO         | FIFO         |
+| Add     | Top          | Rear         |
+| Remove  | Top          | Front        |
+| Example | Browser Back | Ticket Queue |
+
+---
+
+# 3️⃣ DSA PROBLEM
+
+# VALID PARENTHESES
+
+Input:
+
+```text
+()
+```
+
+Output:
+
+```text
+True
+```
+
+---
+
+Input:
+
+```text
+([)]
+```
+
+Output:
+
+```text
+False
+```
+
+---
+
+# WHY STACK?
+
+Need to remember opening brackets.
+
+---
+
+# SOLUTION
+
+```python
+def is_valid(s):
+
+    stack = []
+
+    mapping = {
+        ')':'(',
+        ']':'[',
+        '}':'{'
+    }
+
+    for char in s:
+
+        if char in mapping:
+
+            if not stack:
+                return False
+
+            top = stack.pop()
+
+            if top != mapping[char]:
+                return False
+
+        else:
+            stack.append(char)
+
+    return len(stack) == 0
+```
+
+---
+
+# DRY RUN
+
+Input:
+
+```text
+()
+```
+
+Step 1:
+
+```text
+(
+```
+
+Push.
+
+Stack:
+
+```text
+(
+```
+
+---
+
+Step 2:
+
+```text
+)
+```
+
+Pop.
+
+Matches.
+
+Stack empty.
+
+Answer:
+
+```text
+True
+```
+
+---
+
+# TIME COMPLEXITY
+
+Loop through string once:
+
+f(n)=n
+
+O(n)
+
+---
+
+# 4️⃣ DSA PROBLEM
+
+# IMPLEMENT QUEUE USING LIST
+
+```python
+queue = []
+
+queue.append(10)
+queue.append(20)
+queue.append(30)
+
+print(queue.pop(0))
+```
+
+Output:
+
+```text
+10
+```
+
+---
+
+# INTERVIEW NOTE
+
+Using list for queue:
+
+```text
+O(n)
+```
+
+Using deque:
+
+```text
+O(1)
+```
+
+Prefer deque.
+
+---
+
+# 5️⃣ MINI PROJECT
+
+# BROWSER HISTORY SIMULATOR
+
+---
+
+## FEATURES
+
+1. Visit page
+2. Go back
+3. Show current page
+
+---
+
+# LOGIC
+
+Use Stack.
+
+---
+
+## Example
+
+Visit:
+
+```text
+Google
+YouTube
+GitHub
+```
+
+Stack:
+
+```text
+GitHub
+YouTube
+Google
+```
+
+Back:
+
+```text
+GitHub removed
+```
+
+Current:
+
+```text
+YouTube
+```
+
+---
+
+# STRUCTURE
+
+```python
+history = []
+
+history.append("Google")
+history.append("YouTube")
+history.append("GitHub")
+
+history.pop()
+
+print(history[-1])
+```
+
+---
+
+# 6️⃣ AI ENGINEERING CONCEPT
+
+# HOW RAG SYSTEMS ARE BUILT
+
+Yesterday:
+
+You learned what RAG is.
+
+Today:
+
+How it's implemented.
+
+---
+
+# STEP 1
+
+Documents
+
+```text
+PDF
+Word File
+Website
+```
+
+---
+
+# STEP 2
+
+Chunking
+
+Split large document.
+
+Example:
+
+```text
+Page 1
+Page 2
+Page 3
+```
+
+↓
+
+```text
+Small chunks
+```
+
+---
+
+# STEP 3
+
+Embeddings
+
+Convert chunks into vectors.
+
+---
+
+# STEP 4
+
+Store in Vector Database
+
+Examples:
+
+* ChromaDB
+* Pinecone
+* Weaviate
+
+---
+
+# STEP 5
+
+User asks question
+
+```text
+What is leave policy?
+```
+
+---
+
+# STEP 6
+
+Similarity Search
+
+Retrieve most relevant chunks.
+
+---
+
+# STEP 7
+
+Send context to LLM
+
+```text
+Question
++
+Retrieved Data
+```
+
+---
+
+# STEP 8
+
+Generate answer
+
+---
+
+# COMPLETE FLOW
+
+```text
+Documents
+ ↓
+Chunking
+ ↓
+Embeddings
+ ↓
+Vector DB
+ ↓
+Question
+ ↓
+Similarity Search
+ ↓
+LLM
+ ↓
+Answer
+```
+
+---
+
+# WHY THIS IS IMPORTANT?
+
+Most AI products today use:
+
+* RAG
+* Embeddings
+* Vector Databases
+
+You'll build one yourself later in the roadmap.
+
+---
+
+# 7️⃣ MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. What is a Stack?
+
+Answer:
+
+A stack is a linear data structure that follows LIFO (Last In First Out).
+
+---
+
+### Q2. What is a Queue?
+
+Answer:
+
+A queue is a linear data structure that follows FIFO (First In First Out).
+
+---
+
+### Q3. Why use Stack for Parentheses Matching?
+
+Answer:
+
+Because the most recent opening bracket must be matched first.
+
+---
+
+### Q4. Difference Between Stack and Queue?
+
+| Stack                 | Queue                         |
+| --------------------- | ----------------------------- |
+| LIFO                  | FIFO                          |
+| Top insertion/removal | Rear insertion, front removal |
+
+---
+
+### Q5. What are the main components of a RAG system?
+
+Answer:
+
+1. Documents
+2. Chunking
+3. Embeddings
+4. Vector Database
+5. Retrieval
+6. LLM Generation
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Why is Stack called LIFO?
+2. Why is Queue called FIFO?
+3. Why use deque instead of list?
+4. What is chunking in RAG?
+
+---
+
+## Coding
+
+1. Implement Stack using list.
+2. Implement Queue using deque.
+3. Reverse string using Stack.
+4. Valid Parentheses problem.
+5. Browser History Simulator.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+✅ Binary Search
+✅ Sorting Algorithms
+✅ Recursion
+✅ OOP Concepts
+✅ Dictionaries & Hashing
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic                | Status |
+| -------------------- | ------ |
+| Python Fundamentals  | ✅      |
+| OOP                  | ✅      |
+| Recursion            | ✅      |
+| Searching            | ✅      |
+| Sorting              | ✅      |
+| Stack                | ✅      |
+| Queue                | ✅      |
+| Parentheses Matching | ✅      |
+| RAG Architecture     | ✅      |
+| Mini Project         | ⬜      |
+| GitHub Push          | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+1. Implement Stack.
+2. Implement Queue.
+3. Solve Valid Parentheses problem.
+4. Build Browser History Simulator.
+5. Push code to GitHub:
+
+```text
+Microsoft-Day-12
+```
+
+🚀 **Journey Status: Day 12/150**
+
+
