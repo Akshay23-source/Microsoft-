@@ -1,0 +1,826 @@
+# 📅 TODAY'S LEARNING — DAY 14
+
+## Microsoft SWE + AI Engineer Preparation
+
+**Date: 10 June 2026**
+
+---
+
+# 🎯 DAY 14 GOAL
+
+Today you will learn:
+
+✅ Trees
+✅ Binary Trees
+✅ Tree Terminologies
+✅ DFS (Depth First Search)
+✅ BFS (Breadth First Search)
+✅ Tree Traversals (Preorder, Inorder, Postorder)
+✅ Height of Tree
+✅ AI Concept: Embedding Models
+✅ Mini Project: Organization Hierarchy Tree
+
+---
+
+# 🚨 WHY TREES ARE IMPORTANT
+
+Trees are one of the most important DSA topics.
+
+Microsoft asks tree questions very frequently.
+
+Used in:
+
+* File Systems
+* Databases
+* Search Engines
+* AI Decision Trees
+* Compiler Design
+* Network Routing
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time           | Activity          |
+| -------------- | ----------------- |
+| 7:00–9:00 AM   | Tree Fundamentals |
+| 10:00–12:00 PM | Binary Trees      |
+| 2:00–4:00 PM   | DFS Traversals    |
+| 4:00–5:00 PM   | BFS Traversal     |
+| 6:00–7:00 PM   | Mini Project      |
+| 8:00–9:00 PM   | AI Concept        |
+| 9:00–10:00 PM  | Revision + GitHub |
+
+---
+
+# 1️⃣ WHAT IS A TREE?
+
+A Tree is a hierarchical data structure.
+
+Example:
+
+```text
+          CEO
+         /   \
+      CTO     CFO
+     /   \
+ Dev1   Dev2
+```
+
+---
+
+# REAL WORLD EXAMPLES
+
+### Folder Structure
+
+```text
+C:
+ ├── Documents
+ ├── Photos
+ └── Videos
+```
+
+---
+
+### Company Structure
+
+```text
+CEO
+ ↓
+Managers
+ ↓
+Employees
+```
+
+---
+
+# TREE TERMINOLOGIES
+
+Consider:
+
+```text
+        A
+       / \
+      B   C
+     / \
+    D   E
+```
+
+---
+
+## Root
+
+Top node.
+
+```text
+A
+```
+
+---
+
+## Parent
+
+Node having children.
+
+Example:
+
+```text
+A
+```
+
+is parent of:
+
+```text
+B and C
+```
+
+---
+
+## Child
+
+```text
+B
+```
+
+is child of:
+
+```text
+A
+```
+
+---
+
+## Leaf Node
+
+No children.
+
+```text
+D
+E
+C
+```
+
+---
+
+## Height
+
+Longest path from root to leaf.
+
+---
+
+# 2️⃣ BINARY TREE
+
+A Binary Tree is a tree where every node has:
+
+```text
+Maximum 2 children
+```
+
+---
+
+Example:
+
+```text
+        10
+       /  \
+      5   20
+```
+
+---
+
+# NODE IMPLEMENTATION
+
+```python
+class TreeNode:
+
+    def __init__(self,data):
+
+        self.data = data
+
+        self.left = None
+
+        self.right = None
+```
+
+---
+
+# LINE-BY-LINE EXPLANATION
+
+```python
+self.data = data
+```
+
+Stores node value.
+
+---
+
+```python
+self.left = None
+```
+
+Stores left child.
+
+---
+
+```python
+self.right = None
+```
+
+Stores right child.
+
+---
+
+# CREATE TREE
+
+```python
+root = TreeNode(10)
+
+root.left = TreeNode(5)
+
+root.right = TreeNode(20)
+```
+
+---
+
+Memory:
+
+```text
+      10
+     /  \
+    5   20
+```
+
+---
+
+# 3️⃣ DFS (DEPTH FIRST SEARCH)
+
+DFS means:
+
+```text
+Go Deep First
+```
+
+---
+
+# TYPES OF DFS
+
+1. Preorder
+2. Inorder
+3. Postorder
+
+---
+
+# PREORDER
+
+Rule:
+
+```text
+Root
+Left
+Right
+```
+
+---
+
+Tree:
+
+```text
+      A
+     / \
+    B   C
+```
+
+Output:
+
+```text
+A B C
+```
+
+---
+
+# CODE
+
+```python
+def preorder(node):
+
+    if not node:
+        return
+
+    print(node.data)
+
+    preorder(node.left)
+
+    preorder(node.right)
+```
+
+---
+
+# DRY RUN
+
+Root:
+
+```text
+A
+```
+
+Print A
+
+Move left
+
+Print B
+
+Move right
+
+Print C
+
+---
+
+Output:
+
+```text
+A B C
+```
+
+---
+
+# INORDER
+
+Rule:
+
+```text
+Left
+Root
+Right
+```
+
+---
+
+Code:
+
+```python
+def inorder(node):
+
+    if not node:
+        return
+
+    inorder(node.left)
+
+    print(node.data)
+
+    inorder(node.right)
+```
+
+---
+
+# EXAMPLE
+
+Tree:
+
+```text
+      10
+     /  \
+    5   20
+```
+
+Output:
+
+```text
+5 10 20
+```
+
+---
+
+# WHY IMPORTANT?
+
+In Binary Search Trees:
+
+Inorder traversal produces sorted order.
+
+---
+
+# POSTORDER
+
+Rule:
+
+```text
+Left
+Right
+Root
+```
+
+---
+
+Code:
+
+```python
+def postorder(node):
+
+    if not node:
+        return
+
+    postorder(node.left)
+
+    postorder(node.right)
+
+    print(node.data)
+```
+
+---
+
+Output:
+
+```text
+B C A
+```
+
+---
+
+# 4️⃣ BFS (BREADTH FIRST SEARCH)
+
+BFS means:
+
+```text
+Level by Level
+```
+
+---
+
+Example:
+
+```text
+        A
+       / \
+      B   C
+     / \
+    D   E
+```
+
+Output:
+
+```text
+A B C D E
+```
+
+---
+
+# WHY QUEUE?
+
+Need FIFO order.
+
+---
+
+# CODE
+
+```python
+from collections import deque
+
+def bfs(root):
+
+    queue = deque([root])
+
+    while queue:
+
+        node = queue.popleft()
+
+        print(node.data)
+
+        if node.left:
+            queue.append(node.left)
+
+        if node.right:
+            queue.append(node.right)
+```
+
+---
+
+# DRY RUN
+
+Queue:
+
+```text
+[A]
+```
+
+Remove A.
+
+Add:
+
+```text
+[B,C]
+```
+
+Remove B.
+
+Add:
+
+```text
+[C,D,E]
+```
+
+Continue.
+
+---
+
+# TIME COMPLEXITY
+
+DFS:
+
+f(n)=n
+
+O(n)
+
+---
+
+BFS:
+
+f(n)=n
+
+O(n)
+
+---
+
+# 5️⃣ DSA PROBLEM
+
+# HEIGHT OF TREE
+
+Example:
+
+```text
+        A
+       / \
+      B   C
+     /
+    D
+```
+
+Height:
+
+```text
+3
+```
+
+---
+
+# RECURSIVE SOLUTION
+
+```python
+def height(node):
+
+    if not node:
+        return 0
+
+    left_height = height(node.left)
+
+    right_height = height(node.right)
+
+    return max(left_height,right_height)+1
+```
+
+---
+
+# DRY RUN
+
+Node D:
+
+```text
+Height = 1
+```
+
+Node B:
+
+```text
+Height = 2
+```
+
+Node A:
+
+```text
+Height = 3
+```
+
+---
+
+# TIME COMPLEXITY
+
+f(n)=n
+
+O(n)
+
+---
+
+# 6️⃣ MINI PROJECT
+
+# ORGANIZATION HIERARCHY SYSTEM
+
+---
+
+Create:
+
+```text
+CEO
+├── CTO
+│   ├── Developer1
+│   └── Developer2
+└── CFO
+```
+
+---
+
+Tasks:
+
+1. Create TreeNode class.
+2. Build hierarchy.
+3. Implement DFS.
+4. Implement BFS.
+5. Display hierarchy.
+
+---
+
+# 7️⃣ AI ENGINEERING CONCEPT
+
+# EMBEDDING MODELS
+
+Yesterday:
+
+You learned embeddings.
+
+Today:
+
+How embeddings are generated.
+
+---
+
+# INPUT
+
+```text
+I love Python
+```
+
+---
+
+# EMBEDDING MODEL
+
+Examples:
+
+* OpenAI Embeddings
+* Gemini Embeddings
+* Sentence Transformers
+
+Converts:
+
+```text
+I love Python
+```
+
+into:
+
+```text
+[0.21, 0.45, 0.88, ...]
+```
+
+---
+
+# WHY?
+
+Computers understand numbers better than text.
+
+---
+
+# USES
+
+* Semantic Search
+* Recommendation Systems
+* RAG
+* AI Agents
+
+---
+
+# COMPLETE FLOW
+
+```text
+Text
+ ↓
+Embedding Model
+ ↓
+Vector
+ ↓
+Vector Database
+ ↓
+Similarity Search
+```
+
+---
+
+# MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. What is a Tree?
+
+Answer:
+
+A hierarchical data structure consisting of nodes connected by edges.
+
+---
+
+### Q2. What is a Binary Tree?
+
+Answer:
+
+A tree where each node has at most two children.
+
+---
+
+### Q3. Difference Between DFS and BFS?
+
+| DFS                  | BFS             |
+| -------------------- | --------------- |
+| Goes deep first      | Goes level-wise |
+| Uses recursion/stack | Uses queue      |
+
+---
+
+### Q4. Why is Inorder Traversal important?
+
+Answer:
+
+In Binary Search Trees, inorder traversal gives sorted order.
+
+---
+
+### Q5. What is an Embedding Model?
+
+Answer:
+
+A model that converts text, images, or other data into numerical vector representations.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Difference between tree and linked list?
+2. Why use recursion in trees?
+3. Why BFS uses queue?
+4. Why embeddings are useful?
+
+---
+
+## Coding
+
+1. Create binary tree.
+2. Preorder traversal.
+3. Inorder traversal.
+4. Postorder traversal.
+5. Height of tree.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+✅ Linked Lists
+✅ Stack
+✅ Queue
+✅ Binary Search
+✅ Sorting Algorithms
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic               | Status |
+| ------------------- | ------ |
+| Python Fundamentals | ✅      |
+| OOP                 | ✅      |
+| Recursion           | ✅      |
+| Linked List         | ✅      |
+| Stack               | ✅      |
+| Queue               | ✅      |
+| Trees               | ✅      |
+| Binary Trees        | ✅      |
+| DFS                 | ✅      |
+| BFS                 | ✅      |
+| Height of Tree      | ✅      |
+| Embedding Models    | ✅      |
+| Mini Project        | ⬜      |
+| GitHub Push         | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+1. Build a Binary Tree.
+2. Implement Preorder, Inorder, and Postorder traversals.
+3. Implement BFS traversal.
+4. Solve Height of Tree problem.
+5. Build Organization Hierarchy System.
+6. Push code to GitHub:
+
+```text
+Microsoft-Day-14
+```
+
+🚀 **Journey Status: Day 14/150**
+
+
