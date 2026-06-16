@@ -1,0 +1,792 @@
+# 📅 TODAY'S LEARNING — DAY 15
+
+## Microsoft SWE + AI Engineer Preparation
+
+**Date: 11 June 2026**
+
+---
+
+# 🎯 DAY 15 GOAL
+
+Today you will learn:
+
+✅ Binary Search Trees (BST)
+✅ BST Insertion
+✅ BST Search
+✅ BST Deletion (Conceptual)
+✅ Lowest Common Ancestor (LCA)
+✅ BST vs Binary Tree
+✅ Microsoft BST Interview Problems
+✅ AI Concept: Cosine Similarity Deep Dive
+✅ Mini Project: Employee Management BST
+
+---
+
+# 🚨 WHY BST IS IMPORTANT
+
+BST is one of the most frequently asked Microsoft interview topics.
+
+Used in:
+
+* Databases
+* Search Engines
+* File Systems
+* Autocomplete Systems
+* Ranking Systems
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time           | Activity               |
+| -------------- | ---------------------- |
+| 7:00–9:00 AM   | BST Fundamentals       |
+| 10:00–12:00 PM | BST Operations         |
+| 2:00–4:00 PM   | DSA Problems           |
+| 4:00–5:00 PM   | Lowest Common Ancestor |
+| 6:00–7:00 PM   | Mini Project           |
+| 8:00–9:00 PM   | AI Concept             |
+| 9:00–10:00 PM  | Revision + GitHub      |
+
+---
+
+# 1️⃣ WHAT IS A BINARY SEARCH TREE?
+
+A BST is a special Binary Tree.
+
+Rule:
+
+```text
+Left Child < Root
+Right Child > Root
+```
+
+Example:
+
+```text
+        10
+       /  \
+      5   20
+     / \    \
+    3   8   30
+```
+
+---
+
+# WHY BST?
+
+Searching becomes faster.
+
+Instead of checking every node:
+
+```text
+Check root
+Go left or right
+Ignore half tree
+```
+
+Similar idea to Binary Search.
+
+---
+
+# BST PROPERTY
+
+For every node:
+
+```text
+Left subtree values < node value
+
+Right subtree values > node value
+```
+
+---
+
+# 2️⃣ BST NODE CLASS
+
+```python
+class TreeNode:
+
+    def __init__(self,data):
+
+        self.data = data
+
+        self.left = None
+
+        self.right = None
+```
+
+---
+
+# MEMORY VIEW
+
+```text
+root
+ ↓
+[data=10]
+```
+
+---
+
+# 3️⃣ BST INSERTION
+
+Insert:
+
+```text
+10
+5
+20
+8
+```
+
+---
+
+# STEP 1
+
+Insert:
+
+```text
+10
+```
+
+Tree:
+
+```text
+10
+```
+
+---
+
+# STEP 2
+
+Insert:
+
+```text
+5
+```
+
+Comparison:
+
+```text
+5 < 10
+```
+
+Go left.
+
+Tree:
+
+```text
+ 10
+ /
+5
+```
+
+---
+
+# STEP 3
+
+Insert:
+
+```text
+20
+```
+
+Comparison:
+
+```text
+20 > 10
+```
+
+Go right.
+
+Tree:
+
+```text
+   10
+  /  \
+ 5   20
+```
+
+---
+
+# RECURSIVE INSERTION
+
+```python
+def insert(root,value):
+
+    if root is None:
+        return TreeNode(value)
+
+    if value < root.data:
+
+        root.left = insert(
+            root.left,
+            value
+        )
+
+    else:
+
+        root.right = insert(
+            root.right,
+            value
+        )
+
+    return root
+```
+
+---
+
+# DRY RUN
+
+Insert:
+
+```text
+8
+```
+
+Compare:
+
+```text
+8 < 10
+```
+
+Go left.
+
+Compare:
+
+```text
+8 > 5
+```
+
+Go right.
+
+Insert.
+
+---
+
+Tree:
+
+```text
+      10
+     /
+    5
+     \
+      8
+```
+
+---
+
+# TIME COMPLEXITY
+
+Balanced BST:
+
+f(n)=\log n
+
+O(log n)
+
+---
+
+# 4️⃣ BST SEARCH
+
+Search:
+
+```text
+8
+```
+
+---
+
+# ALGORITHM
+
+Compare with root.
+
+If smaller:
+
+```text
+Go left
+```
+
+If larger:
+
+```text
+Go right
+```
+
+---
+
+# CODE
+
+```python
+def search(root,target):
+
+    if root is None:
+        return False
+
+    if root.data == target:
+        return True
+
+    if target < root.data:
+
+        return search(
+            root.left,
+            target
+        )
+
+    return search(
+        root.right,
+        target
+    )
+```
+
+---
+
+# DRY RUN
+
+Search:
+
+```text
+8
+```
+
+Compare:
+
+```text
+8 < 10
+```
+
+Go left.
+
+Compare:
+
+```text
+8 > 5
+```
+
+Go right.
+
+Found.
+
+---
+
+# TIME COMPLEXITY
+
+Balanced BST:
+
+f(n)=\log n
+
+O(log n)
+
+---
+
+# 5️⃣ BST DELETION (INTERVIEW CONCEPT)
+
+Deletion has 3 cases.
+
+---
+
+## Case 1
+
+Node has no child.
+
+Example:
+
+```text
+10
+ /
+5
+```
+
+Delete:
+
+```text
+5
+```
+
+Just remove.
+
+---
+
+## Case 2
+
+Node has one child.
+
+Replace with child.
+
+---
+
+## Case 3
+
+Node has two children.
+
+Find:
+
+```text
+Inorder Successor
+```
+
+Replace value.
+
+Delete successor.
+
+---
+
+# MICROSOFT INTERVIEW NOTE
+
+Understand concept first.
+
+Full implementation comes later.
+
+---
+
+# 6️⃣ LOWEST COMMON ANCESTOR (LCA)
+
+Very famous Microsoft question.
+
+---
+
+Tree:
+
+```text
+          20
+         /  \
+       10    30
+      / \
+     5  15
+```
+
+Find LCA:
+
+```text
+5 and 15
+```
+
+Answer:
+
+```text
+10
+```
+
+---
+
+# WHY?
+
+10 is first common ancestor.
+
+---
+
+# BST SOLUTION
+
+```python
+def lca(root,p,q):
+
+    if p < root.data and q < root.data:
+
+        return lca(
+            root.left,
+            p,
+            q
+        )
+
+    if p > root.data and q > root.data:
+
+        return lca(
+            root.right,
+            p,
+            q
+        )
+
+    return root
+```
+
+---
+
+# DRY RUN
+
+Find:
+
+```text
+5 and 15
+```
+
+At:
+
+```text
+20
+```
+
+Both smaller.
+
+Go left.
+
+At:
+
+```text
+10
+```
+
+One left.
+
+One right.
+
+Answer:
+
+```text
+10
+```
+
+---
+
+# TIME COMPLEXITY
+
+Balanced BST:
+
+f(n)=\log n
+
+O(log n)
+
+---
+
+# 7️⃣ BST VS BINARY TREE
+
+| Feature        | Binary Tree | BST      |
+| -------------- | ----------- | -------- |
+| Ordering Rule  | No          | Yes      |
+| Search         | O(n)        | O(log n) |
+| Inorder Sorted | No          | Yes      |
+| Optimization   | Lower       | Higher   |
+
+---
+
+# 8️⃣ MINI PROJECT
+
+# EMPLOYEE MANAGEMENT BST
+
+---
+
+Store Employee IDs:
+
+```text
+100
+50
+150
+75
+200
+```
+
+---
+
+Features:
+
+1. Insert employee
+2. Search employee
+3. Display employees (sorted)
+
+---
+
+# HINT
+
+Use:
+
+```text
+BST
++
+Inorder Traversal
+```
+
+---
+
+# 9️⃣ AI ENGINEERING CONCEPT
+
+# COSINE SIMILARITY
+
+Yesterday:
+
+You learned vector search.
+
+Today:
+
+How similarity is calculated.
+
+---
+
+Suppose:
+
+Document A:
+
+```text
+AI and Machine Learning
+```
+
+Vector:
+
+```text
+[0.2,0.8,0.5]
+```
+
+---
+
+Document B:
+
+```text
+Artificial Intelligence
+```
+
+Vector:
+
+```text
+[0.21,0.82,0.49]
+```
+
+---
+
+These vectors are very similar.
+
+---
+
+# COSINE SIMILARITY
+
+Measures:
+
+```text
+Angle between vectors
+```
+
+Smaller angle:
+
+```text
+More similar
+```
+
+---
+
+# RANGE
+
+```text
+1     = Identical
+0     = Unrelated
+-1    = Opposite
+```
+
+---
+
+# WHY IMPORTANT?
+
+RAG systems use cosine similarity to retrieve relevant documents.
+
+---
+
+# AI FLOW
+
+```text
+Question
+ ↓
+Embedding
+ ↓
+Cosine Similarity
+ ↓
+Best Matches
+ ↓
+LLM
+ ↓
+Answer
+```
+
+---
+
+# 🔟 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. What is a BST?
+
+Answer:
+
+A Binary Search Tree is a binary tree where left subtree values are smaller and right subtree values are larger than the root.
+
+---
+
+### Q2. Why is BST faster than Binary Tree?
+
+Answer:
+
+Because BST uses ordering, reducing the search space.
+
+---
+
+### Q3. What is Lowest Common Ancestor?
+
+Answer:
+
+The lowest node that is an ancestor of both given nodes.
+
+---
+
+### Q4. Why does RAG use Cosine Similarity?
+
+Answer:
+
+To find semantically similar vectors efficiently.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Difference between BST and Binary Tree?
+2. Why is BST search faster?
+3. What is LCA?
+4. What is Cosine Similarity?
+
+---
+
+## Coding
+
+1. BST Insertion
+2. BST Search
+3. Inorder Traversal
+4. LCA Problem
+5. Employee Management BST
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+✅ Trees
+✅ DFS
+✅ BFS
+✅ Linked Lists
+✅ Stack
+✅ Queue
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic               | Status |
+| ------------------- | ------ |
+| Python Fundamentals | ✅      |
+| OOP                 | ✅      |
+| Recursion           | ✅      |
+| Linked List         | ✅      |
+| Stack               | ✅      |
+| Queue               | ✅      |
+| Trees               | ✅      |
+| Binary Trees        | ✅      |
+| BST                 | ✅      |
+| BST Search          | ✅      |
+| BST Insert          | ✅      |
+| LCA                 | ✅      |
+| Cosine Similarity   | ✅      |
+| Mini Project        | ⬜      |
+| GitHub Push         | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+1. Implement BST insertion.
+2. Implement BST search.
+3. Implement inorder traversal.
+4. Solve Lowest Common Ancestor problem.
+5. Build Employee Management BST.
+6. Push code to GitHub:
