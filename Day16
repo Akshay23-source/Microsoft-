@@ -1,0 +1,611 @@
+# 📅 TODAY'S LEARNING — DAY 16
+
+## Microsoft SWE + AI Engineer Preparation
+
+**Date: 12 June 2026**
+
+> **Phase 1 Complete:** You now know Python fundamentals, OOP, recursion, searching, sorting, stacks, queues, linked lists, and trees. From today onward, we'll move into more advanced DSA and AI engineering topics that Microsoft interviews often cover.
+
+---
+
+# 🎯 DAY 16 GOALS
+
+Today you will master:
+
+* ✅ Heap Data Structure
+* ✅ Min Heap
+* ✅ Max Heap
+* ✅ Priority Queue
+* ✅ Heap Operations (Insert, Delete, Peek)
+* ✅ Python `heapq` Library
+* ✅ DSA: Kth Largest Element
+* ✅ DSA: Top K Frequent Elements
+* ✅ AI Engineering: FAISS & Vector Indexing
+* ✅ Mini Project: Hospital Emergency Priority Queue
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time       | Topic               |
+| ---------- | ------------------- |
+| 7:00–9:00  | Heap Theory         |
+| 9:30–11:30 | Python heapq        |
+| 12:00–2:00 | DSA Problems        |
+| 3:00–5:00  | Mini Project        |
+| 6:00–7:00  | AI Engineering      |
+| 8:00–9:00  | Interview Questions |
+| 9:00–10:00 | Revision + GitHub   |
+
+---
+
+# 1️⃣ WHAT IS A HEAP?
+
+A Heap is a **Complete Binary Tree** that satisfies a special property.
+
+Two types:
+
+## Min Heap
+
+Smallest element is always at the root.
+
+```text
+        2
+      /   \
+     5     7
+    / \   /
+   9 10 12
+```
+
+---
+
+## Max Heap
+
+Largest element is always at the root.
+
+```text
+        20
+      /    \
+     18     15
+    /  \   /
+   10   9 8
+```
+
+---
+
+# WHY DO WE NEED HEAPS?
+
+Imagine Microsoft Azure receives millions of tasks.
+
+Which should run first?
+
+* Highest priority
+* Smallest execution time
+* Earliest deadline
+
+A heap answers these questions efficiently.
+
+---
+
+# 2️⃣ COMPLETE BINARY TREE
+
+A Heap must always be a Complete Binary Tree.
+
+Example:
+
+```text
+        10
+      /    \
+     20    30
+    /
+   40
+```
+
+✅ Valid
+
+---
+
+Example:
+
+```text
+        10
+      /    \
+     20    30
+       \
+       40
+```
+
+❌ Invalid
+
+---
+
+# 3️⃣ PYTHON HEAP (`heapq`)
+
+Python provides the `heapq` module.
+
+```python
+import heapq
+
+nums = []
+
+heapq.heappush(nums, 10)
+heapq.heappush(nums, 3)
+heapq.heappush(nums, 7)
+
+print(nums)
+```
+
+Output:
+
+```text
+[3, 10, 7]
+```
+
+---
+
+# LINE-BY-LINE EXPLANATION
+
+```python
+heapq.heappush(nums,10)
+```
+
+Adds an element while maintaining heap property.
+
+---
+
+```python
+heapq.heappush(nums,3)
+```
+
+Since 3 is smaller, it moves to the root.
+
+---
+
+# INTERNAL REPRESENTATION
+
+```text
+      3
+     / \
+   10   7
+```
+
+---
+
+# REMOVE SMALLEST ELEMENT
+
+```python
+smallest = heapq.heappop(nums)
+
+print(smallest)
+```
+
+Output:
+
+```text
+3
+```
+
+---
+
+# PEEK
+
+```python
+print(nums[0])
+```
+
+Output:
+
+```text
+7
+```
+
+---
+
+# TIME COMPLEXITY
+
+Insertion:
+
+Removal:
+
+Peek:
+
+---
+
+# 4️⃣ PRIORITY QUEUE
+
+A Priority Queue always removes the highest-priority element first.
+
+Example:
+
+Patients:
+
+```text
+Normal
+Critical
+Medium
+```
+
+Treatment Order:
+
+```text
+Critical
+Medium
+Normal
+```
+
+---
+
+# IMPLEMENTATION
+
+```python
+import heapq
+
+patients = []
+
+heapq.heappush(patients, (1, "Critical"))
+heapq.heappush(patients, (3, "Normal"))
+heapq.heappush(patients, (2, "Medium"))
+
+while patients:
+    print(heapq.heappop(patients))
+```
+
+Output:
+
+```text
+(1, 'Critical')
+(2, 'Medium')
+(3, 'Normal')
+```
+
+---
+
+# WHY TUPLES?
+
+The first value determines priority.
+
+Lower number = Higher priority.
+
+---
+
+# 5️⃣ DSA PROBLEM
+
+# KTH LARGEST ELEMENT
+
+Input:
+
+```python
+nums = [3,2,1,5,6,4]
+k = 2
+```
+
+Output:
+
+```text
+5
+```
+
+---
+
+## SOLUTION
+
+```python
+import heapq
+
+nums = [3,2,1,5,6,4]
+
+k = 2
+
+print(heapq.nlargest(k, nums)[-1])
+```
+
+---
+
+# DRY RUN
+
+Largest numbers:
+
+```text
+6
+5
+```
+
+Second largest:
+
+```text
+5
+```
+
+---
+
+# INTERVIEW FOLLOW-UP
+
+Can you solve it in O(n log k)?
+
+We'll learn that in the advanced heap module.
+
+---
+
+# 6️⃣ DSA PROBLEM
+
+# TOP K FREQUENT ELEMENTS
+
+Input:
+
+```python
+nums = [1,1,1,2,2,3]
+
+k = 2
+```
+
+Output:
+
+```text
+[1,2]
+```
+
+---
+
+## SOLUTION
+
+```python
+from collections import Counter
+
+import heapq
+
+nums = [1,1,1,2,2,3]
+
+freq = Counter(nums)
+
+print(heapq.nlargest(2, freq, key=freq.get))
+```
+
+---
+
+# EXPLANATION
+
+Frequency:
+
+```text
+1 → 3
+
+2 → 2
+
+3 → 1
+```
+
+Top two:
+
+```text
+1
+
+2
+```
+
+---
+
+# 7️⃣ MINI PROJECT
+
+# HOSPITAL EMERGENCY SYSTEM
+
+## FEATURES
+
+Patients:
+
+```text
+Name
+
+Priority
+```
+
+Operations:
+
+* Add patient
+* Treat highest priority
+* Display waiting list
+
+---
+
+## Example
+
+```text
+Enter:
+
+Rahul
+
+Priority:2
+
+Akshay
+
+Priority:1
+```
+
+Treatment:
+
+```text
+Akshay
+
+Rahul
+```
+
+---
+
+# 8️⃣ AI ENGINEERING CONCEPT
+
+# FAISS
+
+FAISS = Facebook AI Similarity Search
+
+Purpose:
+
+Fast similarity search over millions of vectors.
+
+---
+
+# WHY NOT NORMAL SEARCH?
+
+Imagine:
+
+```text
+10 Million Documents
+```
+
+Comparing every vector is slow.
+
+---
+
+FAISS builds efficient indexes.
+
+Instead of searching everything:
+
+```text
+10 Million
+
+↓
+
+Few Hundred Candidates
+
+↓
+
+Best Match
+```
+
+---
+
+# WHERE IS FAISS USED?
+
+* ChatGPT-like apps
+* AI Search Engines
+* Document Retrieval
+* RAG Pipelines
+* Recommendation Systems
+
+---
+
+# OTHER VECTOR INDEXES
+
+* FAISS
+* HNSW
+* IVF
+* Annoy
+
+You'll implement FAISS in later weeks.
+
+---
+
+# MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. What is a Heap?
+
+**Answer:**
+A Heap is a complete binary tree that satisfies either the Min Heap or Max Heap property.
+
+---
+
+### Q2. Difference between Min Heap and Max Heap?
+
+| Min Heap         | Max Heap        |
+| ---------------- | --------------- |
+| Smallest at root | Largest at root |
+
+---
+
+### Q3. What is a Priority Queue?
+
+**Answer:**
+A data structure where elements are removed according to priority instead of insertion order.
+
+---
+
+### Q4. Why are Heaps useful?
+
+**Answer:**
+They efficiently support insertion, deletion of the minimum/maximum element, and priority scheduling.
+
+---
+
+### Q5. What is FAISS?
+
+**Answer:**
+FAISS is a library for efficient similarity search and clustering of dense vectors, widely used in AI retrieval systems.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Why is a heap a complete binary tree?
+2. Difference between Heap and BST?
+3. Why is heap insertion O(log n)?
+4. Where are Priority Queues used?
+5. Why do RAG systems use FAISS?
+
+---
+
+## Coding
+
+1. Build a Min Heap.
+2. Insert 10 numbers into a heap.
+3. Remove all elements from the heap.
+4. Solve Kth Largest Element.
+5. Solve Top K Frequent Elements.
+6. Build the Hospital Emergency System.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ BST
+* ✅ DFS & BFS
+* ✅ Trees
+* ✅ Linked Lists
+* ✅ Stacks
+* ✅ Queues
+* ✅ Binary Search
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic               | Status |
+| ------------------- | ------ |
+| Python Fundamentals | ✅      |
+| OOP                 | ✅      |
+| Recursion           | ✅      |
+| Searching           | ✅      |
+| Sorting             | ✅      |
+| Linked Lists        | ✅      |
+| Trees               | ✅      |
+| BST                 | ✅      |
+| Heap                | ✅      |
+| Priority Queue      | ✅      |
+| FAISS Intro         | ✅      |
+| Mini Project        | ⬜      |
+| GitHub Push         | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+1. Build a Min Heap using `heapq`.
+2. Solve **Kth Largest Element**.
+3. Solve **Top K Frequent Elements**.
+4. Build the **Hospital Emergency Priority Queue**.
+5. Push all code to GitHub in a repository/folder named:
+
+```text
+Microsoft-Day-16
+```
+
+---
+
+## 🏆 Daily Challenge (Microsoft Level)
+
+Without using `heapq.nlargest()`, write a program that finds the **3rd largest element** in an array using a heap. Analyze its time complexity and explain why your solution is efficient.
+
+---
+
+
