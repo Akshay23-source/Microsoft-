@@ -1,0 +1,756 @@
+# 📅 TODAY'S LEARNING — DAY 17
+
+# Microsoft SWE + AI Engineer Preparation
+
+**Target:** Microsoft Software Engineer (SWE) + AI Engineer
+**Day:** 17 / 150
+
+> **Today's Goal:** Master **Graphs**, one of the most important topics in coding interviews. Almost every FAANG company, including Microsoft, asks graph problems.
+
+---
+
+# 📅 TODAY'S SCHEDULE
+
+| Time          | Topic                        | Duration |
+| ------------- | ---------------------------- | -------- |
+| 7:00–9:00 AM  | Graph Fundamentals           | 2 hrs    |
+| 9:30–11:30 AM | Graph Representation         | 2 hrs    |
+| 12:00–2:00 PM | Graph Traversals (DFS & BFS) | 2 hrs    |
+| 3:00–5:00 PM  | Graph DSA Problems           | 2 hrs    |
+| 6:00–7:00 PM  | AI Concept: Knowledge Graphs | 1 hr     |
+| 8:00–9:00 PM  | Mini Project                 | 1 hr     |
+| 9:00–10:00 PM | Revision + GitHub            | 1 hr     |
+
+---
+
+# 🎯 TODAY'S GOALS
+
+✅ Understand Graphs
+
+✅ Graph Terminologies
+
+✅ Adjacency Matrix
+
+✅ Adjacency List
+
+✅ DFS on Graphs
+
+✅ BFS on Graphs
+
+✅ Connected Components
+
+✅ Cycle Detection (Introduction)
+
+✅ AI Engineering Concept: Knowledge Graphs
+
+✅ Mini Project
+
+---
+
+# 1️⃣ WHAT IS A GRAPH?
+
+A **Graph** is a collection of **Vertices (Nodes)** and **Edges (Connections)**.
+
+Example:
+
+```text
+      A
+     / \
+    B---C
+     \
+      D
+```
+
+Vertices:
+
+```text
+A B C D
+```
+
+Edges:
+
+```text
+A-B
+A-C
+B-C
+B-D
+```
+
+---
+
+# REAL WORLD EXAMPLES
+
+Facebook
+
+```text
+You ---- Friend
+ |
+Colleague
+```
+
+Google Maps
+
+```text
+City ----- City
+```
+
+Internet
+
+```text
+Computer ---- Router
+```
+
+Microsoft Teams
+
+```text
+Employee ---- Employee
+```
+
+Knowledge Graphs
+
+```text
+Person ---- Company
+```
+
+---
+
+# GRAPH TERMINOLOGY
+
+Vertex
+
+```text
+Single Node
+```
+
+Edge
+
+```text
+Connection between nodes
+```
+
+Path
+
+```text
+A → B → D
+```
+
+Degree
+
+Number of connected edges.
+
+Example
+
+```text
+A connected to B and C
+
+Degree = 2
+```
+
+---
+
+# TYPES OF GRAPHS
+
+### Undirected Graph
+
+```text
+A ---- B
+```
+
+Both directions.
+
+---
+
+### Directed Graph
+
+```text
+A ----> B
+```
+
+One direction only.
+
+---
+
+### Weighted Graph
+
+```text
+A ----5---- B
+```
+
+Edge has cost.
+
+---
+
+### Unweighted Graph
+
+```text
+A -------- B
+```
+
+No cost.
+
+---
+
+# 2️⃣ GRAPH REPRESENTATION
+
+## Adjacency Matrix
+
+```text
+    A B C
+
+A   0 1 1
+
+B   1 0 0
+
+C   1 0 0
+```
+
+Advantages
+
+✔ Fast lookup
+
+Disadvantages
+
+❌ Uses more memory.
+
+---
+
+## Adjacency List
+
+```python
+graph = {
+    "A":["B","C"],
+    "B":["A","D"],
+    "C":["A"],
+    "D":["B"]
+}
+```
+
+This is the preferred representation.
+
+---
+
+# WHY ADJACENCY LIST?
+
+Less memory.
+
+Faster traversal.
+
+Used in interviews.
+
+---
+
+# 3️⃣ DEPTH FIRST SEARCH (DFS)
+
+Idea
+
+Go as deep as possible before backtracking.
+
+---
+
+Graph
+
+```text
+A
+|\
+| \
+B  C
+|
+D
+```
+
+Traversal
+
+```text
+A B D C
+```
+
+---
+
+## DFS CODE
+
+```python
+graph = {
+    "A":["B","C"],
+    "B":["A","D"],
+    "C":["A"],
+    "D":["B"]
+}
+
+visited = set()
+
+def dfs(node):
+
+    if node in visited:
+        return
+
+    visited.add(node)
+
+    print(node)
+
+    for neighbour in graph[node]:
+        dfs(neighbour)
+
+dfs("A")
+```
+
+---
+
+# DRY RUN
+
+Start
+
+```text
+A
+```
+
+Visit
+
+```text
+A
+```
+
+Go to
+
+```text
+B
+```
+
+Go to
+
+```text
+D
+```
+
+Return
+
+Go to
+
+```text
+C
+```
+
+Output
+
+```text
+A B D C
+```
+
+---
+
+# TIME COMPLEXITY
+
+DFS visits every node and edge once.
+
+Complexity:
+
+**O(V + E)**
+
+where:
+
+* V = Number of Vertices
+* E = Number of Edges
+
+---
+
+# 4️⃣ BREADTH FIRST SEARCH (BFS)
+
+Idea
+
+Visit level by level.
+
+Uses Queue.
+
+---
+
+Traversal
+
+```text
+A
+
+B C
+
+D
+```
+
+Output
+
+```text
+A B C D
+```
+
+---
+
+## BFS CODE
+
+```python
+from collections import deque
+
+graph = {
+    "A":["B","C"],
+    "B":["A","D"],
+    "C":["A"],
+    "D":["B"]
+}
+
+visited = set()
+
+queue = deque(["A"])
+
+visited.add("A")
+
+while queue:
+
+    node = queue.popleft()
+
+    print(node)
+
+    for neighbour in graph[node]:
+
+        if neighbour not in visited:
+
+            visited.add(neighbour)
+
+            queue.append(neighbour)
+```
+
+---
+
+# WHY BFS USES QUEUE?
+
+Queue follows FIFO.
+
+Nodes are processed in the order they are discovered.
+
+---
+
+# TIME COMPLEXITY
+
+BFS also visits every node and edge once.
+
+Complexity:
+
+**O(V + E)**
+
+---
+
+# 5️⃣ DSA PROBLEM
+
+## Number of Connected Components
+
+Graph
+
+```text
+A--B
+
+C--D
+
+E
+```
+
+Answer
+
+```text
+3
+```
+
+Components:
+
+1.
+
+```text
+A B
+```
+
+2.
+
+```text
+C D
+```
+
+3.
+
+```text
+E
+```
+
+---
+
+## IDEA
+
+Run DFS.
+
+Every new unvisited node starts a new component.
+
+---
+
+# 6️⃣ DSA PROBLEM
+
+## Detect Cycle (Introduction)
+
+Example
+
+```text
+A
+
+/ \
+
+B---C
+```
+
+Cycle exists.
+
+---
+
+Idea
+
+During DFS,
+
+if you visit an already visited node that is **not your parent**, then a cycle exists.
+
+We'll implement the complete solution later.
+
+---
+
+# 7️⃣ MINI PROJECT
+
+# SOCIAL NETWORK GRAPH
+
+Features
+
+✔ Add Users
+
+✔ Add Friendships
+
+✔ Display Friends
+
+✔ Find Mutual Friends (Bonus)
+
+Representation
+
+```python
+social = {
+
+"Akshay":["Rahul","John"],
+
+"Rahul":["Akshay"],
+
+"John":["Akshay"]
+
+}
+```
+
+---
+
+# 8️⃣ AI ENGINEERING CONCEPT
+
+# KNOWLEDGE GRAPHS
+
+Large AI systems don't only store text.
+
+They store relationships.
+
+Example
+
+```text
+Satya Nadella
+
+↓
+
+CEO of
+
+↓
+
+Microsoft
+
+↓
+
+Developed
+
+↓
+
+Windows
+```
+
+Instead of storing isolated facts, AI stores **connected knowledge**.
+
+---
+
+## USE CASES
+
+* Google Search
+* Microsoft Copilot
+* Recommendation Systems
+* Enterprise Search
+* AI Assistants
+
+---
+
+# KNOWLEDGE GRAPH + LLM
+
+```text
+Question
+
+↓
+
+Knowledge Graph
+
+↓
+
+Relevant Facts
+
+↓
+
+LLM
+
+↓
+
+Accurate Answer
+```
+
+---
+
+# WHY IS THIS IMPORTANT?
+
+Modern AI assistants combine:
+
+* LLMs
+* RAG
+* Knowledge Graphs
+* Vector Databases
+
+to provide better answers.
+
+---
+
+# MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. What is a Graph?
+
+**Answer:**
+A graph is a non-linear data structure consisting of vertices (nodes) connected by edges.
+
+---
+
+### Q2. Difference between Tree and Graph?
+
+**Answer:**
+
+* A tree has no cycles and is always connected.
+* A graph may contain cycles and may be disconnected.
+
+---
+
+### Q3. Difference between DFS and BFS?
+
+| DFS                     | BFS                                           |
+| ----------------------- | --------------------------------------------- |
+| Uses Stack/Recursion    | Uses Queue                                    |
+| Goes deep first         | Goes level by level                           |
+| Useful for backtracking | Useful for shortest path in unweighted graphs |
+
+---
+
+### Q4. Why use an Adjacency List?
+
+**Answer:**
+It is memory-efficient and allows faster traversal for sparse graphs.
+
+---
+
+### Q5. What is a Knowledge Graph?
+
+**Answer:**
+A Knowledge Graph represents entities and their relationships, enabling AI systems to reason over connected information.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. What is a graph?
+2. Difference between graph and tree?
+3. Why does BFS use a queue?
+4. Why does DFS use recursion or a stack?
+5. What are Knowledge Graphs?
+
+---
+
+## Coding
+
+1. Represent a graph using an adjacency list.
+2. Implement DFS.
+3. Implement BFS.
+4. Count connected components.
+5. Build the Social Network Graph project.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ Heaps
+* ✅ Priority Queues
+* ✅ BST
+* ✅ Trees
+* ✅ Linked Lists
+* ✅ Binary Search
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic               | Status |
+| ------------------- | ------ |
+| Python Fundamentals | ✅      |
+| OOP                 | ✅      |
+| Recursion           | ✅      |
+| Searching           | ✅      |
+| Sorting             | ✅      |
+| Linked Lists        | ✅      |
+| Trees               | ✅      |
+| BST                 | ✅      |
+| Heap                | ✅      |
+| Graph Fundamentals  | ✅      |
+| DFS                 | ✅      |
+| BFS                 | ✅      |
+| Knowledge Graphs    | ✅      |
+| Mini Project        | ⬜      |
+| GitHub Push         | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+1. Implement a graph using an adjacency list.
+2. Implement **DFS**.
+3. Implement **BFS**.
+4. Solve the **Connected Components** problem.
+5. Build the **Social Network Graph** project.
+6. Push all your code to GitHub in:
+
+```text
+Microsoft-Day-17
+```
+
+---
+
+## 🏆 Microsoft Coding Challenge
+
+Given a graph of cities connected by roads, write a program using **BFS** to find the **shortest path (minimum number of roads)** between two cities.
+
+This is your first graph problem that closely resembles Microsoft's online assessment questions.
+
+🚀 **Journey Status: Day 17/150**
+
+### Tomorrow (Day 18)
+
+You will learn:
+
+* Graph Algorithms (Topological Sort)
+* Dijkstra's Algorithm
+* Union-Find (Disjoint Set Union)
+* Minimum Spanning Tree (Kruskal & Prim Overview)
+* AI Agents: Planning and Tool Use
+* Microsoft-style graph interview problems.
