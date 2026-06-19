@@ -1,0 +1,693 @@
+# 📅 TODAY'S LEARNING — DAY 18
+
+# Microsoft SWE + AI Engineer Preparation (5-Month Intensive Roadmap)
+
+**Target:** Microsoft Software Engineer (SWE) + AI Engineer
+**Day:** **18 / 150**
+
+> **Today's Theme:** Learn the graph algorithms that power GPS navigation, networking, cloud infrastructure, and AI search systems.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+By the end of today, you will understand:
+
+* ✅ Topological Sorting
+* ✅ Directed Acyclic Graph (DAG)
+* ✅ Kahn's Algorithm
+* ✅ Dijkstra's Algorithm
+* ✅ Disjoint Set Union (Union-Find)
+* ✅ Kruskal's Algorithm (Introduction)
+* ✅ Prim's Algorithm (Introduction)
+* ✅ AI Engineering: AI Agents, Planning & Tool Use
+* ✅ Mini Project: Road Navigation System
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time       | Learning Activity       |
+| ---------- | ----------------------- |
+| 7:00–9:00  | Directed Graphs & DAG   |
+| 9:00–11:00 | Topological Sort        |
+| 11:30–1:30 | Dijkstra's Algorithm    |
+| 2:30–4:00  | Union-Find (DSU)        |
+| 4:00–5:30  | Kruskal & Prim Overview |
+| 6:00–7:00  | AI Engineering          |
+| 8:00–9:00  | Mini Project            |
+| 9:00–10:00 | Revision + GitHub       |
+
+---
+
+# 1️⃣ DIRECTED ACYCLIC GRAPH (DAG)
+
+A DAG is a graph that:
+
+* Has directed edges.
+* Has **no cycles**.
+
+Example:
+
+```text
+Course 1
+   ↓
+Course 2
+   ↓
+Course 3
+```
+
+Valid.
+
+---
+
+Invalid:
+
+```text
+A → B
+↑   ↓
+← C
+```
+
+Contains a cycle.
+
+---
+
+## Real-world Applications
+
+* University course prerequisites
+* Build systems (Gradle, Maven)
+* Task scheduling
+* Microsoft Azure Pipelines
+
+---
+
+# 2️⃣ TOPOLOGICAL SORT
+
+## What is it?
+
+A linear ordering of vertices where:
+
+Every prerequisite comes before its dependent task.
+
+---
+
+Example:
+
+```text
+A → B → C
+```
+
+Topological Order:
+
+```text
+A B C
+```
+
+---
+
+Another Graph:
+
+```text
+Math
+   ↓
+DSA
+   ↓
+System Design
+```
+
+You cannot study System Design before DSA.
+
+---
+
+# KAHN'S ALGORITHM
+
+Uses:
+
+* Queue
+* In-degree
+
+---
+
+## What is In-degree?
+
+Number of incoming edges.
+
+Example:
+
+```text
+A → B ← C
+```
+
+In-degree:
+
+```text
+A = 0
+B = 2
+C = 0
+```
+
+---
+
+## CODE
+
+```python
+from collections import deque
+
+graph = {
+    0: [1, 2],
+    1: [3],
+    2: [3],
+    3: []
+}
+
+indegree = [0] * 4
+
+for node in graph:
+    for neighbor in graph[node]:
+        indegree[neighbor] += 1
+
+queue = deque()
+
+for i in range(4):
+    if indegree[i] == 0:
+        queue.append(i)
+
+while queue:
+    node = queue.popleft()
+    print(node, end=" ")
+
+    for neighbor in graph[node]:
+        indegree[neighbor] -= 1
+
+        if indegree[neighbor] == 0:
+            queue.append(neighbor)
+```
+
+---
+
+## Dry Run
+
+Graph
+
+```text
+0
+
+↓
+
+1     2
+
+ \   /
+
+   3
+```
+
+Output:
+
+```text
+0 1 2 3
+```
+
+---
+
+## Complexity
+
+Time:
+
+**O(V + E)**
+
+---
+
+# 3️⃣ DIJKSTRA'S ALGORITHM
+
+## Purpose
+
+Find shortest path from one source to every other node.
+
+---
+
+Example
+
+```text
+A ----4---- B
+
+ \
+
+ 2
+
+  \
+
+   C
+```
+
+Shortest path:
+
+```text
+A → C
+```
+
+---
+
+## Used In
+
+* Google Maps
+* Uber
+* GPS Navigation
+* Azure Network Routing
+
+---
+
+## CODE
+
+```python
+import heapq
+
+graph = {
+    'A': [('B',4),('C',2)],
+    'B': [('D',5)],
+    'C': [('B',1),('D',8)],
+    'D': []
+}
+
+pq = [(0,'A')]
+distance = {'A':0}
+
+while pq:
+
+    dist,node = heapq.heappop(pq)
+
+    for neighbor,weight in graph[node]:
+
+        new_dist = dist + weight
+
+        if neighbor not in distance or new_dist < distance[neighbor]:
+
+            distance[neighbor] = new_dist
+
+            heapq.heappush(pq,(new_dist,neighbor))
+
+print(distance)
+```
+
+---
+
+## Complexity
+
+Using Min Heap:
+
+**O((V + E) log V)**
+
+---
+
+# 4️⃣ DISJOINT SET UNION (UNION-FIND)
+
+## Purpose
+
+Efficiently determine whether two nodes belong to the same group.
+
+---
+
+Applications:
+
+* Network Connectivity
+* Kruskal Algorithm
+* Social Networks
+* Image Processing
+
+---
+
+## Operations
+
+### Make Set
+
+Every node starts separately.
+
+```text
+1
+
+2
+
+3
+
+4
+```
+
+---
+
+### Union
+
+Merge sets.
+
+```text
+1 — 2
+
+3
+
+4
+```
+
+---
+
+### Find
+
+Determine which group a node belongs to.
+
+---
+
+## CODE
+
+```python
+parent = [0,1,2,3]
+
+def find(x):
+
+    if parent[x] != x:
+        parent[x] = find(parent[x])
+
+    return parent[x]
+
+def union(x,y):
+
+    parent[find(x)] = find(y)
+```
+
+---
+
+# Why Path Compression?
+
+Makes future searches much faster by flattening the tree.
+
+---
+
+# 5️⃣ KRUSKAL'S ALGORITHM (INTRODUCTION)
+
+Goal:
+
+Find the Minimum Spanning Tree.
+
+Meaning:
+
+Connect all nodes using the minimum total cost.
+
+---
+
+Example:
+
+```text
+A----2----B
+
+ \
+
+ 5
+
+  \
+
+   C
+
+B----1----C
+```
+
+Choose:
+
+```text
+B-C
+
+A-B
+```
+
+Total:
+
+```text
+3
+```
+
+instead of
+
+```text
+7
+```
+
+---
+
+# 6️⃣ PRIM'S ALGORITHM (INTRODUCTION)
+
+Also finds Minimum Spanning Tree.
+
+Difference:
+
+| Kruskal     | Prim                  |
+| ----------- | --------------------- |
+| Sorts edges | Expands from one node |
+| Uses DSU    | Uses Min Heap         |
+
+---
+
+# 7️⃣ AI ENGINEERING CONCEPT
+
+# AI AGENTS
+
+Modern AI is moving from chatbots to AI Agents.
+
+An AI Agent can:
+
+* Think
+* Plan
+* Use tools
+* Execute tasks
+* Remember context
+
+---
+
+Example:
+
+You ask:
+
+```text
+Book my flight next Friday.
+```
+
+Agent:
+
+```text
+Understand request
+
+↓
+
+Search flights
+
+↓
+
+Compare prices
+
+↓
+
+Ask for confirmation
+
+↓
+
+Book ticket
+```
+
+---
+
+# AI AGENT ARCHITECTURE
+
+```text
+User
+
+↓
+
+Planner
+
+↓
+
+Tool Selector
+
+↓
+
+APIs
+
+↓
+
+Memory
+
+↓
+
+LLM
+
+↓
+
+Final Response
+```
+
+---
+
+## Popular AI Agent Frameworks
+
+* LangGraph
+* LangChain Agents
+* AutoGen
+* CrewAI
+* OpenAI Agents SDK
+
+These are highly valuable skills for AI engineering roles.
+
+---
+
+# 8️⃣ MINI PROJECT
+
+# ROAD NAVIGATION SYSTEM
+
+Features:
+
+* Store cities as graph nodes.
+* Store roads with distances.
+* Find shortest route using Dijkstra.
+* Display total distance.
+* Allow adding new roads.
+
+---
+
+# MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. What is Topological Sorting?
+
+**Answer:**
+A linear ordering of vertices in a Directed Acyclic Graph where every prerequisite appears before its dependent node.
+
+---
+
+### Q2. Why can't Topological Sort work on graphs with cycles?
+
+**Answer:**
+A cycle creates circular dependencies, making it impossible to determine a valid ordering.
+
+---
+
+### Q3. What problem does Dijkstra solve?
+
+**Answer:**
+It finds the shortest path from one source node to all other reachable nodes in a graph with non-negative edge weights.
+
+---
+
+### Q4. What is Union-Find?
+
+**Answer:**
+A data structure that efficiently manages disjoint sets using Find and Union operations.
+
+---
+
+### Q5. Difference between Kruskal and Prim?
+
+| Kruskal         | Prim           |
+| --------------- | -------------- |
+| Edge-based      | Vertex-based   |
+| Uses DSU        | Uses Min Heap  |
+| Sorts all edges | Grows one tree |
+
+---
+
+### Q6. What is an AI Agent?
+
+**Answer:**
+An AI Agent is a system that can reason, plan, use tools, and perform tasks autonomously to achieve a goal.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. What is a DAG?
+2. Explain Topological Sort.
+3. Why does Dijkstra use a Min Heap?
+4. Difference between MST and Shortest Path?
+5. What is Path Compression?
+6. What is an AI Agent?
+
+---
+
+## Coding
+
+1. Implement Topological Sort.
+2. Implement Dijkstra's Algorithm.
+3. Implement Union-Find.
+4. Solve Course Schedule (LeetCode 207).
+5. Build the Road Navigation System.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ Graph Representation
+* ✅ DFS
+* ✅ BFS
+* ✅ Heaps
+* ✅ Priority Queue
+* ✅ Trees
+* ✅ Binary Search Tree
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic               | Status |
+| ------------------- | ------ |
+| Python Fundamentals | ✅      |
+| OOP                 | ✅      |
+| Searching & Sorting | ✅      |
+| Linked Lists        | ✅      |
+| Trees & BST         | ✅      |
+| Heaps               | ✅      |
+| Graph Basics        | ✅      |
+| DFS & BFS           | ✅      |
+| Topological Sort    | ✅      |
+| Dijkstra            | ✅      |
+| Union-Find          | ✅      |
+| MST Concepts        | ✅      |
+| AI Agents           | ✅      |
+| Mini Project        | ⬜      |
+| GitHub Push         | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+1. Implement **Topological Sort**.
+2. Implement **Dijkstra's Algorithm**.
+3. Implement **Union-Find (DSU)**.
+4. Build the **Road Navigation System**.
+5. Push your work to GitHub in:
+
+```text
+Microsoft-Day-18
+```
+
+---
+
+## 🏆 Microsoft Coding Challenge
+
+Given `n` courses and a list of prerequisites, determine if it is possible to finish all courses.
+
+**Hint:** Use **Topological Sort** or **Cycle Detection in a Directed Graph**.
+
+This is a classic Microsoft and FAANG interview problem.
+
+---
+
+🚀 **Journey Status: Day 18/150**
+
+### 🔜 Tomorrow (Day 19)
+
+You will learn:
+
+* Dynamic Programming (Introduction)
+* Memoization vs Tabulation
+* Fibonacci DP
+* Climbing Stairs
+* House Robber Problem
+* AI Concept: LLM Architecture (Transformer Basics)
+* Microsoft-style Dynamic Programming interview questions.
