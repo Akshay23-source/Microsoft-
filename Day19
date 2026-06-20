@@ -1,0 +1,568 @@
+# 📅 TODAY'S LEARNING — DAY 19
+
+# Microsoft SWE + AI Engineer Preparation (5-Month Intensive Roadmap)
+
+**Target:** Microsoft Software Engineer (SWE) + AI Engineer
+**Day:** **19 / 150**
+
+> **Today's Theme:** **Dynamic Programming (DP)** — One of the hardest and most important topics for Microsoft coding interviews. Today, you'll begin thinking like an optimization engineer.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+By the end of today, you will understand:
+
+* ✅ What is Dynamic Programming?
+* ✅ Overlapping Subproblems
+* ✅ Optimal Substructure
+* ✅ Memoization (Top-Down DP)
+* ✅ Tabulation (Bottom-Up DP)
+* ✅ Fibonacci using DP
+* ✅ Climbing Stairs Problem
+* ✅ Introduction to House Robber Problem
+* ✅ AI Engineering: Transformer Architecture Basics
+* ✅ Mini Project: Smart Expense Planner
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time       | Learning Activity          |
+| ---------- | -------------------------- |
+| 7:00–9:00  | Dynamic Programming Theory |
+| 9:30–11:30 | Memoization                |
+| 12:00–2:00 | Tabulation                 |
+| 2:30–4:30  | DSA Problems               |
+| 5:00–6:00  | Mini Project               |
+| 7:00–8:00  | AI Engineering             |
+| 8:00–9:00  | Interview Questions        |
+| 9:00–10:00 | Revision + GitHub          |
+
+---
+
+# 1️⃣ WHAT IS DYNAMIC PROGRAMMING?
+
+Dynamic Programming (DP) is a technique used to solve problems by:
+
+1. Breaking them into smaller subproblems.
+2. Solving each subproblem only once.
+3. Storing the result for future use.
+
+---
+
+## WHY DP?
+
+Without DP:
+
+```text
+fib(5)
+├── fib(4)
+│   ├── fib(3)
+│   └── fib(2)
+└── fib(3)
+    ├── fib(2)
+    └── fib(1)
+```
+
+Notice:
+
+```text
+fib(3)
+fib(2)
+```
+
+are calculated multiple times.
+
+This wastes time.
+
+---
+
+# 2️⃣ TWO IMPORTANT PROPERTIES
+
+## 1. Overlapping Subproblems
+
+The same problem is solved repeatedly.
+
+Example:
+
+```text
+fib(5)
+
+fib(3) appears multiple times.
+```
+
+---
+
+## 2. Optimal Substructure
+
+The optimal solution of a problem can be built using optimal solutions of smaller problems.
+
+---
+
+# 3️⃣ MEMOIZATION (TOP-DOWN)
+
+Store answers after solving them.
+
+---
+
+## Example
+
+```python
+memo = {}
+
+def fib(n):
+
+    if n in memo:
+        return memo[n]
+
+    if n <= 1:
+        return n
+
+    memo[n] = fib(n-1) + fib(n-2)
+
+    return memo[n]
+
+print(fib(6))
+```
+
+---
+
+## LINE-BY-LINE EXPLANATION
+
+```python
+memo = {}
+```
+
+Creates a dictionary to store previously computed answers.
+
+---
+
+```python
+if n in memo:
+```
+
+If already solved,
+
+don't calculate again.
+
+---
+
+```python
+memo[n] = ...
+```
+
+Store answer for future.
+
+---
+
+# TIME COMPLEXITY
+
+Without DP:
+
+Exponential.
+
+---
+
+With Memoization:
+
+Linear.
+
+Huge improvement.
+
+---
+
+# 4️⃣ TABULATION (BOTTOM-UP)
+
+Instead of recursion,
+
+start from smallest problem.
+
+---
+
+## Example
+
+```python
+def fib(n):
+
+    dp = [0] * (n+1)
+
+    if n >= 1:
+        dp[1] = 1
+
+    for i in range(2, n+1):
+
+        dp[i] = dp[i-1] + dp[i-2]
+
+    return dp[n]
+
+print(fib(6))
+```
+
+---
+
+## DRY RUN
+
+```text
+dp[0] = 0
+
+dp[1] = 1
+
+dp[2] = 1
+
+dp[3] = 2
+
+dp[4] = 3
+
+dp[5] = 5
+
+dp[6] = 8
+```
+
+---
+
+# MEMOIZATION VS TABULATION
+
+| Memoization          | Tabulation     |
+| -------------------- | -------------- |
+| Recursive            | Iterative      |
+| Top-Down             | Bottom-Up      |
+| Uses recursion stack | No recursion   |
+| Easier to write      | Usually faster |
+
+---
+
+# 5️⃣ DSA PROBLEM
+
+# CLIMBING STAIRS
+
+You can climb:
+
+* 1 step
+* 2 steps
+
+How many different ways can you reach step `n`?
+
+---
+
+## Example
+
+```text
+n = 4
+```
+
+Ways:
+
+```text
+1+1+1+1
+
+1+1+2
+
+1+2+1
+
+2+1+1
+
+2+2
+```
+
+Answer:
+
+```text
+5
+```
+
+---
+
+## SOLUTION
+
+```python
+def climb(n):
+
+    if n <= 2:
+        return n
+
+    a = 1
+    b = 2
+
+    for _ in range(3, n+1):
+
+        a, b = b, a+b
+
+    return b
+
+print(climb(5))
+```
+
+---
+
+## COMPLEXITY
+
+Time:
+
+Space:
+
+---
+
+# 6️⃣ DSA PROBLEM
+
+# HOUSE ROBBER (INTRODUCTION)
+
+A robber cannot rob two adjacent houses.
+
+Example:
+
+```text
+Houses:
+
+2 7 9 3 1
+```
+
+Maximum money:
+
+```text
+12
+```
+
+Rob:
+
+```text
+2 + 9 + 1
+```
+
+---
+
+## DP IDEA
+
+For every house:
+
+Choose:
+
+* Rob it.
+* Skip it.
+
+Take the maximum.
+
+Full implementation will be covered tomorrow.
+
+---
+
+# 7️⃣ MINI PROJECT
+
+# SMART EXPENSE PLANNER
+
+Features:
+
+* Store daily expenses.
+* Calculate weekly total.
+* Find maximum expense.
+* Find minimum expense.
+* Predict savings using DP logic (simple version).
+
+---
+
+# 8️⃣ AI ENGINEERING CONCEPT
+
+# TRANSFORMER ARCHITECTURE (INTRODUCTION)
+
+Almost every modern LLM uses the **Transformer** architecture.
+
+Examples:
+
+* ChatGPT
+* Microsoft Copilot
+* Claude
+* Gemini
+* Llama
+
+---
+
+## OLD APPROACH
+
+RNN
+
+↓
+
+LSTM
+
+↓
+
+Transformer ✅
+
+---
+
+# WHY TRANSFORMERS?
+
+They process words in parallel and capture long-range relationships efficiently.
+
+---
+
+# HIGH-LEVEL FLOW
+
+```text
+Input Sentence
+      ↓
+Tokenization
+      ↓
+Embeddings
+      ↓
+Positional Encoding
+      ↓
+Transformer Layers
+      ↓
+Output Tokens
+```
+
+---
+
+# MAIN COMPONENTS
+
+* Tokenizer
+* Embedding Layer
+* Self-Attention
+* Feed Forward Network
+* Decoder
+
+You'll study each in depth over the coming days.
+
+---
+
+# WHY MICROSOFT CARES?
+
+Microsoft builds:
+
+* Copilot
+* Azure AI
+* GitHub Copilot
+
+Understanding Transformers is valuable for AI-focused SWE roles.
+
+---
+
+# MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. What is Dynamic Programming?
+
+**Answer:**
+A technique that solves complex problems by breaking them into overlapping subproblems and storing intermediate results.
+
+---
+
+### Q2. What are the two properties required for DP?
+
+**Answer:**
+
+1. Overlapping Subproblems
+2. Optimal Substructure
+
+---
+
+### Q3. Difference between Memoization and Tabulation?
+
+**Answer:**
+
+Memoization is top-down and recursive, while Tabulation is bottom-up and iterative.
+
+---
+
+### Q4. Why are Transformers better than RNNs?
+
+**Answer:**
+Transformers process sequences in parallel and use self-attention to capture long-range dependencies efficiently.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. What is DP?
+2. When should DP be used?
+3. Difference between recursion and DP?
+4. Why is memoization faster?
+5. What is a Transformer?
+
+---
+
+## Coding
+
+1. Fibonacci using Memoization.
+2. Fibonacci using Tabulation.
+3. Climbing Stairs.
+4. Print first 20 Fibonacci numbers using DP.
+5. Modify Climbing Stairs to allow 1, 2, or 3 steps.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ Graph Algorithms
+* ✅ Dijkstra
+* ✅ Union-Find
+* ✅ Heaps
+* ✅ BST
+* ✅ Trees
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic                      | Status |
+| -------------------------- | ------ |
+| Python Fundamentals        | ✅      |
+| OOP                        | ✅      |
+| Searching & Sorting        | ✅      |
+| Linked Lists               | ✅      |
+| Trees & BST                | ✅      |
+| Graphs                     | ✅      |
+| Heaps                      | ✅      |
+| Dynamic Programming Basics | ✅      |
+| Memoization                | ✅      |
+| Tabulation                 | ✅      |
+| Climbing Stairs            | ✅      |
+| Transformer Intro          | ✅      |
+| Mini Project               | ⬜      |
+| GitHub Push                | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+1. Implement Fibonacci using **Memoization**.
+2. Implement Fibonacci using **Tabulation**.
+3. Solve the **Climbing Stairs** problem.
+4. Start understanding the **House Robber** problem.
+5. Build the **Smart Expense Planner**.
+6. Push today's work to GitHub:
+
+```text
+Microsoft-Day-19
+```
+
+---
+
+# 🏆 MICROSOFT CODING CHALLENGE
+
+Solve the **Climbing Stairs** problem in **O(n)** time and **O(1)** space.
+
+Then answer:
+
+> **Why is this solution better than the recursive approach?**
+
+Be prepared to explain your reasoning as if you're in a Microsoft interview.
+
+---
+
+🚀 **Journey Status: Day 19/150**
+
+### 🔜 Tomorrow (Day 20)
+
+You will learn:
+
+* Dynamic Programming Advanced
+* House Robber (Complete)
+* Longest Common Subsequence (LCS)
+* 0/1 Knapsack (Introduction)
+* AI Concept: Self-Attention Mechanism
+* Microsoft DP interview patterns and optimization techniques.
