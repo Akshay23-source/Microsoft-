@@ -1,0 +1,615 @@
+# 📅 TODAY'S LEARNING — DAY 20
+
+# Microsoft SWE + AI Engineer Preparation (5-Month Intensive Roadmap)
+
+**Target:** Microsoft Software Engineer (SWE) + AI Engineer
+**Day:** **20 / 150**
+
+> **Today's Theme:** **Advanced Dynamic Programming + Self-Attention (LLMs)**
+
+Today you'll learn one of the most difficult topics in coding interviews and one of the most important concepts behind ChatGPT, Microsoft Copilot, and Gemini.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+By the end of today, you will understand:
+
+* ✅ Advanced Dynamic Programming
+* ✅ DP State Design
+* ✅ House Robber (Complete)
+* ✅ Longest Common Subsequence (LCS)
+* ✅ 0/1 Knapsack (Introduction)
+* ✅ DP Optimization Thinking
+* ✅ AI Engineering: Self-Attention Mechanism
+* ✅ Mini Project: Smart Investment Planner
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time       | Activity                   |
+| ---------- | -------------------------- |
+| 7:00–9:00  | House Robber DP            |
+| 9:30–11:30 | Longest Common Subsequence |
+| 12:00–2:00 | 0/1 Knapsack               |
+| 2:30–4:30  | DP Practice Problems       |
+| 5:00–6:00  | Mini Project               |
+| 7:00–8:00  | AI Self-Attention          |
+| 8:00–9:00  | Interview Questions        |
+| 9:00–10:00 | Revision + GitHub          |
+
+---
+
+# 1️⃣ HOW TO THINK IN DYNAMIC PROGRAMMING
+
+Whenever you see a DP problem, ask yourself:
+
+1. What is the smallest subproblem?
+2. What information should I store?
+3. What is the recurrence relation?
+4. Can I reuse previous answers?
+
+---
+
+# DP FRAMEWORK
+
+```text
+Problem
+     ↓
+Break into Subproblems
+     ↓
+Find Recurrence
+     ↓
+Store Results
+     ↓
+Reuse Results
+```
+
+---
+
+# 2️⃣ HOUSE ROBBER (COMPLETE)
+
+## Problem
+
+A robber cannot rob two adjacent houses.
+
+Example:
+
+```text
+House Money
+
+2 7 9 3 1
+```
+
+Maximum money:
+
+```text
+12
+```
+
+Choose:
+
+```text
+2 + 9 + 1
+```
+
+---
+
+## DP IDEA
+
+At every house:
+
+Option 1
+
+Skip house.
+
+Option 2
+
+Rob house.
+
+Take maximum.
+
+---
+
+## Recurrence
+
+```text
+dp[i] = max(dp[i-1], dp[i-2] + nums[i])
+```
+
+Meaning:
+
+Either:
+
+* Don't rob current house.
+
+OR
+
+* Rob current house and add money from two houses back.
+
+---
+
+## CODE
+
+```python
+def rob(nums):
+
+    if len(nums) == 1:
+        return nums[0]
+
+    dp = [0] * len(nums)
+
+    dp[0] = nums[0]
+
+    dp[1] = max(nums[0], nums[1])
+
+    for i in range(2, len(nums)):
+
+        dp[i] = max(dp[i-1], dp[i-2] + nums[i])
+
+    return dp[-1]
+
+print(rob([2,7,9,3,1]))
+```
+
+Output:
+
+```text
+12
+```
+
+---
+
+# TIME COMPLEXITY
+
+---
+
+# SPACE COMPLEXITY
+
+Can later be optimized to O(1).
+
+---
+
+# 3️⃣ LONGEST COMMON SUBSEQUENCE (LCS)
+
+Microsoft asks this very frequently.
+
+---
+
+## Problem
+
+```text
+String 1
+
+ABCDE
+
+String 2
+
+ACE
+```
+
+Answer:
+
+```text
+ACE
+```
+
+Length:
+
+```text
+3
+```
+
+---
+
+## DP TABLE IDEA
+
+Rows:
+
+First string
+
+Columns:
+
+Second string
+
+Every cell stores:
+
+```text
+Longest subsequence till here.
+```
+
+---
+
+## RECURRENCE
+
+If characters match:
+
+```text
+dp[i][j] = 1 + dp[i-1][j-1]
+```
+
+Else:
+
+```text
+dp[i][j] = max(
+dp[i-1][j],
+dp[i][j-1]
+)
+```
+
+---
+
+## CODE
+
+```python
+def lcs(text1, text2):
+
+    m = len(text1)
+
+    n = len(text2)
+
+    dp = [[0]*(n+1) for _ in range(m+1)]
+
+    for i in range(1,m+1):
+
+        for j in range(1,n+1):
+
+            if text1[i-1] == text2[j-1]:
+
+                dp[i][j] = dp[i-1][j-1] + 1
+
+            else:
+
+                dp[i][j] = max(dp[i-1][j], dp[i][j-1])
+
+    return dp[m][n]
+
+print(lcs("ABCDE","ACE"))
+```
+
+Output:
+
+```text
+3
+```
+
+---
+
+# TIME COMPLEXITY
+
+---
+
+# 4️⃣ 0/1 KNAPSACK (INTRODUCTION)
+
+## Problem
+
+Bag Capacity:
+
+```text
+5 kg
+```
+
+Items:
+
+| Weight | Value |
+| ------ | ----: |
+| 2      |     3 |
+| 3      |     4 |
+| 4      |     5 |
+
+Choose items to maximize value.
+
+Each item:
+
+* Pick once
+* Or don't pick
+
+---
+
+## DP IDEA
+
+At every item:
+
+Choose:
+
+Take
+
+OR
+
+Skip
+
+---
+
+This is one of the most famous DP interview problems.
+
+We'll implement it tomorrow.
+
+---
+
+# 5️⃣ DP INTERVIEW PATTERN
+
+If question asks:
+
+* Maximum
+* Minimum
+* Number of ways
+* Best score
+* Longest
+* Shortest
+
+Think:
+
+```text
+Dynamic Programming
+```
+
+---
+
+# 6️⃣ MINI PROJECT
+
+# SMART INVESTMENT PLANNER
+
+Features:
+
+* Enter monthly investments.
+* Calculate maximum possible profit without investing in consecutive risky months (House Robber logic).
+* Show optimal investment strategy.
+
+---
+
+# 7️⃣ AI ENGINEERING CONCEPT
+
+# SELF-ATTENTION
+
+This is the heart of every modern LLM.
+
+Without Self-Attention:
+
+Models forget long sentences.
+
+With Self-Attention:
+
+Models know which words are important.
+
+---
+
+Sentence:
+
+```text
+The animal didn't cross the road because it was tired.
+```
+
+Question:
+
+What is:
+
+```text
+it
+```
+
+Self-Attention learns:
+
+```text
+it
+
+↓
+
+animal
+```
+
+Not:
+
+```text
+road
+```
+
+---
+
+# ATTENTION FLOW
+
+```text
+Sentence
+
+↓
+
+Tokenizer
+
+↓
+
+Embeddings
+
+↓
+
+Query (Q)
+
+Key (K)
+
+Value (V)
+
+↓
+
+Attention Scores
+
+↓
+
+Weighted Information
+
+↓
+
+Output
+```
+
+---
+
+# WHAT ARE Q, K, V?
+
+* **Query (Q):** What information is this word looking for?
+* **Key (K):** What information does each word offer?
+* **Value (V):** The actual information passed forward.
+
+During attention:
+
+1. Compare Query with all Keys.
+2. Compute attention scores.
+3. Use scores to combine Values.
+4. Produce a context-aware representation.
+
+---
+
+# WHY SELF-ATTENTION IS BETTER THAN RNNs
+
+✅ Processes all words in parallel.
+
+✅ Captures long-range dependencies.
+
+✅ Faster training.
+
+✅ Scales to billions of parameters.
+
+---
+
+# USED IN
+
+* ChatGPT
+* Microsoft Copilot
+* GitHub Copilot
+* Gemini
+* Claude
+* Llama
+
+---
+
+# MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. What is Dynamic Programming?
+
+**Answer:**
+A method of solving optimization problems by breaking them into overlapping subproblems and storing intermediate results.
+
+---
+
+### Q2. Explain the House Robber recurrence.
+
+**Answer:**
+
+For every house:
+
+```text
+Maximum of:
+
+Skip current house
+
+OR
+
+Rob current house + dp[i−2]
+```
+
+---
+
+### Q3. What is Longest Common Subsequence?
+
+**Answer:**
+The longest sequence that appears in both strings while maintaining order, but not necessarily contiguously.
+
+---
+
+### Q4. When should you think of Dynamic Programming?
+
+**Answer:**
+When a problem involves optimization, counting ways, or repeated overlapping subproblems.
+
+---
+
+### Q5. What is Self-Attention?
+
+**Answer:**
+A mechanism that allows every token in a sequence to attend to every other token, helping the model understand context and relationships.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Difference between recursion and DP?
+2. Explain Memoization vs Tabulation.
+3. What is LCS?
+4. Why does House Robber use DP?
+5. Why is Self-Attention important?
+
+---
+
+## Coding
+
+1. House Robber.
+2. LCS.
+3. Climbing Stairs.
+4. Fibonacci DP.
+5. Modify House Robber to return the houses chosen.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ Dynamic Programming Basics
+* ✅ Memoization
+* ✅ Tabulation
+* ✅ Graph Algorithms
+* ✅ Dijkstra
+* ✅ Union-Find
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic               | Status |
+| ------------------- | ------ |
+| Python Fundamentals | ✅      |
+| OOP                 | ✅      |
+| DSA Basics          | ✅      |
+| Trees & Graphs      | ✅      |
+| Dynamic Programming | ✅      |
+| House Robber        | ✅      |
+| LCS                 | ✅      |
+| Knapsack Intro      | ✅      |
+| Self-Attention      | ✅      |
+| Mini Project        | ⬜      |
+| GitHub Push         | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+1. Implement the **House Robber** solution.
+2. Implement **Longest Common Subsequence (LCS)**.
+3. Read and understand the **0/1 Knapsack** problem.
+4. Build the **Smart Investment Planner**.
+5. Push your code to GitHub:
+
+```text
+Microsoft-Day-20
+```
+
+---
+
+# 🏆 MICROSOFT CODING CHALLENGE
+
+Given two strings:
+
+```text
+AGGTAB
+GXTXAYB
+```
+
+Find the **Longest Common Subsequence** length and explain **why Dynamic Programming is much faster than a recursive solution**.
+
+---
+
+🚀 **Journey Status: Day 20/150**
+
+
+* AI Concept: Multi-Head Attention
+* Microsoft Dynamic Programming interview patterns (advanced).
