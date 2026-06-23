@@ -1,0 +1,573 @@
+# 📅 TODAY'S LEARNING — DAY 21
+
+# Microsoft SWE + AI Engineer Preparation (5-Month Intensive Roadmap)
+
+**Target:** Microsoft Software Engineer (SWE) + AI Engineer
+**Day:** **21 / 150**
+
+> **Today's Theme:** **Advanced Dynamic Programming + Multi-Head Attention**
+>
+> Today you'll learn four of the most frequently asked Microsoft DP interview patterns and one of the core innovations behind modern LLMs.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+By the end of today, you will master:
+
+* ✅ 0/1 Knapsack (Complete)
+* ✅ Longest Increasing Subsequence (LIS)
+* ✅ Coin Change Problem
+* ✅ Edit Distance (Levenshtein Distance)
+* ✅ DP Pattern Recognition
+* ✅ AI Engineering: Multi-Head Attention
+* ✅ Mini Project: Smart Warehouse Optimizer
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time       | Activity                       |
+| ---------- | ------------------------------ |
+| 7:00–9:00  | 0/1 Knapsack                   |
+| 9:30–11:30 | Longest Increasing Subsequence |
+| 12:00–2:00 | Coin Change                    |
+| 2:30–4:30  | Edit Distance                  |
+| 5:00–6:00  | Mini Project                   |
+| 7:00–8:00  | AI Concept                     |
+| 8:00–9:00  | Interview Questions            |
+| 9:00–10:00 | Revision + GitHub              |
+
+---
+
+# 1️⃣ 0/1 KNAPSACK (COMPLETE)
+
+## Problem
+
+You have:
+
+| Item | Weight | Value |
+| ---- | ------ | ----- |
+| A    | 2      | 3     |
+| B    | 3      | 4     |
+| C    | 4      | 5     |
+
+Bag Capacity:
+
+```text
+5
+```
+
+Goal:
+
+Maximize value.
+
+Each item can be:
+
+* Taken once
+* Or skipped
+
+---
+
+## DP STATE
+
+```text
+dp[i][w]
+```
+
+Meaning:
+
+Maximum value using first `i` items with capacity `w`.
+
+---
+
+## RECURRENCE
+
+If current item fits:
+
+```text
+dp[i][w] = max(
+Take Item,
+Skip Item
+)
+```
+
+Otherwise:
+
+```text
+Skip Item
+```
+
+---
+
+## CODE
+
+```python
+def knapsack(weights, values, capacity):
+
+    n = len(weights)
+
+    dp = [[0]*(capacity+1) for _ in range(n+1)]
+
+    for i in range(1, n+1):
+
+        for w in range(capacity+1):
+
+            if weights[i-1] <= w:
+
+                dp[i][w] = max(
+                    values[i-1] + dp[i-1][w-weights[i-1]],
+                    dp[i-1][w]
+                )
+
+            else:
+
+                dp[i][w] = dp[i-1][w]
+
+    return dp[n][capacity]
+
+print(knapsack([2,3,4],[3,4,5],5))
+```
+
+Output:
+
+```text
+7
+```
+
+---
+
+# TIME COMPLEXITY
+
+---
+
+# 2️⃣ LONGEST INCREASING SUBSEQUENCE (LIS)
+
+Input:
+
+```text
+10 9 2 5 3 7 101 18
+```
+
+Output:
+
+```text
+4
+```
+
+Sequence:
+
+```text
+2 3 7 101
+```
+
+---
+
+## DP IDEA
+
+```text
+dp[i]
+```
+
+Stores:
+
+Length of LIS ending at index `i`.
+
+---
+
+## CODE
+
+```python
+def lis(nums):
+
+    dp = [1] * len(nums)
+
+    for i in range(len(nums)):
+
+        for j in range(i):
+
+            if nums[j] < nums[i]:
+
+                dp[i] = max(dp[i], dp[j] + 1)
+
+    return max(dp)
+
+print(lis([10,9,2,5,3,7,101,18]))
+```
+
+---
+
+# COMPLEXITY
+
+---
+
+# 3️⃣ COIN CHANGE
+
+Coins:
+
+```text
+1 2 5
+```
+
+Amount:
+
+```text
+11
+```
+
+Answer:
+
+```text
+3
+```
+
+Because:
+
+```text
+5 + 5 + 1
+```
+
+---
+
+## DP IDEA
+
+```text
+dp[i]
+```
+
+Minimum coins required for amount `i`.
+
+---
+
+## CODE
+
+```python
+def coin_change(coins, amount):
+
+    dp = [float("inf")] * (amount + 1)
+
+    dp[0] = 0
+
+    for coin in coins:
+
+        for i in range(coin, amount + 1):
+
+            dp[i] = min(dp[i], dp[i-coin] + 1)
+
+    return dp[amount]
+
+print(coin_change([1,2,5],11))
+```
+
+---
+
+# TIME COMPLEXITY
+
+---
+
+# 4️⃣ EDIT DISTANCE (LEVENSHTEIN DISTANCE)
+
+Convert:
+
+```text
+horse
+```
+
+to
+
+```text
+ros
+```
+
+Operations:
+
+* Insert
+* Delete
+* Replace
+
+---
+
+Answer:
+
+```text
+3
+```
+
+---
+
+## DP IDEA
+
+Store minimum operations for every substring pair.
+
+---
+
+## RECURRENCE
+
+If characters match:
+
+```text
+No operation
+```
+
+Else:
+
+Take minimum of:
+
+* Insert
+* Delete
+* Replace
+
+---
+
+This is another classic Microsoft interview question.
+
+---
+
+# 5️⃣ DP PATTERN RECOGNITION
+
+When you hear:
+
+* Maximum Profit
+* Minimum Cost
+* Number of Ways
+* Longest Sequence
+* Minimum Operations
+
+Your first thought should be:
+
+```text
+Dynamic Programming
+```
+
+---
+
+# 6️⃣ MINI PROJECT
+
+# SMART WAREHOUSE OPTIMIZER
+
+Features:
+
+* Store item weights.
+* Store item values.
+* Warehouse capacity.
+* Calculate maximum profit using Knapsack.
+* Display selected items.
+
+---
+
+# 7️⃣ AI ENGINEERING CONCEPT
+
+# MULTI-HEAD ATTENTION
+
+Yesterday:
+
+You learned Self-Attention.
+
+Today:
+
+You'll learn why one attention head is not enough.
+
+---
+
+Sentence:
+
+```text
+Microsoft develops AI products.
+```
+
+One attention head may focus on:
+
+```text
+Microsoft ↔ develops
+```
+
+Another:
+
+```text
+AI ↔ products
+```
+
+Another:
+
+```text
+develops ↔ products
+```
+
+Each head learns different relationships.
+
+---
+
+# FLOW
+
+```text
+Input
+
+↓
+
+Embeddings
+
+↓
+
+Head 1
+
+↓
+
+Head 2
+
+↓
+
+Head 3
+
+↓
+
+...
+
+↓
+
+Concatenate
+
+↓
+
+Output
+```
+
+---
+
+# WHY MULTIPLE HEADS?
+
+Each head specializes in different linguistic patterns:
+
+* Grammar
+* Context
+* Subject-object relationships
+* Long-range dependencies
+
+---
+
+# USED IN
+
+* GPT Models
+* Microsoft Copilot
+* Gemini
+* Claude
+* Llama
+
+---
+
+# MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. What is 0/1 Knapsack?
+
+**Answer:**
+A Dynamic Programming problem where each item can either be included once or excluded to maximize total value within a weight limit.
+
+---
+
+### Q2. What is Longest Increasing Subsequence?
+
+**Answer:**
+The longest subsequence where each element is strictly greater than the previous one.
+
+---
+
+### Q3. What is the Coin Change problem?
+
+**Answer:**
+Find the minimum number of coins required to make a target amount.
+
+---
+
+### Q4. What is Edit Distance?
+
+**Answer:**
+The minimum number of insertions, deletions, and replacements required to convert one string into another.
+
+---
+
+### Q5. Why is Multi-Head Attention better than Single-Head Attention?
+
+**Answer:**
+Multiple attention heads learn different relationships in parallel, allowing the model to capture richer contextual information.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Explain the DP state in Knapsack.
+2. Difference between LCS and LIS?
+3. Why is Coin Change a DP problem?
+4. Explain Edit Distance.
+5. What is Multi-Head Attention?
+
+---
+
+## Coding
+
+1. Implement 0/1 Knapsack.
+2. Solve LIS.
+3. Solve Coin Change.
+4. Read about Edit Distance.
+5. Modify Knapsack to print the selected items.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ House Robber
+* ✅ Fibonacci DP
+* ✅ Climbing Stairs
+* ✅ LCS
+* ✅ Graph Algorithms
+* ✅ Dijkstra
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic                | Status |
+| -------------------- | ------ |
+| Python Fundamentals  | ✅      |
+| OOP                  | ✅      |
+| DSA Basics           | ✅      |
+| Trees & Graphs       | ✅      |
+| Dynamic Programming  | ✅      |
+| Knapsack             | ✅      |
+| LIS                  | ✅      |
+| Coin Change          | ✅      |
+| Edit Distance        | ✅      |
+| Multi-Head Attention | ✅      |
+| Mini Project         | ⬜      |
+| GitHub Push          | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+1. Implement **0/1 Knapsack**.
+2. Solve **Longest Increasing Subsequence**.
+3. Solve **Coin Change**.
+4. Understand **Edit Distance**.
+5. Build the **Smart Warehouse Optimizer**.
+6. Push today's work to GitHub:
+
+```text
+Microsoft-Day-21
+```
+
+---
+
+# 🏆 MICROSOFT CODING CHALLENGE
+
+You are given a list of item weights and values along with a bag capacity.
+
+1. Find the **maximum achievable value**.
+2. Print **which items were selected**.
+3. Explain **why a greedy approach fails** for the 0/1 Knapsack problem but works for the Fractional Knapsack problem.
+
+
+* AI Concept: Positional Encoding
+* Microsoft Greedy interview patterns
