@@ -1,0 +1,624 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 22 / 150
+
+## Theme: **Greedy Algorithms + Positional Encoding (Transformers)**
+
+> **Current Progress:** You have completed Python, OOP, Recursion, Trees, Graphs, Dynamic Programming basics, and Advanced DP. Today you'll learn **Greedy Algorithms**, another major interview topic for Microsoft.
+
+---
+
+# 🎯 TODAY'S LEARNING OBJECTIVES
+
+By the end of today, you will be able to:
+
+* ✅ Understand Greedy Algorithms
+* ✅ Identify when Greedy works and when it fails
+* ✅ Activity Selection Problem
+* ✅ Fractional Knapsack
+* ✅ Huffman Coding (Introduction)
+* ✅ Interval Scheduling
+* ✅ Greedy vs Dynamic Programming
+* ✅ AI Engineering: Positional Encoding
+* ✅ Build a Mini Project
+* ✅ Solve Microsoft-style interview questions
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time       | Activity                | Outcome               |
+| ---------- | ----------------------- | --------------------- |
+| 7:00–8:30  | Greedy Algorithm Theory | Learn Greedy Thinking |
+| 8:30–10:30 | Activity Selection      | First Greedy Problem  |
+| 11:00–1:00 | Fractional Knapsack     | Optimization          |
+| 2:00–3:30  | Huffman Coding          | Compression           |
+| 3:30–5:00  | Interval Scheduling     | Interview Pattern     |
+| 6:00–7:00  | AI Engineering          | Positional Encoding   |
+| 8:00–9:00  | Mini Project            | Event Scheduler       |
+| 9:00–10:00 | Revision + GitHub       | Practice              |
+
+---
+
+# 📚 PART 1 — WHAT IS A GREEDY ALGORITHM?
+
+A Greedy Algorithm makes the **best possible choice at the current step**, hoping that it leads to the overall optimal solution.
+
+Unlike Dynamic Programming, it **does not reconsider previous decisions**.
+
+---
+
+## Real-Life Example
+
+You have ₹100.
+
+You want to buy the most expensive item you can afford immediately.
+
+You don't think about future purchases.
+
+That is a Greedy decision.
+
+---
+
+## Characteristics of Greedy Algorithms
+
+* Makes locally optimal choices.
+* Never backtracks.
+* Fast and efficient.
+* Doesn't always produce the globally optimal solution.
+
+---
+
+## Greedy Flow
+
+```text
+Problem
+   ↓
+Choose Best Local Option
+   ↓
+Remove Chosen Option
+   ↓
+Repeat Until Done
+```
+
+---
+
+# 🧠 PART 2 — GREEDY VS DYNAMIC PROGRAMMING
+
+| Greedy                  | Dynamic Programming                           |
+| ----------------------- | --------------------------------------------- |
+| Makes one decision      | Explores multiple possibilities               |
+| Fast                    | Slower                                        |
+| Doesn't revisit choices | Stores previous results                       |
+| Simple implementation   | More complex                                  |
+| Doesn't always work     | Guarantees optimal solution (when applicable) |
+
+---
+
+## Interview Question
+
+**Why doesn't Greedy always work?**
+
+Example:
+
+Coins:
+
+```text
+1 3 4
+```
+
+Target:
+
+```text
+6
+```
+
+Greedy chooses:
+
+```text
+4 + 1 + 1
+```
+
+= 3 coins
+
+Optimal:
+
+```text
+3 + 3
+```
+
+= 2 coins
+
+Greedy fails.
+
+---
+
+# 📚 PART 3 — ACTIVITY SELECTION PROBLEM
+
+## Problem
+
+You have activities:
+
+| Activity | Start | Finish |
+| -------- | ----: | -----: |
+| A        |     1 |      4 |
+| B        |     3 |      5 |
+| C        |     0 |      6 |
+| D        |     5 |      7 |
+| E        |     8 |      9 |
+
+Goal:
+
+Choose the maximum number of non-overlapping activities.
+
+---
+
+## Greedy Strategy
+
+Always choose the activity that finishes earliest.
+
+---
+
+## Python Code
+
+```python
+activities = [
+    (1,4),
+    (3,5),
+    (0,6),
+    (5,7),
+    (8,9)
+]
+
+activities.sort(key=lambda x: x[1])
+
+selected = []
+
+last_finish = 0
+
+for start, finish in activities:
+
+    if start >= last_finish:
+
+        selected.append((start, finish))
+
+        last_finish = finish
+
+print(selected)
+```
+
+---
+
+## Complexity
+
+After sorting:
+
+**O(n log n)**
+
+---
+
+# 📚 PART 4 — FRACTIONAL KNAPSACK
+
+Unlike 0/1 Knapsack:
+
+You **can take fractions** of items.
+
+---
+
+Example
+
+Capacity:
+
+```text
+50 kg
+```
+
+Items
+
+| Weight | Value |
+| ------ | ----: |
+| 10     |    60 |
+| 20     |   100 |
+| 30     |   120 |
+
+---
+
+Compute Value/Weight ratio:
+
+| Ratio |
+| ----: |
+|     6 |
+|     5 |
+|     4 |
+
+Take highest ratio first.
+
+---
+
+## Why Greedy Works?
+
+Because you can take fractions.
+
+Always choosing the best ratio leads to the optimal solution.
+
+---
+
+# Difference
+
+| Fractional    | 0/1                  |
+| ------------- | -------------------- |
+| Greedy        | DP                   |
+| Take fraction | Take whole item only |
+
+---
+
+# 📚 PART 5 — HUFFMAN CODING
+
+Used for:
+
+* ZIP files
+* JPEG
+* PNG
+* MP3
+
+Goal:
+
+Compress data.
+
+---
+
+Example
+
+Characters:
+
+```text
+A = 50
+
+B = 30
+
+C = 10
+
+D = 10
+```
+
+Characters with smaller frequencies get longer binary codes.
+
+Frequent characters get shorter codes.
+
+---
+
+Example
+
+```text
+A → 0
+
+B → 10
+
+C → 110
+
+D → 111
+```
+
+This reduces total storage.
+
+---
+
+Uses:
+
+* Greedy
+* Min Heap
+* Binary Tree
+
+---
+
+# 📚 PART 6 — INTERVAL SCHEDULING
+
+Very similar to Activity Selection.
+
+Problem:
+
+Choose maximum meetings.
+
+---
+
+Example
+
+```text
+Meeting
+
+9-10
+
+10-11
+
+9:30-11
+
+11-12
+```
+
+Choose
+
+```text
+9-10
+
+10-11
+
+11-12
+```
+
+---
+
+# 📚 PART 7 — AI ENGINEERING
+
+# POSITIONAL ENCODING
+
+Transformers process all words simultaneously.
+
+Unlike RNNs,
+
+they don't know the order of words.
+
+---
+
+Sentence
+
+```text
+I love AI
+```
+
+and
+
+```text
+AI love I
+```
+
+would look similar without positional information.
+
+---
+
+Solution:
+
+Add positional encoding.
+
+---
+
+Flow
+
+```text
+Tokens
+
+↓
+
+Embeddings
+
+↓
+
+Positional Encoding
+
+↓
+
+Transformer
+```
+
+---
+
+Example
+
+Sentence
+
+```text
+ChatGPT is amazing
+```
+
+Embedding
+
+```text
+[0.21,0.81,0.65]
+```
+
+Position
+
+```text
+Position 1
+```
+
+Final vector
+
+```text
+Embedding + Position
+```
+
+---
+
+Why Important?
+
+Without positional encoding,
+
+Transformers cannot distinguish:
+
+```text
+Dog bites man
+```
+
+from
+
+```text
+Man bites dog
+```
+
+---
+
+# 📚 PART 8 — MINI PROJECT
+
+# EVENT SCHEDULER
+
+Build a scheduler that:
+
+✅ Accepts meeting start & end times
+
+✅ Selects maximum meetings
+
+✅ Displays chosen meetings
+
+---
+
+Example
+
+Input
+
+```text
+9 10
+
+10 11
+
+9 30 11
+
+11 12
+```
+
+Output
+
+```text
+Meeting 1
+
+Meeting 2
+
+Meeting 4
+```
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. What is a Greedy Algorithm?
+
+**Answer:**
+
+A Greedy Algorithm makes the locally optimal choice at every step in the hope of reaching a globally optimal solution.
+
+---
+
+### Q2. Difference between Greedy and Dynamic Programming?
+
+Greedy makes immediate decisions without revisiting them.
+
+Dynamic Programming stores intermediate results and explores multiple possibilities.
+
+---
+
+### Q3. Why does Fractional Knapsack use Greedy but 0/1 Knapsack uses DP?
+
+Because fractional items can be divided, choosing the highest value-to-weight ratio always leads to the optimal solution.
+
+In 0/1 Knapsack, items are indivisible, so greedy choices may miss the optimal combination.
+
+---
+
+### Q4. What is Huffman Coding?
+
+A lossless compression algorithm that assigns shorter binary codes to more frequent characters.
+
+---
+
+### Q5. Why do Transformers need Positional Encoding?
+
+Transformers process tokens in parallel and do not inherently understand sequence order. Positional encoding injects information about the position of each token.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Explain Greedy Algorithms.
+2. When does Greedy fail?
+3. Difference between Fractional and 0/1 Knapsack?
+4. What is Huffman Coding?
+5. Explain Positional Encoding.
+
+---
+
+## Coding
+
+1. Activity Selection
+2. Fractional Knapsack
+3. Meeting Room Scheduling
+4. Huffman Coding (conceptual implementation)
+5. Event Scheduler Project
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ Dynamic Programming
+* ✅ House Robber
+* ✅ Knapsack
+* ✅ Graph Algorithms
+* ✅ Heaps
+* ✅ Trees
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic               | Status |
+| ------------------- | ------ |
+| Python              | ✅      |
+| OOP                 | ✅      |
+| DSA Basics          | ✅      |
+| Trees               | ✅      |
+| Graphs              | ✅      |
+| Dynamic Programming | ✅      |
+| Greedy Algorithms   | ✅      |
+| Activity Selection  | ✅      |
+| Fractional Knapsack | ✅      |
+| Huffman Coding      | ✅      |
+| Positional Encoding | ✅      |
+| Mini Project        | ⬜      |
+| GitHub Push         | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Implement Activity Selection.
+* ✅ Solve Fractional Knapsack.
+* ✅ Understand Huffman Coding.
+* ✅ Build the Event Scheduler.
+* ✅ Push your work to GitHub:
+
+```text
+Microsoft-Day-22
+```
+
+---
+
+# 🏆 MICROSOFT CODING CHALLENGE
+
+You are given `n` meetings with start and end times.
+
+1. Schedule the **maximum number of non-overlapping meetings**.
+2. Return the selected meetings in chronological order.
+3. Explain why selecting the meeting with the **earliest finishing time** always leads to the optimal solution.
+
+---
+
+## 🚀 Journey Status
+
+**Completed:** Day **22 / 150** (~15%)
+
+### 🔜 Tomorrow (Day 23)
+
+You will learn:
+
+* Backtracking
+* Recursion Tree Analysis
+* N-Queens Problem
+* Sudoku Solver
+* Rat in a Maze
+* Permutations & Combinations
+* **AI Engineering:** Tokenization (BPE, WordPiece, SentencePiece)
+* Microsoft Backtracking interview patterns
+
+> **Milestone:** From **Day 23 onward**, you'll start solving **actual Microsoft, LeetCode, and NeetCode interview problems** alongside the concepts, gradually increasing the difficulty to prepare you for coding rounds.
