@@ -1,0 +1,793 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 24 / 150
+
+## Theme: **Bit Manipulation + Embedding Models (Advanced AI)**
+
+> **Current Progress:** You have completed Recursion, Trees, Graphs, Dynamic Programming, Greedy Algorithms, and Backtracking. Today you'll learn **Bit Manipulation**, a favorite topic in Microsoft Online Assessments (OA) and technical interviews because it tests low-level problem-solving and optimization skills.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+By the end of today, you will master:
+
+* ✅ Binary Number System
+* ✅ Bitwise Operators
+* ✅ XOR Tricks
+* ✅ Bit Masking
+* ✅ Power of Two
+* ✅ Counting Set Bits
+* ✅ Single Number Problems
+* ✅ AI Engineering: Embedding Models in Depth
+* ✅ Mini Project: Permission Management System
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time       | Activity                | Outcome                        |
+| ---------- | ----------------------- | ------------------------------ |
+| 7:00–8:30  | Binary & Bitwise Basics | Understand bits                |
+| 8:30–10:30 | XOR & Bit Tricks        | Interview techniques           |
+| 11:00–1:00 | Bit Masking             | Efficient state representation |
+| 2:00–3:30  | DSA Problems            | Microsoft patterns             |
+| 3:30–5:00  | Mini Project            | Permission System              |
+| 6:00–7:00  | AI Engineering          | Embedding Models               |
+| 8:00–9:00  | Interview Prep          | Coding & theory                |
+| 9:00–10:00 | Revision + GitHub       | Practice                       |
+
+---
+
+# 📚 PART 1 — UNDERSTANDING BINARY
+
+Computers store everything as bits.
+
+Example:
+
+Decimal:
+
+```text
+13
+```
+
+Binary:
+
+```text
+1101
+```
+
+Breakdown:
+
+| Bit | Value |
+| --- | ----: |
+| 1   |     8 |
+| 1   |     4 |
+| 0   |     2 |
+| 1   |     1 |
+
+Total:
+
+```text
+8 + 4 + 1 = 13
+```
+
+---
+
+# 📚 PART 2 — BITWISE OPERATORS
+
+## AND (`&`)
+
+Rule:
+
+```text
+1 & 1 = 1
+Everything else = 0
+```
+
+Example:
+
+```text
+6 = 110
+5 = 101
+-----------
+    100
+```
+
+Answer:
+
+```text
+4
+```
+
+---
+
+## OR (`|`)
+
+Rule:
+
+```text
+If either bit is 1 → Result is 1
+```
+
+Example:
+
+```text
+110
+101
+----
+111
+```
+
+Answer:
+
+```text
+7
+```
+
+---
+
+## XOR (`^`)
+
+Rule:
+
+```text
+Same bits → 0
+
+Different bits → 1
+```
+
+Example:
+
+```text
+110
+
+101
+
+----
+
+011
+```
+
+Answer:
+
+```text
+3
+```
+
+---
+
+## NOT (`~`)
+
+Flips every bit.
+
+Example:
+
+```python
+print(~5)
+```
+
+Output:
+
+```text
+-6
+```
+
+---
+
+## LEFT SHIFT (`<<`)
+
+Move bits left.
+
+```python
+print(5 << 1)
+```
+
+Binary:
+
+```text
+0101
+
+↓
+
+1010
+```
+
+Answer:
+
+```text
+10
+```
+
+Multiplication by:
+
+```text
+2
+```
+
+---
+
+## RIGHT SHIFT (`>>`)
+
+Move bits right.
+
+```python
+print(8 >> 1)
+```
+
+Answer:
+
+```text
+4
+```
+
+Division by:
+
+```text
+2
+```
+
+---
+
+# 📚 PART 3 — XOR TRICKS
+
+## Property 1
+
+```text
+A ^ A = 0
+```
+
+Example:
+
+```text
+5 ^ 5 = 0
+```
+
+---
+
+## Property 2
+
+```text
+A ^ 0 = A
+```
+
+---
+
+## Property 3
+
+XOR is commutative.
+
+```text
+A ^ B = B ^ A
+```
+
+---
+
+# SWAP TWO NUMBERS WITHOUT TEMP VARIABLE
+
+```python
+a = 5
+b = 10
+
+a = a ^ b
+b = a ^ b
+a = a ^ b
+
+print(a, b)
+```
+
+Output:
+
+```text
+10 5
+```
+
+---
+
+# 📚 PART 4 — POWER OF TWO
+
+Question:
+
+Is
+
+```text
+16
+```
+
+Power of Two?
+
+Observation:
+
+Power of two has exactly **one set bit**.
+
+Formula:
+
+```python
+def is_power_of_two(n):
+    return n > 0 and (n & (n-1)) == 0
+```
+
+---
+
+Example:
+
+```text
+8
+
+1000
+
+7
+
+0111
+
+1000 & 0111
+
+0000
+```
+
+Result:
+
+True
+
+---
+
+# 📚 PART 5 — COUNT SET BITS
+
+Problem:
+
+Count the number of 1s in binary.
+
+Input:
+
+```text
+13
+```
+
+Binary:
+
+```text
+1101
+```
+
+Output:
+
+```text
+3
+```
+
+---
+
+## Code
+
+```python
+def count_bits(n):
+
+    count = 0
+
+    while n:
+
+        count += n & 1
+
+        n >>= 1
+
+    return count
+
+print(count_bits(13))
+```
+
+---
+
+# Complexity
+
+Time:
+
+**O(number of bits)**
+
+---
+
+# 📚 PART 6 — SINGLE NUMBER
+
+Microsoft Favorite.
+
+Array:
+
+```python
+[2,2,1]
+```
+
+Answer:
+
+```text
+1
+```
+
+---
+
+## Why XOR?
+
+```text
+2 ^ 2 = 0
+
+0 ^ 1 = 1
+```
+
+---
+
+## Code
+
+```python
+nums = [2,2,1]
+
+ans = 0
+
+for num in nums:
+
+    ans ^= num
+
+print(ans)
+```
+
+---
+
+Complexity:
+
+Time:
+
+**O(n)**
+
+Space:
+
+**O(1)**
+
+---
+
+# 📚 PART 7 — BIT MASKING
+
+Imagine permissions.
+
+Read
+
+Write
+
+Execute
+
+Represent:
+
+```text
+Read = 001
+
+Write = 010
+
+Execute = 100
+```
+
+User has:
+
+Read + Write
+
+```text
+011
+```
+
+---
+
+Check permission:
+
+```python
+READ = 1
+
+WRITE = 2
+
+permission = 3
+
+print(permission & READ)
+```
+
+Output:
+
+```text
+1
+```
+
+Meaning:
+
+Read permission exists.
+
+---
+
+# 📚 PART 8 — MINI PROJECT
+
+# FILE PERMISSION MANAGER
+
+Features:
+
+* Add Read permission
+* Remove Write permission
+* Check Execute permission
+* Display binary permission value
+
+This project teaches real-world use of bit masks.
+
+---
+
+# 📚 PART 9 — AI ENGINEERING
+
+# EMBEDDING MODELS (ADVANCED)
+
+Yesterday:
+
+You learned tokenization.
+
+Today:
+
+You'll learn how embeddings are created.
+
+---
+
+## Pipeline
+
+```text
+Sentence
+
+↓
+
+Tokenizer
+
+↓
+
+Token IDs
+
+↓
+
+Embedding Layer
+
+↓
+
+Dense Vectors
+```
+
+---
+
+Example:
+
+Sentence:
+
+```text
+Microsoft builds Copilot
+```
+
+Tokens:
+
+```text
+Microsoft
+
+builds
+
+Copilot
+```
+
+IDs:
+
+```text
+1456
+
+842
+
+5610
+```
+
+Embeddings:
+
+```text
+[0.12,0.85,-0.42,...]
+
+[0.73,-0.11,0.54,...]
+
+[-0.33,0.91,0.44,...]
+```
+
+Each token becomes a high-dimensional vector.
+
+---
+
+## Why Embeddings?
+
+Words with similar meanings have similar vectors.
+
+Example:
+
+```text
+King
+
+Queen
+```
+
+Vectors are close.
+
+Likewise:
+
+```text
+Dog
+
+Cat
+```
+
+are closer than:
+
+```text
+Dog
+
+Airplane
+```
+
+---
+
+## Popular Embedding Models
+
+* OpenAI Embeddings
+* Sentence Transformers
+* BERT Embeddings
+* E5 Embeddings
+* Microsoft Phi Embeddings
+* Gemini Embeddings
+
+---
+
+## Applications
+
+* Semantic Search
+* Recommendation Systems
+* RAG Pipelines
+* Chatbots
+* Document Retrieval
+* AI Assistants
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. Why is XOR useful?
+
+**Answer:**
+
+Because identical numbers cancel each other out (`A ^ A = 0`), making XOR ideal for finding unique elements and swapping values.
+
+---
+
+### Q2. How do you check if a number is a power of two?
+
+**Answer:**
+
+Use:
+
+```python
+(n > 0) and ((n & (n - 1)) == 0)
+```
+
+A power of two has exactly one set bit.
+
+---
+
+### Q3. What is Bit Masking?
+
+**Answer:**
+
+A technique that uses individual bits to efficiently represent and manipulate states or permissions.
+
+---
+
+### Q4. What is an Embedding?
+
+**Answer:**
+
+An embedding is a dense numerical vector that captures the semantic meaning of a token, sentence, image, or other data.
+
+---
+
+### Q5. Why do LLMs use Embeddings?
+
+**Answer:**
+
+Neural networks operate on numbers, not raw text. Embeddings convert tokens into vectors while preserving semantic relationships.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Explain all six bitwise operators.
+2. Why does XOR find the unique element?
+3. What is Bit Masking?
+4. Why are embeddings important?
+5. Explain the token → embedding pipeline.
+
+---
+
+## Coding
+
+1. Check if a number is a power of two.
+2. Count set bits.
+3. Find the single number using XOR.
+4. Swap two numbers using XOR.
+5. Build the File Permission Manager.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ Backtracking
+* ✅ Greedy Algorithms
+* ✅ Dynamic Programming
+* ✅ Graph Algorithms
+* ✅ DFS & BFS
+* ✅ Trees
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic               | Status |
+| ------------------- | ------ |
+| Python Fundamentals | ✅      |
+| OOP                 | ✅      |
+| Trees & Graphs      | ✅      |
+| Dynamic Programming | ✅      |
+| Greedy Algorithms   | ✅      |
+| Backtracking        | ✅      |
+| Bit Manipulation    | ✅      |
+| XOR Tricks          | ✅      |
+| Bit Masking         | ✅      |
+| Embedding Models    | ✅      |
+| Mini Project        | ⬜      |
+| GitHub Push         | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Implement Power of Two check.
+* ✅ Implement Count Set Bits.
+* ✅ Solve the Single Number problem using XOR.
+* ✅ Build the File Permission Manager.
+* ✅ Read about modern embedding models.
+* ✅ Push today's work to GitHub:
+
+```text
+Microsoft-Day-24
+```
+
+---
+
+# 🏆 MICROSOFT CODING CHALLENGE
+
+Given an array where **every element appears twice except one**, find the unique element in:
+
+* **O(n)** time
+* **O(1)** extra space
+
+Then answer:
+
+1. Why is XOR the ideal operation for this problem?
+2. Can you solve it without using a hash map?
+3. Explain your solution as if you were speaking to a Microsoft interviewer.
+
+---
+
+## 🚀 Journey Status
+
+**Completed:** **Day 24 / 150** (16%)
+
+### 🔜 Tomorrow (Day 25)
+
+You will learn:
+
+* Tries (Prefix Trees)
+* Insert, Search, Delete in Trie
+* Auto-complete Systems
+* Word Search Problems
+* Microsoft Word Dictionary Interview Questions
+* **AI Engineering:** Vector Databases (FAISS, ChromaDB, Pinecone) in depth
+* Build your first **semantic search engine** mini-project.
