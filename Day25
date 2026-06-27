@@ -1,0 +1,758 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 25 / 150
+
+## Theme: **Tries (Prefix Trees) + Vector Databases (Advanced AI)**
+
+> **Current Progress:** You have completed Python, OOP, DSA Fundamentals, Trees, Graphs, DP, Greedy, Backtracking, and Bit Manipulation. Today you'll learn **Tries**, a data structure widely used in search engines, autocomplete systems, dictionaries, and Microsoft products like Bing and Copilot.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+By the end of today, you will master:
+
+* ✅ What is a Trie?
+* ✅ Trie Node Structure
+* ✅ Insert Operation
+* ✅ Search Operation
+* ✅ Prefix Search
+* ✅ Delete Operation (Concept)
+* ✅ Word Dictionary Problem
+* ✅ Auto-complete System
+* ✅ AI Engineering: Vector Databases (FAISS, ChromaDB, Pinecone)
+* ✅ Mini Project: Search Suggestion Engine
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time       | Activity          | Outcome            |
+| ---------- | ----------------- | ------------------ |
+| 7:00–8:30  | Trie Fundamentals | Learn Prefix Trees |
+| 8:30–10:30 | Insert & Search   | Build Trie         |
+| 11:00–1:00 | Prefix Matching   | Auto-complete      |
+| 2:00–3:30  | Word Dictionary   | Interview Problems |
+| 3:30–5:00  | Mini Project      | Search Engine      |
+| 6:00–7:00  | AI Engineering    | Vector Databases   |
+| 8:00–9:00  | Interview Prep    | Coding Practice    |
+| 9:00–10:00 | Revision + GitHub |                    |
+
+---
+
+# 📚 PART 1 — WHAT IS A TRIE?
+
+A **Trie (Prefix Tree)** is a special tree used to store strings efficiently.
+
+Example:
+
+Words:
+
+```text
+cat
+car
+care
+dog
+```
+
+Trie:
+
+```text
+(root)
+ ├── c
+ │   └── a
+ │       ├── t
+ │       └── r
+ │           └── e
+ └── d
+     └── o
+         └── g
+```
+
+Notice that **"cat", "car", and "care" share the same prefix**.
+
+---
+
+## WHY USE A TRIE?
+
+Searching thousands of words:
+
+List:
+
+```text
+O(n)
+```
+
+Trie:
+
+```text
+O(length of word)
+```
+
+Very fast.
+
+---
+
+# REAL WORLD APPLICATIONS
+
+* Google Search Suggestions
+* Microsoft Bing
+* Phone Contact Search
+* Dictionary Apps
+* Spell Checkers
+* Code Auto-completion (VS Code)
+
+---
+
+# 📚 PART 2 — TRIE NODE
+
+Each node stores:
+
+* Children
+* End of Word flag
+
+---
+
+## CODE
+
+```python
+class TrieNode:
+
+    def __init__(self):
+
+        self.children = {}
+
+        self.is_end = False
+```
+
+---
+
+### Explanation
+
+```python
+self.children = {}
+```
+
+Dictionary storing child nodes.
+
+Example:
+
+```text
+'a' → Node
+
+'b' → Node
+```
+
+---
+
+```python
+self.is_end = False
+```
+
+Marks whether this node completes a valid word.
+
+---
+
+# 📚 PART 3 — INSERT WORD
+
+Insert:
+
+```text
+cat
+```
+
+---
+
+## CODE
+
+```python
+class Trie:
+
+    def __init__(self):
+
+        self.root = TrieNode()
+
+    def insert(self, word):
+
+        node = self.root
+
+        for ch in word:
+
+            if ch not in node.children:
+
+                node.children[ch] = TrieNode()
+
+            node = node.children[ch]
+
+        node.is_end = True
+```
+
+---
+
+## DRY RUN
+
+Insert:
+
+```text
+cat
+```
+
+Create:
+
+```text
+c
+
+↓
+
+a
+
+↓
+
+t
+```
+
+Mark:
+
+```text
+is_end = True
+```
+
+---
+
+# COMPLEXITY
+
+Insertion:
+
+```text
+O(L)
+```
+
+L = Length of word.
+
+---
+
+# 📚 PART 4 — SEARCH
+
+Search:
+
+```text
+cat
+```
+
+---
+
+## CODE
+
+```python
+def search(self, word):
+
+    node = self.root
+
+    for ch in word:
+
+        if ch not in node.children:
+
+            return False
+
+        node = node.children[ch]
+
+    return node.is_end
+```
+
+---
+
+Search:
+
+```text
+cat
+```
+
+Result:
+
+```text
+True
+```
+
+Search:
+
+```text
+cab
+```
+
+Result:
+
+```text
+False
+```
+
+---
+
+# COMPLEXITY
+
+```text
+O(L)
+```
+
+---
+
+# 📚 PART 5 — PREFIX SEARCH
+
+Question:
+
+Do any words start with:
+
+```text
+ca
+```
+
+Answer:
+
+Yes.
+
+---
+
+## CODE
+
+```python
+def starts_with(self, prefix):
+
+    node = self.root
+
+    for ch in prefix:
+
+        if ch not in node.children:
+
+            return False
+
+        node = node.children[ch]
+
+    return True
+```
+
+---
+
+Applications:
+
+* Google Suggestions
+* VS Code IntelliSense
+* Search Bars
+
+---
+
+# 📚 PART 6 — DELETE (CONCEPT)
+
+Deleting is harder.
+
+Need to ensure shared prefixes remain.
+
+Example:
+
+Words:
+
+```text
+car
+
+care
+```
+
+Delete:
+
+```text
+care
+```
+
+Must not remove:
+
+```text
+car
+```
+
+---
+
+Interview Tip:
+
+Understand the recursive logic rather than memorizing code.
+
+---
+
+# 📚 PART 7 — MICROSOFT DSA PROBLEM
+
+# DESIGN WORD DICTIONARY
+
+Operations:
+
+```text
+addWord("cat")
+
+search("cat")
+
+search("ca.")
+```
+
+`.` means any character.
+
+Example:
+
+```text
+ca.
+```
+
+Matches:
+
+```text
+cat
+
+car
+
+cap
+```
+
+Solution:
+
+Trie + DFS.
+
+Very common Microsoft interview question.
+
+---
+
+# 📚 PART 8 — MINI PROJECT
+
+# SEARCH SUGGESTION ENGINE
+
+Features:
+
+* Insert words.
+* Search words.
+* Prefix search.
+* Display suggestions.
+
+Example:
+
+Input:
+
+```text
+app
+
+apple
+
+application
+```
+
+User types:
+
+```text
+app
+```
+
+Suggestions:
+
+```text
+app
+
+apple
+
+application
+```
+
+---
+
+# 📚 PART 9 — AI ENGINEERING
+
+# VECTOR DATABASES (DEEP DIVE)
+
+Yesterday:
+
+You learned embeddings.
+
+Today:
+
+Where they are stored.
+
+---
+
+## PIPELINE
+
+```text
+Documents
+
+↓
+
+Chunking
+
+↓
+
+Embedding Model
+
+↓
+
+Vectors
+
+↓
+
+Vector Database
+
+↓
+
+Similarity Search
+
+↓
+
+LLM
+
+↓
+
+Answer
+```
+
+---
+
+## WHY NOT SQL?
+
+Traditional databases search:
+
+```text
+Exact Match
+```
+
+Vector databases search:
+
+```text
+Semantic Similarity
+```
+
+Example:
+
+Search:
+
+```text
+AI Engineer
+```
+
+Can also return:
+
+```text
+Machine Learning Engineer
+
+LLM Engineer
+```
+
+Even if exact words differ.
+
+---
+
+# POPULAR VECTOR DATABASES
+
+### FAISS
+
+* Created by Meta.
+* Fast local vector search.
+* Excellent for prototypes.
+
+---
+
+### ChromaDB
+
+* Lightweight.
+* Easy to integrate.
+* Popular for RAG tutorials.
+
+---
+
+### Pinecone
+
+* Managed cloud service.
+* Highly scalable.
+* Used in production AI systems.
+
+---
+
+### Weaviate
+
+* Open-source.
+* Supports hybrid search.
+* Strong enterprise features.
+
+---
+
+# COMPARISON
+
+| Database | Best Use                      |
+| -------- | ----------------------------- |
+| FAISS    | Local development             |
+| ChromaDB | Small/Medium RAG projects     |
+| Pinecone | Production cloud applications |
+| Weaviate | Enterprise AI systems         |
+
+---
+
+# REAL MICROSOFT AI PIPELINE
+
+```text
+User Question
+
+↓
+
+Embedding Model
+
+↓
+
+Vector Database
+
+↓
+
+Retrieve Top Documents
+
+↓
+
+LLM
+
+↓
+
+Final Answer
+```
+
+This is the foundation of Retrieval-Augmented Generation (RAG).
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. What is a Trie?
+
+**Answer:**
+
+A Trie is a tree-based data structure used for efficient storage and retrieval of strings, especially when searching by prefixes.
+
+---
+
+### Q2. Why use a Trie instead of a HashMap?
+
+**Answer:**
+
+A HashMap supports exact lookup efficiently but cannot efficiently perform prefix searches. A Trie supports both exact search and prefix-based search.
+
+---
+
+### Q3. What is the time complexity of Trie operations?
+
+| Operation     | Complexity |
+| ------------- | ---------- |
+| Insert        | O(L)       |
+| Search        | O(L)       |
+| Prefix Search | O(L)       |
+
+Where **L** is the length of the word.
+
+---
+
+### Q4. What is a Vector Database?
+
+**Answer:**
+
+A Vector Database stores embeddings (dense vectors) and enables similarity search rather than exact keyword matching.
+
+---
+
+### Q5. Why are Vector Databases important in AI?
+
+**Answer:**
+
+They allow Retrieval-Augmented Generation (RAG) systems to quickly retrieve semantically relevant information for LLMs.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Explain the Trie data structure.
+2. Why is Trie faster for prefix search?
+3. Difference between Trie and HashMap?
+4. What is semantic search?
+5. Compare FAISS and Pinecone.
+
+---
+
+## Coding
+
+1. Build a Trie.
+2. Insert 10 words.
+3. Search for words.
+4. Implement Prefix Search.
+5. Build the Search Suggestion Engine.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ Bit Manipulation
+* ✅ Backtracking
+* ✅ Dynamic Programming
+* ✅ Greedy Algorithms
+* ✅ Graph Algorithms
+* ✅ Trees
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic               | Status |
+| ------------------- | ------ |
+| Python Fundamentals | ✅      |
+| OOP                 | ✅      |
+| Trees & Graphs      | ✅      |
+| Dynamic Programming | ✅      |
+| Greedy Algorithms   | ✅      |
+| Backtracking        | ✅      |
+| Bit Manipulation    | ✅      |
+| Trie                | ✅      |
+| Search Suggestions  | ✅      |
+| Vector Databases    | ✅      |
+| Mini Project        | ⬜      |
+| GitHub Push         | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Build a Trie from scratch.
+* ✅ Implement Insert, Search, and Prefix Search.
+* ✅ Understand Delete operation.
+* ✅ Build the Search Suggestion Engine.
+* ✅ Learn the basics of FAISS, ChromaDB, and Pinecone.
+* ✅ Push today's work to GitHub:
+
+```text
+Microsoft-Day-25
+```
+
+---
+
+# 🏆 MICROSOFT CODING CHALLENGE
+
+Design an **AutoComplete System** that:
+
+1. Stores thousands of words using a Trie.
+2. Returns all words matching a given prefix.
+3. Sorts suggestions alphabetically.
+4. Explain why a Trie is more efficient than searching a list of strings for autocomplete.
+
+---
+
+## 🚀 Journey Status
+
+**Completed:** **Day 25 / 150** (≈16.7%)
+
+### 🔜 Tomorrow (Day 26)
+
+You will learn:
+
+* Segment Trees
+* Fenwick Trees (Binary Indexed Trees)
+* Range Sum Queries
+* Lazy Propagation (Introduction)
+* Advanced Query Optimization
+* **AI Engineering:** Building a complete RAG pipeline with LangChain and ChromaDB
+* Microsoft advanced data structure interview patterns.
