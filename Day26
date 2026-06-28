@@ -1,0 +1,814 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 26 / 150
+
+## Theme: **Segment Trees + Fenwick Trees + Building Your First Production RAG System**
+
+> **Today's Milestone:** You are now entering **Advanced Data Structures**, a level where many candidates struggle. These topics frequently appear in Microsoft, Google, and Amazon interviews. On the AI side, today you'll build your **first production-style Retrieval-Augmented Generation (RAG) architecture**.
+
+---
+
+# 🎯 DAY 26 GOALS
+
+By the end of today, you will master:
+
+## 📚 DSA
+
+* ✅ Segment Trees
+* ✅ Range Sum Queries
+* ✅ Segment Tree Construction
+* ✅ Segment Tree Query
+* ✅ Segment Tree Update
+* ✅ Fenwick Tree (Binary Indexed Tree)
+* ✅ Prefix Sum Optimization
+* ✅ Lazy Propagation (Introduction)
+
+## 🤖 AI Engineering
+
+* ✅ Complete RAG Pipeline
+* ✅ Document Chunking
+* ✅ Embeddings
+* ✅ ChromaDB
+* ✅ LangChain
+* ✅ Retrieval Pipeline
+* ✅ Prompt Templates
+
+## 💻 Project
+
+* ✅ Build an AI PDF Question Answering Assistant
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time       | Activity                      | Goal                    |
+| ---------- | ----------------------------- | ----------------------- |
+| 7:00–9:00  | Segment Trees                 | Learn Range Queries     |
+| 9:30–11:00 | Segment Tree Coding           | Build Tree              |
+| 11:00–1:00 | Fenwick Tree                  | Prefix Sum Optimization |
+| 2:00–4:00  | Lazy Propagation              | Interview Concept       |
+| 5:00–6:00  | AI Engineering                | RAG Pipeline            |
+| 6:00–8:00  | Mini Project                  | AI PDF Chatbot          |
+| 8:00–9:00  | Microsoft Interview Questions | Review                  |
+| 9:00–10:00 | GitHub + Revision             | Practice                |
+
+---
+
+# 📚 PART 1 — WHY DO WE NEED SEGMENT TREES?
+
+Imagine an array:
+
+```text
+[5, 8, 6, 3, 2, 7, 4, 6]
+```
+
+Question:
+
+Find sum from:
+
+```text
+Index 2 → Index 6
+```
+
+Naive solution:
+
+```python
+sum(arr[2:7])
+```
+
+Time:
+
+**O(n)**
+
+---
+
+Now imagine:
+
+Microsoft asks:
+
+```text
+100,000 Queries
+
+Find range sums.
+```
+
+O(n)
+
+×
+
+100000
+
+Too slow.
+
+---
+
+Solution:
+
+# Segment Tree
+
+---
+
+# WHAT IS A SEGMENT TREE?
+
+It is a Binary Tree that stores information about array ranges.
+
+Example
+
+Array
+
+```text
+1 3 5 7
+```
+
+Segment Tree
+
+```text
+             16
+          /      \
+        4         12
+      /  \      /   \
+     1    3    5     7
+```
+
+Every parent stores:
+
+```text
+Left Child + Right Child
+```
+
+---
+
+# WHY?
+
+Now range queries become
+
+**O(log n)**
+
+instead of
+
+**O(n)**
+
+Huge improvement.
+
+---
+
+# 📚 PART 2 — BUILDING A SEGMENT TREE
+
+## Tree Node
+
+Every node stores:
+
+```text
+Range
+
+Sum
+```
+
+Example
+
+```text
+Node
+
+Range
+
+0–3
+
+Value
+
+16
+```
+
+---
+
+## CODE
+
+```python
+class SegmentTree:
+
+    def __init__(self, nums):
+
+        self.n = len(nums)
+
+        self.tree = [0] * (4 * self.n)
+
+        self.build(nums, 1, 0, self.n - 1)
+```
+
+---
+
+### Why `4 * n`?
+
+A Segment Tree may require up to **4n** nodes in an array representation, ensuring enough space for all tree nodes.
+
+---
+
+# BUILD FUNCTION
+
+```python
+def build(self, nums, node, left, right):
+
+    if left == right:
+
+        self.tree[node] = nums[left]
+
+        return
+
+    mid = (left + right) // 2
+
+    self.build(nums, node * 2, left, mid)
+
+    self.build(nums, node * 2 + 1, mid + 1, right)
+
+    self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]
+```
+
+---
+
+# DRY RUN
+
+Array
+
+```text
+2 4 6 8
+```
+
+Leaf nodes
+
+```text
+2
+
+4
+
+6
+
+8
+```
+
+Parent
+
+```text
+6
+
+14
+```
+
+Root
+
+```text
+20
+```
+
+---
+
+# COMPLEXITY
+
+Building Tree
+
+---
+
+# 📚 PART 3 — RANGE SUM QUERY
+
+Example
+
+```text
+Find
+
+2–5
+```
+
+Instead of checking every element,
+
+Segment Tree visits only relevant nodes.
+
+---
+
+Complexity
+
+---
+
+# UPDATE QUERY
+
+Example
+
+```text
+Index 4
+
+Change
+
+7 → 12
+```
+
+Only one path changes.
+
+No need to rebuild.
+
+Time:
+
+---
+
+# 📚 PART 4 — FENWICK TREE (BINARY INDEXED TREE)
+
+Another advanced data structure.
+
+Purpose:
+
+Efficient Prefix Sum.
+
+---
+
+Example
+
+Array
+
+```text
+3 2 4 5 6
+```
+
+Need
+
+```text
+Sum(1...4)
+```
+
+Fenwick Tree
+
+stores cumulative information.
+
+---
+
+Advantages
+
+* Easier implementation
+* Less memory
+* Fast updates
+
+---
+
+Complexity
+
+| Operation  | Time     |
+| ---------- | -------- |
+| Update     | O(log n) |
+| Prefix Sum | O(log n) |
+
+---
+
+# CODE
+
+```python
+class Fenwick:
+
+    def __init__(self, n):
+
+        self.bit = [0] * (n + 1)
+
+    def update(self, index, value):
+
+        while index < len(self.bit):
+
+            self.bit[index] += value
+
+            index += index & -index
+
+    def query(self, index):
+
+        total = 0
+
+        while index > 0:
+
+            total += self.bit[index]
+
+            index -= index & -index
+
+        return total
+```
+
+---
+
+# WHY
+
+Notice
+
+```python
+index += index & -index
+```
+
+This moves to the next responsible node using bit manipulation.
+
+This is a common Microsoft interview discussion point.
+
+---
+
+# 📚 PART 5 — LAZY PROPAGATION (INTRODUCTION)
+
+Suppose:
+
+Update
+
+```text
+Every value
+
+between
+
+1000–5000
+
++10
+```
+
+Normal Segment Tree
+
+Updates thousands of nodes.
+
+Lazy Propagation
+
+Stores update information.
+
+Updates only when needed.
+
+---
+
+Applications
+
+* Game Engines
+* Databases
+* Analytics
+* Cloud Monitoring
+
+---
+
+# 📚 PART 6 — AI ENGINEERING
+
+# BUILDING A COMPLETE RAG PIPELINE
+
+Today you'll understand how production AI assistants are built.
+
+---
+
+# STEP 1
+
+Load Documents
+
+```text
+PDF
+
+Word
+
+CSV
+
+Website
+```
+
+---
+
+# STEP 2
+
+Chunk Documents
+
+Example
+
+100-page PDF
+
+↓
+
+500 chunks
+
+---
+
+# STEP 3
+
+Generate Embeddings
+
+Using
+
+```text
+Sentence Transformers
+
+OpenAI
+
+Gemini
+
+Microsoft Phi
+```
+
+---
+
+# STEP 4
+
+Store in ChromaDB
+
+```text
+Chunk
+
+↓
+
+Vector
+
+↓
+
+Database
+```
+
+---
+
+# STEP 5
+
+User Question
+
+```text
+Explain Leave Policy
+```
+
+↓
+
+Embedding
+
+↓
+
+Similarity Search
+
+↓
+
+Top 5 Chunks
+
+---
+
+# STEP 6
+
+Prompt Template
+
+```text
+Answer ONLY using the context below.
+
+Context:
+
+...
+
+Question:
+
+...
+```
+
+---
+
+# STEP 7
+
+LLM
+
+Produces
+
+Grounded Answer
+
+---
+
+# COMPLETE ARCHITECTURE
+
+```text
+User
+
+↓
+
+PDF
+
+↓
+
+Chunking
+
+↓
+
+Embedding
+
+↓
+
+ChromaDB
+
+↓
+
+Retriever
+
+↓
+
+Prompt Template
+
+↓
+
+LLM
+
+↓
+
+Final Answer
+```
+
+---
+
+# 📚 LANGCHAIN COMPONENTS
+
+You'll use these in future projects.
+
+* Document Loader
+* Text Splitter
+* Embedding Model
+* Vector Store
+* Retriever
+* Prompt Template
+* LLM
+* Output Parser
+
+---
+
+# MINI PROJECT
+
+# AI PDF QUESTION ANSWERING ASSISTANT
+
+Features
+
+Upload:
+
+```text
+PDF
+```
+
+↓
+
+Extract Text
+
+↓
+
+Chunk
+
+↓
+
+Embed
+
+↓
+
+Store
+
+↓
+
+Ask Questions
+
+↓
+
+Receive Context-Based Answers
+
+---
+
+Tech Stack
+
+* Python
+* LangChain
+* ChromaDB
+* Sentence Transformers
+* Streamlit
+* Git
+
+This is an excellent portfolio project for Microsoft and AI roles.
+
+---
+
+# MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. Why use a Segment Tree instead of a normal array?
+
+**Answer:**
+
+A Segment Tree supports efficient range queries and updates in **O(log n)** time, whereas scanning an array for each query takes **O(n)**.
+
+---
+
+### Q2. Difference between Segment Tree and Fenwick Tree?
+
+| Segment Tree                   | Fenwick Tree                 |
+| ------------------------------ | ---------------------------- |
+| Supports many range operations | Mainly prefix/range sums     |
+| More flexible                  | Simpler and uses less memory |
+| Larger memory usage            | Smaller memory usage         |
+
+---
+
+### Q3. What is Lazy Propagation?
+
+**Answer:**
+
+An optimization technique that postpones updates in a Segment Tree until they are actually needed, improving performance for multiple range updates.
+
+---
+
+### Q4. What is Retrieval-Augmented Generation (RAG)?
+
+**Answer:**
+
+RAG combines information retrieval from external knowledge sources with LLM generation to produce more accurate and up-to-date responses.
+
+---
+
+### Q5. Why use a Vector Database in a RAG system?
+
+**Answer:**
+
+Because it retrieves semantically similar document chunks using embeddings rather than exact keyword matching.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Explain Segment Trees.
+2. Difference between Segment Tree and Fenwick Tree.
+3. What is Lazy Propagation?
+4. Explain the RAG pipeline.
+5. Why is chunking important?
+
+---
+
+## Coding
+
+1. Build a Segment Tree.
+2. Implement a Range Sum Query.
+3. Implement Point Update.
+4. Build a Fenwick Tree.
+5. Design a simple RAG pipeline architecture (no coding required yet).
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ Trie
+* ✅ Bit Manipulation
+* ✅ Backtracking
+* ✅ Dynamic Programming
+* ✅ Graph Algorithms
+* ✅ Trees
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic               | Status |
+| ------------------- | ------ |
+| Python Fundamentals | ✅      |
+| OOP                 | ✅      |
+| DSA Core            | ✅      |
+| Trees & Graphs      | ✅      |
+| Dynamic Programming | ✅      |
+| Tries               | ✅      |
+| Segment Tree        | ✅      |
+| Fenwick Tree        | ✅      |
+| Lazy Propagation    | ✅      |
+| RAG Pipeline        | ✅      |
+| Mini Project        | ⬜      |
+| GitHub Push         | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Build a Segment Tree for range sum queries.
+* ✅ Implement a Fenwick Tree with update and query operations.
+* ✅ Understand Lazy Propagation conceptually.
+* ✅ Draw and explain a complete RAG architecture.
+* ✅ Design the AI PDF Question Answering Assistant.
+* ✅ Push today's work to GitHub:
+
+```text
+Microsoft-Day-26
+```
+
+---
+
+# 🏆 MICROSOFT CODING CHALLENGE
+
+Given an array of integers and multiple operations:
+
+* `query(left, right)` → return the sum of elements in the range.
+* `update(index, value)` → update one element.
+
+Implement both operations efficiently using a **Segment Tree**.
+
+Then explain:
+
+1. Why is the Segment Tree better than recomputing sums every time?
+2. Why is the time complexity **O(log n)** for both update and query?
+3. In what situations would you choose a **Fenwick Tree** instead of a Segment Tree?
+
+---
+
+## 🚀 Journey Status
+
+**Completed:** **Day 26 / 150** (≈17.3%)
+
+### 🔜 Tomorrow (Day 27)
+
+You will learn:
+
+* String Algorithms
+* KMP (Knuth–Morris–Pratt)
+* Rabin–Karp
+* Z Algorithm
+* Rolling Hash
+* Pattern Matching Interview Questions
+* **AI Engineering:** Prompt Engineering (Zero-shot, Few-shot, Chain-of-Thought, ReAct)
+* Build your first AI-powered coding assistant.
