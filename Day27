@@ -1,0 +1,531 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 27 / 150
+
+## Theme: **String Algorithms + Prompt Engineering (Advanced AI)**
+
+> **Today's Milestone:** String algorithms are heavily tested in Microsoft coding interviews. They are used in search engines, plagiarism detection, IDEs, compilers, bioinformatics, and AI systems. On the AI side, you'll learn **Prompt Engineering**, one of the most valuable skills in the LLM era.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+## 📚 DSA
+
+* ✅ String Basics
+* ✅ Prefix Function
+* ✅ KMP (Knuth-Morris-Pratt)
+* ✅ Rabin-Karp Algorithm
+* ✅ Rolling Hash
+* ✅ Z Algorithm
+* ✅ Pattern Matching
+* ✅ String Interview Problems
+
+## 🤖 AI Engineering
+
+* ✅ Prompt Engineering
+* ✅ Zero-Shot Prompting
+* ✅ One-Shot Prompting
+* ✅ Few-Shot Prompting
+* ✅ Chain-of-Thought (CoT)
+* ✅ ReAct Prompting
+* ✅ Prompt Chaining
+
+## 💻 Project
+
+* ✅ AI Coding Assistant
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time        | Activity                  |
+| ----------- | ------------------------- |
+| 7:00–8:30   | String Fundamentals       |
+| 8:30–10:30  | KMP Algorithm             |
+| 11:00–12:30 | Rabin-Karp                |
+| 1:30–3:00   | Z Algorithm               |
+| 3:00–4:30   | Pattern Matching Problems |
+| 5:00–6:30   | Prompt Engineering        |
+| 7:00–8:30   | Mini Project              |
+| 8:30–10:00  | Revision + GitHub         |
+
+---
+
+# 📚 PART 1 — STRING BASICS
+
+A string is a sequence of characters.
+
+Example:
+
+```text
+Microsoft
+```
+
+Operations:
+
+* Searching
+* Matching
+* Replacing
+* Comparing
+* Parsing
+
+---
+
+## Why are String Algorithms Needed?
+
+Suppose a text has:
+
+```text
+10 Million Characters
+```
+
+Searching naively:
+
+```text
+O(n × m)
+```
+
+Too slow.
+
+Efficient algorithms solve this much faster.
+
+---
+
+# 📚 PART 2 — KMP ALGORITHM
+
+## Problem
+
+Text:
+
+```text
+ABABDABACDABABCABAB
+```
+
+Pattern:
+
+```text
+ABABCABAB
+```
+
+Goal:
+
+Find where the pattern appears.
+
+---
+
+## Naive Method
+
+Compare character by character.
+
+Mismatch?
+
+Start again.
+
+Wasteful.
+
+---
+
+## KMP Idea
+
+Instead of restarting from the beginning,
+
+reuse previous matching information.
+
+---
+
+### LPS Array
+
+LPS = Longest Prefix that is also a Suffix.
+
+Example:
+
+Pattern:
+
+```text
+ABABCABAB
+```
+
+LPS:
+
+```text
+0 0 1 2 0 1 2 3 4
+```
+
+This avoids unnecessary comparisons.
+
+---
+
+## Complexity
+
+| Algorithm | Time     |
+| --------- | -------- |
+| Naive     | O(n × m) |
+| KMP       | O(n + m) |
+
+---
+
+# 📚 PART 3 — RABIN-KARP
+
+Idea:
+
+Instead of comparing every character,
+
+compare **hash values**.
+
+Example:
+
+```text
+Pattern
+
+↓
+
+Hash
+
+↓
+
+Compare
+
+↓
+
+If equal
+
+↓
+
+Verify characters
+```
+
+---
+
+Applications:
+
+* Plagiarism Detection
+* Virus Scanners
+* Duplicate File Detection
+
+---
+
+## Rolling Hash
+
+Instead of computing hash again,
+
+reuse previous hash efficiently.
+
+Window:
+
+```text
+ABCDE
+
+↓
+
+BCDEF
+```
+
+Only update changed characters.
+
+---
+
+# 📚 PART 4 — Z ALGORITHM
+
+Purpose:
+
+Find all occurrences of a pattern.
+
+Idea:
+
+Build a Z-array.
+
+Every element stores:
+
+```text
+Longest substring
+starting there
+matching the prefix.
+```
+
+Time:
+
+```text
+O(n)
+```
+
+---
+
+Applications
+
+* Pattern Matching
+* DNA Analysis
+* Search Engines
+
+---
+
+# 📚 PART 5 — MICROSOFT STRING INTERVIEW QUESTIONS
+
+Frequently asked:
+
+* Longest Common Prefix
+* Valid Anagram
+* Group Anagrams
+* Longest Palindromic Substring
+* Minimum Window Substring
+* Implement `strStr()`
+* Find All Anagrams
+* String Compression
+
+---
+
+# 📚 PART 6 — AI ENGINEERING
+
+# PROMPT ENGINEERING
+
+Prompt Engineering is the skill of designing prompts that make LLMs produce high-quality outputs.
+
+---
+
+## Zero-Shot Prompting
+
+No examples.
+
+Example:
+
+```text
+Explain Binary Search in simple terms.
+```
+
+---
+
+## One-Shot Prompting
+
+One example.
+
+```text
+Example:
+
+Input: Apple
+
+Output: Fruit
+
+Now:
+
+Input: Mango
+```
+
+---
+
+## Few-Shot Prompting
+
+Provide multiple examples.
+
+The model learns the pattern before answering.
+
+---
+
+## Chain-of-Thought (CoT)
+
+Encourage step-by-step reasoning.
+
+Example:
+
+```text
+Solve this problem step by step.
+```
+
+---
+
+## ReAct Prompting
+
+Reason +
+
+Act.
+
+Example:
+
+```text
+Think about the problem.
+
+Use available tools.
+
+Return final answer.
+```
+
+Used in AI Agents.
+
+---
+
+## Prompt Chaining
+
+Large task →
+
+Break into smaller prompts.
+
+Example:
+
+```text
+Summarize
+
+↓
+
+Extract keywords
+
+↓
+
+Generate questions
+
+↓
+
+Answer
+```
+
+Much more reliable.
+
+---
+
+# 📚 PART 7 — MINI PROJECT
+
+# AI CODING ASSISTANT
+
+Features:
+
+* Explain Python code.
+* Debug errors.
+* Suggest improvements.
+* Generate documentation.
+* Create unit tests.
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. Why is KMP faster than the naive algorithm?
+
+**Answer:**
+
+KMP uses the LPS array to avoid rechecking characters that have already matched, reducing the time complexity to **O(n + m)**.
+
+---
+
+### Q2. What is the advantage of Rabin-Karp?
+
+**Answer:**
+
+It uses hashing to compare substrings efficiently and is especially useful for searching multiple patterns.
+
+---
+
+### Q3. What is Rolling Hash?
+
+**Answer:**
+
+A technique that updates the hash value efficiently when the search window moves by one character.
+
+---
+
+### Q4. What is Chain-of-Thought Prompting?
+
+**Answer:**
+
+A prompting technique that encourages the model to reason through a problem step by step before producing the final answer.
+
+---
+
+### Q5. What is ReAct?
+
+**Answer:**
+
+ReAct combines reasoning with tool usage, enabling AI agents to think, interact with external tools, and then answer.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Explain KMP.
+2. What is the LPS array?
+3. Difference between KMP and Rabin-Karp.
+4. What is Rolling Hash?
+5. Explain Zero-shot, Few-shot, CoT, and ReAct prompting.
+
+---
+
+## Coding
+
+1. Implement the LPS array.
+2. Implement the KMP algorithm.
+3. Implement Rabin-Karp.
+4. Solve "Longest Common Prefix."
+5. Solve "Group Anagrams."
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ Segment Trees
+* ✅ Fenwick Trees
+* ✅ Tries
+* ✅ Bit Manipulation
+* ✅ Dynamic Programming
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic               | Status |
+| ------------------- | ------ |
+| Python              | ✅      |
+| OOP                 | ✅      |
+| DSA Core            | ✅      |
+| Trees & Graphs      | ✅      |
+| Dynamic Programming | ✅      |
+| Tries               | ✅      |
+| Segment Trees       | ✅      |
+| String Algorithms   | ✅      |
+| Prompt Engineering  | ✅      |
+| AI Coding Assistant | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Implement the KMP algorithm.
+* ✅ Implement Rabin-Karp.
+* ✅ Understand the Z Algorithm.
+* ✅ Solve 5 string interview problems.
+* ✅ Design the AI Coding Assistant architecture.
+* ✅ Push your work to GitHub:
+
+```text
+Microsoft-Day-27
+```
+
+---
+
+# 🏆 MICROSOFT CODING CHALLENGE
+
+Implement your own version of **`strStr()`** (substring search) using the **KMP algorithm**.
+
+Then explain:
+
+1. Why is the LPS array needed?
+2. Why is KMP **O(n + m)** instead of **O(n × m)**?
+3. Where would Microsoft use fast string matching in real products (e.g., Bing Search, Visual Studio Code, Microsoft Defender)?
+
+---
+
+## 🚀 Journey Status
+
+**Completed:** **Day 27 / 150** (18%)
+
+### 🔜 Tomorrow (Day 28)
+
+You will learn:
+
+* Advanced Graph Algorithms
+* Bellman-Ford Algorithm
+* Floyd-Warshall Algorithm
+* A* Search Algorithm
+* Network Flow (Introduction)
+* **AI Engineering:** AI Agents using LangGraph and Model Context Protocol (MCP)
+* Build your first **autonomous AI agent**.
