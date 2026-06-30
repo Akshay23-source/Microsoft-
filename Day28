@@ -1,0 +1,694 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 28 / 150
+
+## Theme: **Advanced Graph Algorithms + AI Agents (LangGraph & MCP)**
+
+> **Current Progress:** You have completed the core DSA topics, Dynamic Programming, Tries, Segment Trees, and String Algorithms. Today you'll learn **Advanced Graph Algorithms**, a common topic in Microsoft SDE-2 interviews, and begin building **AI Agents**, one of the hottest skills in the AI industry.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+## 📚 DSA
+
+* ✅ Bellman-Ford Algorithm
+* ✅ Floyd-Warshall Algorithm
+* ✅ A* Search Algorithm
+* ✅ Network Flow (Introduction)
+* ✅ Negative Weight Cycles
+* ✅ Shortest Path Algorithm Comparison
+
+## 🤖 AI Engineering
+
+* ✅ AI Agents
+* ✅ Agent Architecture
+* ✅ LangGraph
+* ✅ Model Context Protocol (MCP)
+* ✅ Tool Calling
+* ✅ Agent Memory
+* ✅ Multi-Agent Systems
+
+## 💻 Project
+
+* ✅ AI Travel Planning Agent
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time       | Activity            | Goal                    |
+| ---------- | ------------------- | ----------------------- |
+| 7:00–9:00  | Bellman-Ford        | Negative Weights        |
+| 9:00–11:00 | Floyd-Warshall      | All-Pairs Shortest Path |
+| 11:30–1:00 | A* Algorithm        | Heuristic Search        |
+| 2:00–3:30  | Network Flow        | Introduction            |
+| 4:00–6:00  | AI Agents           | LangGraph & MCP         |
+| 6:00–8:00  | Mini Project        | Travel Agent            |
+| 8:00–9:00  | Interview Questions | Microsoft Style         |
+| 9:00–10:00 | GitHub + Revision   | Practice                |
+
+---
+
+# 📚 PART 1 — BELLMAN-FORD ALGORITHM
+
+## Why Another Shortest Path Algorithm?
+
+Yesterday you learned Dijkstra's Algorithm.
+
+Dijkstra **cannot handle negative edge weights**.
+
+Example:
+
+```text
+A ----4----> B
+
+A ----5----> C
+
+C ---- -3 ---> B
+```
+
+The shortest path from A to B is:
+
+```text
+A → C → B
+
+5 + (-3) = 2
+```
+
+Dijkstra may incorrectly choose the direct path with cost 4 because it assumes once a shortest path is found, it never needs updating. Bellman-Ford repeatedly relaxes edges, so it correctly finds the cost 2.
+
+---
+
+## Bellman-Ford Idea
+
+Repeat relaxing every edge:
+
+```text
+V - 1 times
+```
+
+where `V` = number of vertices.
+
+---
+
+## Edge Relaxation
+
+If
+
+```text
+distance[u] + weight < distance[v]
+```
+
+then
+
+Update
+
+```text
+distance[v]
+```
+
+---
+
+## CODE
+
+```python
+def bellman_ford(vertices, edges, source):
+
+    distance = [float("inf")] * vertices
+
+    distance[source] = 0
+
+    for _ in range(vertices - 1):
+
+        for u, v, w in edges:
+
+            if distance[u] != float("inf"):
+
+                if distance[u] + w < distance[v]:
+
+                    distance[v] = distance[u] + w
+
+    return distance
+```
+
+---
+
+## Complexity
+
+Time:
+
+**O(V × E)**
+
+Space:
+
+**O(V)**
+
+---
+
+# 📚 PART 2 — NEGATIVE WEIGHT CYCLE
+
+Example
+
+```text
+A → B (2)
+
+B → C (-4)
+
+C → A (1)
+```
+
+Total:
+
+```text
+2 + (-4) + 1 = -1
+```
+
+Every time we travel around this cycle, the total cost decreases.
+
+There is **no finite shortest path** because we can keep reducing the cost indefinitely.
+
+Bellman-Ford detects this by performing **one extra relaxation** after the normal `V−1` iterations. If any distance still decreases, a negative cycle exists.
+
+---
+
+# 📚 PART 3 — FLOYD-WARSHALL ALGORITHM
+
+Purpose:
+
+Find the shortest path between **every pair of vertices**.
+
+Unlike Dijkstra or Bellman-Ford (single source), Floyd-Warshall computes all-pairs shortest paths.
+
+---
+
+## DP Formula
+
+For every intermediate vertex `k`:
+
+```text
+dist[i][j] = min(
+    dist[i][j],
+    dist[i][k] + dist[k][j]
+)
+```
+
+---
+
+## Complexity
+
+Time:
+
+**O(V³)**
+
+Space:
+
+**O(V²)**
+
+---
+
+## Applications
+
+* Airline route planning
+* Traffic optimization
+* Computer networks
+* Database query optimization
+
+---
+
+# 📚 PART 4 — A* SEARCH
+
+A* is an informed search algorithm.
+
+Unlike Dijkstra, A* uses a **heuristic** to estimate how close a node is to the goal.
+
+Formula:
+
+```text
+f(n) = g(n) + h(n)
+```
+
+Where:
+
+* **g(n)** = Cost from the start to node `n`
+* **h(n)** = Estimated cost from `n` to the goal (heuristic)
+
+---
+
+## Example
+
+Imagine Google Maps.
+
+You are in Bengaluru.
+
+The destination is Mysuru.
+
+Instead of exploring every road, A* uses the approximate distance to Mysuru to prioritize promising routes.
+
+---
+
+## Applications
+
+* GPS Navigation
+* Game AI
+* Robotics
+* Autonomous Vehicles
+
+---
+
+# 📚 PART 5 — NETWORK FLOW (INTRODUCTION)
+
+Suppose water flows through pipes.
+
+Each pipe has a capacity.
+
+```text
+Source
+
+↓
+
+10
+
+↓
+
+A
+
+↓
+
+5
+
+↓
+
+Sink
+```
+
+The question is:
+
+> What is the **maximum amount** that can flow from Source to Sink?
+
+This is called the **Maximum Flow Problem**.
+
+---
+
+## Applications
+
+* Internet routing
+* Traffic systems
+* Supply chains
+* Cloud computing
+* Network bandwidth allocation
+
+Tomorrow you'll study the **Ford-Fulkerson** algorithm in detail.
+
+---
+
+# 📚 PART 6 — AI ENGINEERING
+
+# WHAT IS AN AI AGENT?
+
+A chatbot simply answers questions.
+
+An AI Agent can:
+
+* Think
+* Plan
+* Use tools
+* Execute tasks
+* Remember previous interactions
+
+---
+
+## Example
+
+User:
+
+```text
+Plan my trip to Goa.
+```
+
+Agent:
+
+```text
+Understand destination
+
+↓
+
+Check weather
+
+↓
+
+Search flights
+
+↓
+
+Find hotels
+
+↓
+
+Build itinerary
+
+↓
+
+Present final plan
+```
+
+---
+
+# AGENT ARCHITECTURE
+
+```text
+User
+
+↓
+
+Planner
+
+↓
+
+Memory
+
+↓
+
+Tool Selection
+
+↓
+
+LLM
+
+↓
+
+Execution
+
+↓
+
+Final Response
+```
+
+---
+
+# LANGGRAPH
+
+LangGraph is used to build AI agents with **stateful workflows**.
+
+Instead of a simple chain:
+
+```text
+Input
+
+↓
+
+LLM
+
+↓
+
+Output
+```
+
+LangGraph allows branching and loops:
+
+```text
+Input
+
+↓
+
+Planner
+
+↓
+
+Tool
+
+↓
+
+Reflection
+
+↓
+
+Retry
+
+↓
+
+Final Answer
+```
+
+This is especially useful for complex tasks that require multiple steps.
+
+---
+
+# MODEL CONTEXT PROTOCOL (MCP)
+
+MCP is a standard that lets AI models communicate with external tools and data sources.
+
+Instead of building a custom integration for every tool:
+
+```text
+LLM
+
+↓
+
+MCP
+
+↓
+
+GitHub
+
+↓
+
+Database
+
+↓
+
+Slack
+
+↓
+
+Filesystem
+```
+
+The model can interact with many tools through a common interface.
+
+---
+
+# TOOL CALLING
+
+Example:
+
+User:
+
+```text
+Summarize my latest GitHub commits.
+```
+
+The agent:
+
+1. Calls GitHub API.
+2. Retrieves commits.
+3. Summarizes them.
+4. Returns the answer.
+
+---
+
+# MEMORY
+
+Agents often maintain:
+
+* Conversation history
+* User preferences
+* Previous tasks
+* Long-term memory
+
+This allows them to produce more personalized and coherent responses.
+
+---
+
+# MULTI-AGENT SYSTEMS
+
+Instead of one large agent:
+
+```text
+Manager Agent
+
+├── Research Agent
+
+├── Coding Agent
+
+├── Testing Agent
+
+└── Documentation Agent
+```
+
+Each agent specializes in a different task.
+
+---
+
+# 📚 PART 7 — MINI PROJECT
+
+# AI TRAVEL PLANNING AGENT
+
+## Features
+
+* Accept destination.
+* Check weather.
+* Suggest flights.
+* Recommend hotels.
+* Create a day-wise itinerary.
+* Save user preferences for future trips.
+
+---
+
+## Tech Stack
+
+* Python
+* LangGraph
+* LangChain
+* MCP-compatible tools
+* Streamlit
+* GitHub
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. Why can't Dijkstra handle negative weights?
+
+**Answer:**
+
+Dijkstra assumes that once the shortest path to a node is finalized, it never changes. Negative edges can invalidate that assumption by creating a shorter path later.
+
+---
+
+### Q2. When should Bellman-Ford be used?
+
+**Answer:**
+
+When graphs may contain negative edge weights or when you need to detect negative weight cycles.
+
+---
+
+### Q3. What is the difference between Bellman-Ford and Floyd-Warshall?
+
+| Bellman-Ford                | Floyd-Warshall                                 |
+| --------------------------- | ---------------------------------------------- |
+| Single-source shortest path | All-pairs shortest path                        |
+| O(V × E)                    | O(V³)                                          |
+| Detects negative cycles     | Computes distances between every pair of nodes |
+
+---
+
+### Q4. What is A* Search?
+
+**Answer:**
+
+A shortest-path algorithm that combines the actual cost from the start with a heuristic estimate of the remaining distance to efficiently reach a goal.
+
+---
+
+### Q5. What is MCP?
+
+**Answer:**
+
+The Model Context Protocol is a standard for connecting AI models to external tools, APIs, databases, and applications through a common interface.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Difference between Dijkstra and Bellman-Ford.
+2. Explain negative weight cycles.
+3. When should you use Floyd-Warshall?
+4. What is a heuristic in A*?
+5. Explain LangGraph.
+6. What problem does MCP solve?
+
+---
+
+## Coding
+
+1. Implement Bellman-Ford.
+2. Detect a negative weight cycle.
+3. Solve an all-pairs shortest path problem.
+4. Design an AI agent workflow.
+5. Draw the architecture of a travel planning agent.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ String Algorithms
+* ✅ Segment Trees
+* ✅ Tries
+* ✅ Bit Manipulation
+* ✅ Dynamic Programming
+* ✅ Graph Traversals
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic                     | Status |
+| ------------------------- | ------ |
+| Python                    | ✅      |
+| OOP                       | ✅      |
+| Trees & Graphs            | ✅      |
+| Dynamic Programming       | ✅      |
+| String Algorithms         | ✅      |
+| Advanced Graph Algorithms | ✅      |
+| Bellman-Ford              | ✅      |
+| Floyd-Warshall            | ✅      |
+| A* Search                 | ✅      |
+| AI Agents                 | ✅      |
+| LangGraph                 | ✅      |
+| MCP                       | ✅      |
+| Mini Project              | ⬜      |
+| GitHub Push               | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Implement Bellman-Ford.
+* ✅ Understand Floyd-Warshall with examples.
+* ✅ Learn the A* search algorithm conceptually.
+* ✅ Design an AI Travel Planning Agent architecture.
+* ✅ Read about LangGraph and MCP.
+* ✅ Push today's work to GitHub:
+
+```text
+Microsoft-Day-28
+```
+
+---
+
+# 🏆 MICROSOFT CODING CHALLENGE
+
+Implement the **Bellman-Ford Algorithm** to:
+
+1. Find the shortest distance from a source node to all other nodes.
+2. Detect whether the graph contains a **negative weight cycle**.
+3. Explain:
+
+   * Why Bellman-Ford relaxes edges **V−1** times.
+   * Why one extra iteration detects a negative cycle.
+   * When you would choose Bellman-Ford over Dijkstra in a Microsoft production system.
+
+---
+
+## 🚀 Journey Status
+
+**Completed:** **Day 28 / 150** (≈18.7%)
+
+### 🔜 Tomorrow (Day 29)
+
+You will learn:
+
+* Advanced Trees
+* AVL Trees
+* Red-Black Trees
+* B-Trees & B+ Trees
+* Tree Rotations
+* Database Indexing
+* **AI Engineering:** LLM Fine-Tuning, LoRA, QLoRA, PEFT
+* Build your first **domain-specific AI assistant** using fine-tuning concepts.
