@@ -1,0 +1,692 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 29 / 150
+
+## Theme: **Advanced Trees (AVL, Red-Black, B-Trees) + LLM Fine-Tuning (LoRA, QLoRA, PEFT)**
+
+> **Today's Milestone:** Today you'll learn the tree data structures used inside databases, operating systems, cloud storage, and search engines. On the AI side, you'll learn how companies customize Large Language Models without retraining billions of parameters.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+## 📚 DSA
+
+* ✅ AVL Trees
+* ✅ Tree Rotations
+* ✅ Red-Black Trees
+* ✅ B-Trees
+* ✅ B+ Trees
+* ✅ Database Indexing
+* ✅ AVL vs Red-Black Trees
+
+## 🤖 AI Engineering
+
+* ✅ LLM Fine-Tuning
+* ✅ Full Fine-Tuning
+* ✅ PEFT
+* ✅ LoRA
+* ✅ QLoRA
+* ✅ Instruction Fine-Tuning
+* ✅ Domain Adaptation
+
+## 💻 Mini Project
+
+* ✅ AI Medical Assistant (Fine-Tuning Design)
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time        | Activity          |
+| ----------- | ----------------- |
+| 7:00–9:00   | AVL Trees         |
+| 9:00–10:30  | Tree Rotations    |
+| 10:30–12:00 | Red-Black Trees   |
+| 1:00–2:30   | B-Tree & B+ Tree  |
+| 3:00–4:00   | Database Indexing |
+| 5:00–7:00   | LLM Fine-Tuning   |
+| 7:00–9:00   | Mini Project      |
+| 9:00–10:00  | Revision + GitHub |
+
+---
+
+# 📚 PART 1 — WHY DO WE NEED BALANCED TREES?
+
+Suppose you insert:
+
+```text
+10
+20
+30
+40
+50
+```
+
+into a normal BST.
+
+Result:
+
+```text
+10
+ \
+ 20
+   \
+    30
+      \
+       40
+         \
+          50
+```
+
+Searching becomes:
+
+```text
+O(n)
+```
+
+instead of
+
+```text
+O(log n)
+```
+
+Balanced trees solve this problem.
+
+---
+
+# 📚 PART 2 — AVL TREE
+
+AVL Tree is the first self-balancing Binary Search Tree.
+
+Rule:
+
+For every node,
+
+```text
+|Height(Left) − Height(Right)| ≤ 1
+```
+
+This value is called the **Balance Factor**.
+
+Balance Factor:
+
+```text
+Height(Left) - Height(Right)
+```
+
+Possible values:
+
+```text
+-1
+
+0
+
+1
+```
+
+Anything else means rotation is needed.
+
+---
+
+# 📚 PART 3 — TREE ROTATIONS
+
+There are four rotation cases.
+
+## 1. Left Rotation
+
+Before:
+
+```text
+10
+ \
+ 20
+   \
+   30
+```
+
+After:
+
+```text
+   20
+  /  \
+10   30
+```
+
+---
+
+## 2. Right Rotation
+
+Before:
+
+```text
+    30
+   /
+ 20
+/
+10
+```
+
+After:
+
+```text
+   20
+  /  \
+10   30
+```
+
+---
+
+## 3. Left-Right Rotation
+
+Combination:
+
+```text
+Left Rotation
+
+↓
+
+Right Rotation
+```
+
+---
+
+## 4. Right-Left Rotation
+
+Combination:
+
+```text
+Right Rotation
+
+↓
+
+Left Rotation
+```
+
+---
+
+# 📚 PART 4 — AVL INSERTION (SIMPLIFIED)
+
+```python
+class Node:
+
+    def __init__(self,key):
+
+        self.key = key
+
+        self.left = None
+
+        self.right = None
+
+        self.height = 1
+```
+
+---
+
+Why store height?
+
+Because every insertion updates heights and checks whether the tree is still balanced.
+
+---
+
+# Complexity
+
+Search
+
+Insertion
+
+Deletion
+
+---
+
+# 📚 PART 5 — RED-BLACK TREE
+
+Microsoft loves asking conceptual questions on Red-Black Trees.
+
+Every node has a color.
+
+```text
+Red
+
+Black
+```
+
+Rules:
+
+1. Root is always black.
+2. Red node cannot have a red child.
+3. Every path has the same number of black nodes.
+
+---
+
+Why?
+
+These rules keep the tree approximately balanced while requiring fewer rotations than an AVL tree.
+
+---
+
+Applications:
+
+* C++ STL (`map`, `set`)
+* Linux Kernel
+* Java `TreeMap`
+* Schedulers
+
+---
+
+# AVL vs RED-BLACK
+
+| AVL            | Red-Black                 |
+| -------------- | ------------------------- |
+| More balanced  | Less strict               |
+| Faster search  | Faster insertion/deletion |
+| More rotations | Fewer rotations           |
+
+---
+
+# 📚 PART 6 — B-TREE
+
+Used in:
+
+* Databases
+* File Systems
+* Cloud Storage
+
+Unlike BST,
+
+each node stores **multiple keys**.
+
+Example:
+
+```text
+|10 |20 |30|
+```
+
+Children:
+
+```text
+<10
+
+10-20
+
+20-30
+
+>30
+```
+
+---
+
+Why?
+
+Disk access is expensive.
+
+B-Trees reduce disk reads by storing many keys per node.
+
+---
+
+# 📚 PART 7 — B+ TREE
+
+Difference:
+
+| B-Tree            | B+ Tree                 |
+| ----------------- | ----------------------- |
+| Data in all nodes | Data only in leaf nodes |
+| Leaves not linked | Leaves linked together  |
+
+---
+
+Applications:
+
+* MySQL
+* PostgreSQL
+* SQL Server
+* Oracle Database
+
+---
+
+# DATABASE INDEXING
+
+Suppose a table has:
+
+```text
+50 Million Rows
+```
+
+Without an index:
+
+```text
+Scan everything
+```
+
+Time:
+
+```text
+O(n)
+```
+
+With a B+ Tree index:
+
+Search:
+
+```text
+O(log n)
+```
+
+---
+
+# 📚 PART 8 — AI ENGINEERING
+
+# WHAT IS FINE-TUNING?
+
+Suppose you have an LLM trained on:
+
+```text
+Entire Internet
+```
+
+Now you want it to become:
+
+```text
+Medical Expert
+```
+
+Instead of training from scratch,
+
+teach it using medical data.
+
+This is called:
+
+```text
+Fine-Tuning
+```
+
+---
+
+# TYPES OF FINE-TUNING
+
+## Full Fine-Tuning
+
+Update every parameter.
+
+Example:
+
+```text
+7 Billion Parameters
+
+↓
+
+Train All
+```
+
+Advantages:
+
+Highest flexibility.
+
+Disadvantages:
+
+Very expensive.
+
+---
+
+## PEFT
+
+Parameter Efficient Fine-Tuning.
+
+Idea:
+
+Train only a small percentage of parameters.
+
+Much cheaper.
+
+---
+
+## LoRA
+
+Low-Rank Adaptation.
+
+Instead of changing original model weights,
+
+small trainable matrices are added.
+
+Advantages:
+
+* Fast
+* Low memory
+* Widely used in industry
+
+---
+
+## QLoRA
+
+Improvement over LoRA.
+
+Uses:
+
+* Quantization
+* LoRA
+
+Benefits:
+
+* Lower GPU memory
+* Faster training
+* Nearly same accuracy
+
+---
+
+# WHEN SHOULD YOU FINE-TUNE?
+
+Examples:
+
+* Medical chatbot
+* Legal assistant
+* Banking assistant
+* Company-specific Copilot
+
+---
+
+# FINE-TUNING PIPELINE
+
+```text
+Dataset
+
+↓
+
+Cleaning
+
+↓
+
+Formatting
+
+↓
+
+Tokenizer
+
+↓
+
+LoRA / QLoRA
+
+↓
+
+Training
+
+↓
+
+Evaluation
+
+↓
+
+Deployment
+```
+
+---
+
+# 📚 PART 9 — MINI PROJECT
+
+# AI MEDICAL ASSISTANT
+
+Features:
+
+* Medical Question Answering
+* Symptom Suggestions
+* Drug Information
+* Hospital Recommendation
+* Emergency Guidance
+* Fine-Tuned on Medical Dataset
+
+---
+
+Suggested Tech Stack:
+
+* Python
+* Hugging Face Transformers
+* PEFT
+* LoRA
+* QLoRA
+* PyTorch
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. Why is AVL faster for searching?
+
+**Answer:**
+
+AVL Trees maintain a stricter balance than Red-Black Trees, keeping tree height smaller and improving search performance.
+
+---
+
+### Q2. Why are Red-Black Trees preferred in many libraries?
+
+**Answer:**
+
+They perform fewer rotations during insertions and deletions, making updates faster while still maintaining good search performance.
+
+---
+
+### Q3. Why do databases use B+ Trees instead of BSTs?
+
+**Answer:**
+
+B+ Trees reduce disk access by storing many keys in each node and linking leaf nodes for efficient range queries.
+
+---
+
+### Q4. What is LoRA?
+
+**Answer:**
+
+LoRA (Low-Rank Adaptation) fine-tunes a model by adding small trainable matrices instead of updating all model weights, making training much more efficient.
+
+---
+
+### Q5. Difference between LoRA and QLoRA?
+
+**Answer:**
+
+QLoRA combines quantization with LoRA, reducing GPU memory usage while maintaining similar performance.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Explain AVL Trees.
+2. What are tree rotations?
+3. Difference between AVL and Red-Black Trees.
+4. Why are B+ Trees used in databases?
+5. What is PEFT?
+6. Explain LoRA and QLoRA.
+
+---
+
+## Coding
+
+1. Implement AVL insertion.
+2. Simulate tree rotations.
+3. Compare AVL and BST heights for sorted input.
+4. Draw a B-Tree for 15 inserted keys.
+5. Design the AI Medical Assistant architecture.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ Bellman-Ford
+* ✅ Floyd-Warshall
+* ✅ String Algorithms
+* ✅ Segment Trees
+* ✅ Tries
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic               | Status |
+| ------------------- | ------ |
+| Python              | ✅      |
+| OOP                 | ✅      |
+| DSA Core            | ✅      |
+| Graph Algorithms    | ✅      |
+| Dynamic Programming | ✅      |
+| Advanced Trees      | ✅      |
+| AVL Trees           | ✅      |
+| Red-Black Trees     | ✅      |
+| B+ Trees            | ✅      |
+| Fine-Tuning         | ✅      |
+| LoRA                | ✅      |
+| QLoRA               | ✅      |
+| Mini Project        | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Understand AVL rotations.
+* ✅ Compare AVL and Red-Black Trees.
+* ✅ Learn why databases use B+ Trees.
+* ✅ Study the complete LoRA and QLoRA fine-tuning pipeline.
+* ✅ Design the AI Medical Assistant architecture.
+* ✅ Push today's work to GitHub:
+
+```text
+Microsoft-Day-29
+```
+
+---
+
+# 🏆 MICROSOFT CODING CHALLENGE
+
+Implement an **AVL Tree** that supports:
+
+1. Insertion
+2. Search
+3. Automatic balancing using rotations
+
+Then explain:
+
+* Why AVL Trees guarantee **O(log n)** search.
+* Why inserting sorted data breaks a normal BST but not an AVL Tree.
+* Why Microsoft SQL Server and other databases prefer **B+ Trees** instead of AVL Trees for indexing.
+
+---
+
+## 🚀 Journey Status
+
+**Completed:** **Day 29 / 150** (**19.3%**)
+
+### 🔜 Tomorrow (Day 30)
+
+You will learn:
+
+* Advanced System Design Fundamentals
+* Load Balancers
+* Caching (Redis)
+* CAP Theorem
+* Consistent Hashing
+* URL Shortener Design
+* **AI Engineering:** RAG Evaluation, AI Guardrails, and LLMOps
+* Build your first **production-ready AI system architecture**.
