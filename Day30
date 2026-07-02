@@ -1,0 +1,823 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 30 / 150
+
+## Theme: **System Design Fundamentals + AI Production Systems (LLMOps & RAG Evaluation)**
+
+> **🎉 Milestone:** Congratulations! You've completed the **first 30 days** of your Microsoft SWE + AI Engineer preparation. From today onward, you'll start learning the same system design concepts expected from Software Engineers at Microsoft while also mastering production AI systems.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+## 📚 Software Engineering
+
+* ✅ What is System Design?
+* ✅ Client-Server Architecture
+* ✅ Load Balancers
+* ✅ Caching (Redis)
+* ✅ CAP Theorem
+* ✅ Consistent Hashing
+* ✅ URL Shortener System Design
+
+## 🤖 AI Engineering
+
+* ✅ What is LLMOps?
+* ✅ RAG Evaluation
+* ✅ AI Guardrails
+* ✅ Hallucination Detection
+* ✅ Prompt Versioning
+* ✅ Monitoring AI Systems
+
+## 💻 Project
+
+* ✅ Design an AI Customer Support Platform
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time        | Activity              | Goal                |
+| ----------- | --------------------- | ------------------- |
+| 7:00–8:30   | System Design Basics  | Foundation          |
+| 8:30–10:00  | Load Balancers        | Scalability         |
+| 10:00–11:30 | Redis Cache           | Performance         |
+| 12:00–2:00  | CAP Theorem           | Distributed Systems |
+| 2:30–4:00   | URL Shortener Design  | Microsoft Interview |
+| 5:00–7:00   | AI Production Systems | LLMOps              |
+| 7:00–8:30   | Mini Project          | AI Support System   |
+| 8:30–10:00  | Revision + GitHub     | Practice            |
+
+---
+
+# 📚 PART 1 — WHAT IS SYSTEM DESIGN?
+
+System Design is the process of designing software systems that are:
+
+* Reliable
+* Scalable
+* Maintainable
+* Secure
+* Fast
+
+---
+
+## Example
+
+Suppose Microsoft asks:
+
+> Design Microsoft Teams.
+
+Instead of coding,
+
+you decide:
+
+* Servers
+* Databases
+* APIs
+* Authentication
+* Caching
+* Scaling
+
+This is **System Design**.
+
+---
+
+# SYSTEM DESIGN FLOW
+
+```text
+User
+
+↓
+
+Frontend
+
+↓
+
+Backend API
+
+↓
+
+Database
+
+↓
+
+Response
+```
+
+---
+
+# WHY MICROSOFT ASKS SYSTEM DESIGN
+
+As software grows,
+
+you need to think beyond algorithms.
+
+Questions include:
+
+* How will it scale?
+* What if 10 million users join?
+* What if one server fails?
+* How do we reduce latency?
+
+---
+
+# 📚 PART 2 — CLIENT-SERVER ARCHITECTURE
+
+Example
+
+```text
+Browser
+
+↓
+
+HTTP Request
+
+↓
+
+Backend Server
+
+↓
+
+Database
+
+↓
+
+HTTP Response
+```
+
+Client:
+
+* Browser
+* Mobile App
+* Desktop App
+
+Server:
+
+* Business Logic
+* APIs
+* Authentication
+
+---
+
+# REQUEST LIFECYCLE
+
+```text
+User clicks Login
+
+↓
+
+Frontend
+
+↓
+
+API
+
+↓
+
+Database
+
+↓
+
+Verify Password
+
+↓
+
+Generate JWT
+
+↓
+
+Return Token
+```
+
+---
+
+# 📚 PART 3 — LOAD BALANCERS
+
+Suppose one server receives:
+
+```text
+100,000 Requests/sec
+```
+
+It crashes.
+
+Solution:
+
+Load Balancer.
+
+---
+
+Architecture
+
+```text
+Users
+
+↓
+
+Load Balancer
+
+↓
+
+Server A
+
+Server B
+
+Server C
+```
+
+---
+
+## Responsibilities
+
+* Distribute requests.
+* Detect failed servers.
+* Improve availability.
+* Improve scalability.
+
+---
+
+## Load Balancing Algorithms
+
+### Round Robin
+
+```text
+Request1 → A
+
+Request2 → B
+
+Request3 → C
+
+Request4 → A
+```
+
+---
+
+### Least Connections
+
+Choose server with the fewest active users.
+
+---
+
+### IP Hash
+
+Same user goes to the same server.
+
+Useful for session persistence.
+
+---
+
+# 📚 PART 4 — CACHING (REDIS)
+
+Suppose:
+
+One query takes:
+
+```text
+500 ms
+```
+
+Thousands of users request the same data.
+
+Instead of querying the database every time:
+
+Store it in cache.
+
+---
+
+Architecture
+
+```text
+User
+
+↓
+
+API
+
+↓
+
+Redis Cache
+
+↓
+
+Database
+```
+
+---
+
+If data exists:
+
+```text
+Cache Hit
+```
+
+Fast response.
+
+Else:
+
+```text
+Cache Miss
+
+↓
+
+Database
+
+↓
+
+Save to Cache
+```
+
+---
+
+## Why Redis?
+
+* In-memory
+* Extremely fast
+* Supports TTL (Time-To-Live)
+* Common in Microsoft-scale systems
+
+---
+
+# 📚 PART 5 — CAP THEOREM
+
+In distributed systems, you can only guarantee **two** of these three properties at the same time:
+
+### C — Consistency
+
+Every user sees the latest data.
+
+---
+
+### A — Availability
+
+Every request gets a response.
+
+---
+
+### P — Partition Tolerance
+
+The system continues working even if network communication between servers is interrupted.
+
+---
+
+## Example
+
+Imagine two servers lose communication.
+
+You must choose:
+
+* Return stale data (Availability)
+* Reject requests until synchronization (Consistency)
+
+---
+
+# 📚 PART 6 — CONSISTENT HASHING
+
+Suppose:
+
+You have:
+
+```text
+Server1
+
+Server2
+
+Server3
+```
+
+A new server joins.
+
+Without Consistent Hashing:
+
+Almost all users need reassignment.
+
+With Consistent Hashing:
+
+Only a small fraction of users move to the new server.
+
+---
+
+Applications:
+
+* Distributed caches
+* Redis Cluster
+* CDN routing
+* Cloud storage
+
+---
+
+# 📚 PART 7 — SYSTEM DESIGN
+
+# DESIGN A URL SHORTENER
+
+Input
+
+```text
+https://www.microsoft.com/careers/software-engineer
+```
+
+↓
+
+Output
+
+```text
+ms.ly/a8B2K
+```
+
+---
+
+## Components
+
+```text
+User
+
+↓
+
+API
+
+↓
+
+Short Code Generator
+
+↓
+
+Database
+
+↓
+
+Redirect Service
+```
+
+---
+
+## Database
+
+| Short URL | Original URL      |
+| --------- | ----------------- |
+| a8B2K     | microsoft.com/... |
+
+---
+
+## Challenges
+
+* Duplicate URLs
+* Collision handling
+* Analytics
+* Expiration
+* Scaling to billions of links
+
+---
+
+# 📚 PART 8 — AI ENGINEERING
+
+# WHAT IS LLMOps?
+
+LLMOps = MLOps for Large Language Models.
+
+It includes:
+
+* Deployment
+* Monitoring
+* Evaluation
+* Prompt Management
+* Security
+* Scaling
+
+---
+
+# PRODUCTION AI PIPELINE
+
+```text
+User
+
+↓
+
+API
+
+↓
+
+Prompt Builder
+
+↓
+
+Retriever
+
+↓
+
+Vector DB
+
+↓
+
+LLM
+
+↓
+
+Guardrails
+
+↓
+
+Monitoring
+
+↓
+
+Response
+```
+
+---
+
+# RAG EVALUATION
+
+How do you know your RAG system is good?
+
+Metrics:
+
+### Context Precision
+
+Did retrieval fetch relevant documents?
+
+---
+
+### Context Recall
+
+Did it retrieve all necessary information?
+
+---
+
+### Faithfulness
+
+Is the answer supported by retrieved context?
+
+---
+
+### Answer Relevance
+
+Did it answer the user's question correctly?
+
+---
+
+# AI GUARDRAILS
+
+Prevent the model from:
+
+* Hallucinating
+* Revealing confidential data
+* Producing harmful output
+* Ignoring company policies
+
+---
+
+## Example
+
+User:
+
+```text
+Tell me confidential employee salaries.
+```
+
+Guardrail:
+
+```text
+Access denied.
+```
+
+---
+
+# PROMPT VERSIONING
+
+Instead of changing prompts directly:
+
+```text
+Prompt v1
+
+↓
+
+Prompt v2
+
+↓
+
+Prompt v3
+```
+
+Track:
+
+* Accuracy
+* Cost
+* Latency
+
+---
+
+# AI MONITORING
+
+Track:
+
+* Token usage
+* Response latency
+* Error rate
+* Hallucination rate
+* User feedback
+
+---
+
+# 📚 PART 9 — MINI PROJECT
+
+# AI CUSTOMER SUPPORT PLATFORM
+
+Features:
+
+* Customer Chat
+* RAG-based Knowledge Search
+* Ticket Creation
+* Escalation to Human Agent
+* Guardrails
+* Conversation History
+* Analytics Dashboard
+
+---
+
+## Suggested Tech Stack
+
+* FastAPI
+* Python
+* LangChain
+* ChromaDB
+* Redis
+* PostgreSQL
+* Docker
+* Streamlit
+* GitHub Actions
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. What is a Load Balancer?
+
+**Answer:**
+
+A Load Balancer distributes incoming requests across multiple servers to improve availability, scalability, and fault tolerance.
+
+---
+
+### Q2. Why use Redis?
+
+**Answer:**
+
+Redis stores frequently accessed data in memory, reducing database load and significantly improving response time.
+
+---
+
+### Q3. Explain CAP Theorem.
+
+**Answer:**
+
+A distributed system can guarantee at most two of Consistency, Availability, and Partition Tolerance simultaneously.
+
+---
+
+### Q4. What is Consistent Hashing?
+
+**Answer:**
+
+A technique that minimizes data redistribution when servers are added or removed from a distributed system.
+
+---
+
+### Q5. What is LLMOps?
+
+**Answer:**
+
+LLMOps is the practice of deploying, monitoring, evaluating, securing, and maintaining large language model applications in production.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. What is System Design?
+2. Difference between Load Balancer and Reverse Proxy?
+3. Explain Redis.
+4. Explain CAP Theorem with an example.
+5. What is LLMOps?
+6. Why are AI Guardrails important?
+
+---
+
+## Coding / Design
+
+1. Draw the architecture of a URL Shortener.
+2. Design a Redis caching flow.
+3. Explain Cache Hit vs Cache Miss.
+4. Design an AI Customer Support System.
+5. Create a monitoring dashboard design for an LLM application.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ Advanced Trees
+* ✅ Bellman-Ford
+* ✅ Floyd-Warshall
+* ✅ Segment Trees
+* ✅ Tries
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic                | Status |
+| -------------------- | ------ |
+| Python               | ✅      |
+| OOP                  | ✅      |
+| Core DSA             | ✅      |
+| Advanced DSA         | ✅      |
+| Graph Algorithms     | ✅      |
+| System Design Basics | ✅      |
+| Load Balancers       | ✅      |
+| Redis                | ✅      |
+| CAP Theorem          | ✅      |
+| Consistent Hashing   | ✅      |
+| LLMOps               | ✅      |
+| AI Guardrails        | ✅      |
+| Mini Project         | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Explain the architecture of a URL Shortener.
+* ✅ Draw a Load Balancer + Redis system diagram.
+* ✅ Learn the CAP Theorem with examples.
+* ✅ Understand the complete LLMOps lifecycle.
+* ✅ Design the AI Customer Support Platform.
+* ✅ Push today's work to GitHub:
+
+```text
+Microsoft-Day-30
+```
+
+---
+
+# 🌟 MICROSOFT CODING + SYSTEM DESIGN CHALLENGE
+
+### Problem
+
+Design a **TinyURL-like service** that supports:
+
+1. Creating shortened URLs.
+2. Redirecting users to the original URL.
+3. Handling **100 million URLs**.
+4. High availability and low latency.
+
+Your explanation should include:
+
+* API design
+* Database schema
+* Load balancing
+* Caching with Redis
+* Scaling strategy
+* Failure handling
+
+---
+
+# 📚 EXTERNAL RESOURCES (Today's Study)
+
+### System Design
+
+* System Design Primer (GitHub)
+* ByteByteGo YouTube – System Design Basics
+* Gaurav Sen YouTube – URL Shortener Design
+
+### Redis
+
+* Redis Official Documentation
+* Redis University (Free)
+
+### AI Engineering
+
+* LangChain Documentation
+* LangSmith Documentation
+* OpenAI Prompt Engineering Guide
+* Microsoft Azure AI Architecture Center
+
+---
+
+# 🚀 Journey Status
+
+**Completed:** **Day 30 / 150 (20%)**
+
+🎉 **You've completed the first month of your Microsoft SWE + AI Engineer roadmap.**
+
+### 🔜 Tomorrow (Day 31)
+
+You'll begin **Phase 2 (Interview Excellence)**, covering:
+
+* Advanced LeetCode interview patterns
+* Monotonic Stack
+* Sliding Window
+* Two Pointers (Advanced)
+* Binary Search on Answer
+* AI Engineering: Multi-Agent Systems in Production
+* Build a production-grade AI workflow using modern agent orchestration.
