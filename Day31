@@ -1,0 +1,695 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 31 / 150
+
+## **Phase 2 Begins – Interview Excellence**
+
+### Theme: **Sliding Window + Two Pointers + Monotonic Stack + Binary Search on Answer + Multi-Agent AI Systems**
+
+> **Congratulations!** You have completed **20% of the roadmap**. From today onward, every lesson will resemble **Microsoft Online Assessment (OA)** and **technical interview** questions. Besides learning concepts, you'll also practice solving interview-style problems efficiently.
+
+---
+
+# 🎯 DAY 31 GOALS
+
+## 📚 DSA
+
+* ✅ Sliding Window Technique
+* ✅ Fixed Size Sliding Window
+* ✅ Variable Size Sliding Window
+* ✅ Two Pointer Technique
+* ✅ Monotonic Stack
+* ✅ Binary Search on Answer
+* ✅ Microsoft Interview Patterns
+
+## 🤖 AI Engineering
+
+* ✅ Multi-Agent Systems
+* ✅ Agent Communication
+* ✅ Planner Agent
+* ✅ Tool Agent
+* ✅ Critic Agent
+* ✅ Agent Memory
+* ✅ Production AI Workflow
+
+## 💻 Mini Project
+
+* ✅ AI Research Assistant using Multiple Agents
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time        | Activity                | Goal                              |
+| ----------- | ----------------------- | --------------------------------- |
+| 7:00–8:30   | Sliding Window          | Window-based optimization         |
+| 8:30–10:00  | Two Pointers            | Array & String interview patterns |
+| 10:30–12:00 | Monotonic Stack         | Next Greater Element              |
+| 1:00–2:30   | Binary Search on Answer | Optimization problems             |
+| 3:00–5:00   | Microsoft DSA Problems  | Interview practice                |
+| 5:30–7:00   | Multi-Agent AI          | AI Engineering                    |
+| 7:00–9:00   | Mini Project            | Research Assistant                |
+| 9:00–10:00  | Revision + GitHub       | Practice                          |
+
+---
+
+# 📚 PART 1 — SLIDING WINDOW
+
+## Why?
+
+Suppose Microsoft asks:
+
+Find the maximum sum of **3 consecutive elements**.
+
+Array:
+
+```text
+[2,5,1,8,2,9,1]
+```
+
+Naive Approach
+
+Calculate every window separately.
+
+Complexity:
+
+```text
+O(n × k)
+```
+
+---
+
+## Better Idea
+
+Instead of recalculating everything:
+
+Move the window one step.
+
+Remove:
+
+```text
+Old element
+```
+
+Add:
+
+```text
+New element
+```
+
+---
+
+## Visualization
+
+Window Size = 3
+
+```text
+[2 5 1] 8 2 9 1
+
+↓
+
+2 [5 1 8] 2 9 1
+
+↓
+
+2 5 [1 8 2] 9 1
+```
+
+---
+
+## Code
+
+```python
+def max_sum(arr, k):
+
+    window = sum(arr[:k])
+
+    best = window
+
+    for i in range(k, len(arr)):
+
+        window += arr[i]
+
+        window -= arr[i-k]
+
+        best = max(best, window)
+
+    return best
+```
+
+---
+
+## Complexity
+
+Time
+
+```text
+O(n)
+```
+
+Instead of
+
+```text
+O(n × k)
+```
+
+---
+
+# 📚 PART 2 — VARIABLE SLIDING WINDOW
+
+Example
+
+Longest substring without repeating characters.
+
+Window expands.
+
+If duplicate appears:
+
+Shrink.
+
+---
+
+Visualization
+
+```text
+abcabcbb
+
+↓
+
+abc
+
+↓
+
+abca
+
+Duplicate
+
+↓
+
+bca
+```
+
+---
+
+Microsoft asks this problem frequently.
+
+---
+
+# 📚 PART 3 — TWO POINTERS
+
+Suppose array is sorted.
+
+```text
+1 2 3 4 6 8
+```
+
+Target:
+
+```text
+10
+```
+
+Instead of nested loops:
+
+Use two pointers.
+
+---
+
+Algorithm
+
+```text
+Left
+
+↓
+
+1 2 3 4 6 8
+
+               ↑
+
+             Right
+```
+
+Current Sum
+
+If too small:
+
+Move left.
+
+Too large:
+
+Move right.
+
+---
+
+## Code
+
+```python
+def two_sum(arr, target):
+
+    left = 0
+
+    right = len(arr)-1
+
+    while left < right:
+
+        s = arr[left] + arr[right]
+
+        if s == target:
+
+            return left, right
+
+        elif s < target:
+
+            left += 1
+
+        else:
+
+            right -= 1
+```
+
+---
+
+Complexity
+
+```text
+O(n)
+```
+
+---
+
+# 📚 PART 4 — MONOTONIC STACK
+
+A stack whose elements are always increasing or decreasing.
+
+---
+
+Microsoft Favorite
+
+Next Greater Element
+
+Input
+
+```text
+2 1 5 3 6
+```
+
+Output
+
+```text
+5
+
+5
+
+6
+
+6
+
+-1
+```
+
+---
+
+Idea
+
+Maintain decreasing stack.
+
+Whenever a larger number appears:
+
+Pop.
+
+Assign answer.
+
+---
+
+Applications
+
+* Stock Span
+* Largest Rectangle in Histogram
+* Daily Temperatures
+* Trapping Rain Water
+
+---
+
+# 📚 PART 5 — BINARY SEARCH ON ANSWER
+
+Different from normal Binary Search.
+
+Instead of searching an element,
+
+search the answer.
+
+---
+
+Example
+
+Minimum Eating Speed
+
+Search Space
+
+```text
+1
+
+↓
+
+Maximum Speed
+```
+
+Check:
+
+```text
+Can speed X finish on time?
+```
+
+If yes:
+
+Try smaller.
+
+Else:
+
+Increase.
+
+---
+
+Applications
+
+* Allocate Books
+* Painter Partition
+* Capacity to Ship Packages
+* Aggressive Cows
+
+---
+
+# 📚 PART 6 — MICROSOFT INTERVIEW PATTERNS
+
+Today's must-solve problems:
+
+### Sliding Window
+
+* Maximum Sum Subarray
+* Longest Substring Without Repeating Characters
+* Minimum Size Subarray Sum
+
+---
+
+### Two Pointers
+
+* Two Sum II
+* Container With Most Water
+* Remove Duplicates
+
+---
+
+### Monotonic Stack
+
+* Next Greater Element
+* Daily Temperatures
+* Largest Rectangle in Histogram
+
+---
+
+### Binary Search on Answer
+
+* Koko Eating Bananas
+* Capacity To Ship Packages
+* Split Array Largest Sum
+
+---
+
+# 📚 PART 7 — AI ENGINEERING
+
+# MULTI-AGENT SYSTEMS
+
+Instead of one LLM:
+
+Use many specialized agents.
+
+---
+
+Architecture
+
+```text
+User
+
+↓
+
+Manager Agent
+
+↓
+
+Planner Agent
+
+↓
+
+Research Agent
+
+↓
+
+Coding Agent
+
+↓
+
+Reviewer Agent
+
+↓
+
+Final Response
+```
+
+---
+
+## Planner Agent
+
+Breaks task into subtasks.
+
+---
+
+## Research Agent
+
+Searches documentation.
+
+---
+
+## Coding Agent
+
+Writes code.
+
+---
+
+## Reviewer Agent
+
+Checks quality.
+
+---
+
+## Memory
+
+Stores
+
+* Previous conversations
+* User preferences
+* Completed tasks
+
+---
+
+## Benefits
+
+* Better reasoning
+* Parallel execution
+* Easier debugging
+* Higher accuracy
+
+---
+
+# 📚 PART 8 — MINI PROJECT
+
+# AI RESEARCH ASSISTANT
+
+Features
+
+* Accept research topic
+* Planner Agent creates tasks
+* Research Agent gathers information
+* Summarizer Agent creates report
+* Reviewer Agent validates report
+* Export as PDF
+
+---
+
+Suggested Tech Stack
+
+* Python
+* LangGraph
+* FastAPI
+* ChromaDB
+* Streamlit
+* Docker
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. What is the Sliding Window technique?
+
+**Answer:**
+
+Sliding Window optimizes problems involving contiguous subarrays or substrings by maintaining a moving window instead of recalculating values repeatedly.
+
+---
+
+### Q2. When should you use Two Pointers?
+
+**Answer:**
+
+Use Two Pointers when working with sorted arrays, linked lists, or problems where elements can be processed from both ends efficiently.
+
+---
+
+### Q3. What is a Monotonic Stack?
+
+**Answer:**
+
+A Monotonic Stack maintains elements in increasing or decreasing order, enabling efficient solutions for nearest greater/smaller element problems.
+
+---
+
+### Q4. What is Binary Search on Answer?
+
+**Answer:**
+
+It applies binary search over the range of possible answers rather than over array indices, using a feasibility check to determine whether a candidate answer works.
+
+---
+
+### Q5. What is a Multi-Agent System?
+
+**Answer:**
+
+A Multi-Agent System consists of multiple specialized AI agents that collaborate to solve complex tasks more effectively than a single agent.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Fixed vs Variable Sliding Window.
+2. When is Two Pointers better than HashMap?
+3. Explain Monotonic Stack.
+4. What is Binary Search on Answer?
+5. Why use Multi-Agent Systems?
+
+---
+
+## Coding
+
+### Sliding Window
+
+* Maximum Sum Subarray
+* Longest Substring Without Repeating Characters
+
+### Two Pointers
+
+* Two Sum II
+* Container With Most Water
+
+### Monotonic Stack
+
+* Next Greater Element
+* Daily Temperatures
+
+### Binary Search
+
+* Koko Eating Bananas
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ URL Shortener
+* ✅ Load Balancer
+* ✅ Redis
+* ✅ System Design Basics
+* ✅ Advanced Trees
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic                   | Status |
+| ----------------------- | ------ |
+| Python                  | ✅      |
+| OOP                     | ✅      |
+| Core DSA                | ✅      |
+| Advanced DSA            | ✅      |
+| System Design           | ✅      |
+| Sliding Window          | ✅      |
+| Two Pointers            | ✅      |
+| Monotonic Stack         | ✅      |
+| Binary Search on Answer | ✅      |
+| Multi-Agent AI          | ✅      |
+| Mini Project            | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Solve **Longest Substring Without Repeating Characters**.
+* ✅ Solve **Container With Most Water**.
+* ✅ Solve **Next Greater Element**.
+* ✅ Solve **Koko Eating Bananas**.
+* ✅ Design the **AI Research Assistant** architecture.
+* ✅ Push today's work to GitHub:
+
+```text
+Microsoft-Day-31
+```
+
+---
+
+# 🏆 MICROSOFT INTERVIEW CHALLENGE
+
+## Coding
+
+Implement a solution for:
+
+> **LeetCode 239 – Sliding Window Maximum**
+
+Requirements:
+
+1. Solve it in **O(n)** time.
+2. Explain why a normal queue is not sufficient.
+3. Explain why a **Deque (Double-Ended Queue)** is used.
+4. Compare the brute-force solution with the optimized approach.
+
+---
+
+# 📚 EXTRA PRACTICE (Microsoft Focus)
+
+Solve these **LeetCode** problems today:
+
+| Difficulty | Problem                                           |
+| ---------- | ------------------------------------------------- |
+| Easy       | 125. Valid Palindrome                             |
+| Medium     | 3. Longest Substring Without Repeating Characters |
+| Medium     | 11. Container With Most Water                     |
+| Medium     | 739. Daily Temperatures                           |
+| Hard       | 239. Sliding Window Maximum                       |
+
+---
+
+## 🚀 Journey Status
+
+**Completed:** **Day 31 / 150 (20.7%)**
+
+### 🔜 Tomorrow (Day 32)
+
+You will learn:
+
+* Union Find (Advanced)
+* Minimum Spanning Tree (Kruskal & Prim Implementation)
+* Tarjan's Algorithm
+* Bridges & Articulation Points
+* AI Engineering: **Model Context Protocol (MCP) in Practice**
+* Build a **GitHub AI Coding Agent** that can read repositories, analyze code, and suggest improvements.
