@@ -1,0 +1,603 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 32 / 150
+
+## **Phase 2 – Advanced Graph Algorithms + Production AI**
+
+### Theme: **Union-Find (Advanced) + Minimum Spanning Tree + Tarjan's Algorithm + MCP in Practice**
+
+> **Today's Goal:** Today you'll master graph algorithms that are frequently asked in Microsoft interviews and learn how modern AI assistants connect to external tools using the **Model Context Protocol (MCP)**.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+## 📚 DSA
+
+* ✅ Union-Find (Disjoint Set Union) Advanced
+* ✅ Path Compression
+* ✅ Union by Rank
+* ✅ Kruskal's Algorithm
+* ✅ Prim's Algorithm
+* ✅ Minimum Spanning Tree (MST)
+* ✅ Tarjan's Algorithm (Introduction)
+* ✅ Bridges & Articulation Points
+
+## 🤖 AI Engineering
+
+* ✅ MCP in Practice
+* ✅ AI Tool Calling
+* ✅ GitHub MCP
+* ✅ Filesystem MCP
+* ✅ Database MCP
+* ✅ Multi-tool AI Agents
+
+## 💻 Mini Project
+
+* ✅ GitHub AI Code Reviewer
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time        | Activity            | Goal                |
+| ----------- | ------------------- | ------------------- |
+| 7:00–8:30   | Advanced Union-Find | Graph Connectivity  |
+| 8:30–10:30  | Kruskal's Algorithm | MST                 |
+| 11:00–12:30 | Prim's Algorithm    | MST                 |
+| 1:30–3:00   | Tarjan's Algorithm  | Bridges             |
+| 3:30–5:00   | Articulation Points | Critical Nodes      |
+| 5:30–7:00   | MCP in Practice     | AI Tool Integration |
+| 7:00–9:00   | Mini Project        | GitHub AI Reviewer  |
+| 9:00–10:00  | Revision + GitHub   |                     |
+
+---
+
+# 📚 PART 1 — ADVANCED UNION-FIND
+
+## What Problem Does It Solve?
+
+Suppose Microsoft Azure has thousands of servers.
+
+Questions:
+
+* Are Server A and Server B connected?
+* Will adding this cable create a cycle?
+
+Union-Find answers these efficiently.
+
+---
+
+## Core Operations
+
+### Make Set
+
+Initially:
+
+```text
+1   2   3   4   5
+```
+
+Each node is its own parent.
+
+---
+
+### Find
+
+Returns the representative (root) of a set.
+
+---
+
+### Union
+
+Merges two sets into one.
+
+---
+
+# 📚 PART 2 — PATH COMPRESSION
+
+Without optimization:
+
+```text
+1
+ \
+  2
+   \
+    3
+     \
+      4
+```
+
+Finding node `4` takes multiple steps.
+
+With Path Compression:
+
+```text
+    1
+  / | \
+ 2  3  4
+```
+
+Future searches become much faster.
+
+---
+
+## CODE
+
+```python
+def find(x):
+
+    if parent[x] != x:
+
+        parent[x] = find(parent[x])
+
+    return parent[x]
+```
+
+---
+
+## Complexity
+
+Nearly constant time:
+
+**O(α(n))**
+
+where α(n) is the inverse Ackermann function (grows extremely slowly).
+
+---
+
+# 📚 PART 3 — UNION BY RANK
+
+Instead of attaching trees randomly,
+
+attach the **smaller tree** under the **larger tree**.
+
+Benefits:
+
+* Smaller tree height
+* Faster Find operations
+
+---
+
+# 📚 PART 4 — KRUSKAL'S ALGORITHM
+
+Goal:
+
+Build a Minimum Spanning Tree (MST).
+
+---
+
+## Steps
+
+1. Sort all edges by weight.
+2. Pick the smallest edge.
+3. If it doesn't create a cycle, include it.
+4. Repeat until MST is complete.
+
+---
+
+Example
+
+```text
+A --1-- B
+|      /
+4    2
+|   /
+C
+```
+
+Choose:
+
+```text
+A-B
+
+B-C
+```
+
+Total cost:
+
+```text
+3
+```
+
+---
+
+## Complexity
+
+Sorting dominates:
+
+**O(E log E)**
+
+---
+
+# 📚 PART 5 — PRIM'S ALGORITHM
+
+Instead of sorting all edges,
+
+grow the tree from one starting node.
+
+Uses:
+
+* Min Heap
+* Priority Queue
+
+---
+
+## Difference
+
+| Kruskal                | Prim                  |
+| ---------------------- | --------------------- |
+| Edge-based             | Vertex-based          |
+| Uses Union-Find        | Uses Min Heap         |
+| Good for sparse graphs | Good for dense graphs |
+
+---
+
+# 📚 PART 6 — TARJAN'S ALGORITHM
+
+Purpose:
+
+Find:
+
+* Bridges
+* Articulation Points
+
+in linear time.
+
+---
+
+## Bridge
+
+A bridge is an edge whose removal disconnects the graph.
+
+Example:
+
+```text
+A ---- B ---- C
+```
+
+Removing:
+
+```text
+B-C
+```
+
+disconnects C.
+
+---
+
+Applications:
+
+* Network reliability
+* Road planning
+* Communication systems
+
+---
+
+# 📚 PART 7 — ARTICULATION POINT
+
+Definition:
+
+A vertex whose removal disconnects the graph.
+
+Example:
+
+```text
+A
+
+|
+
+B
+
+/ \
+
+C D
+```
+
+Removing **B** disconnects A from C and D.
+
+---
+
+Applications:
+
+* Internet routing
+* Electrical grids
+* Transportation networks
+
+---
+
+# 📚 PART 8 — AI ENGINEERING
+
+# MCP IN PRACTICE
+
+Yesterday:
+
+You learned what MCP is.
+
+Today:
+
+You'll see how AI agents use it.
+
+---
+
+## Example Workflow
+
+User:
+
+```text
+Review my GitHub repository.
+```
+
+Agent:
+
+```text
+↓
+
+GitHub MCP
+
+↓
+
+Read files
+
+↓
+
+Analyze code
+
+↓
+
+Find bugs
+
+↓
+
+Generate report
+```
+
+---
+
+## Filesystem MCP
+
+Allows AI to:
+
+* Read files
+* Write files
+* Search directories
+
+---
+
+## Database MCP
+
+Allows AI to:
+
+* Execute SQL
+* Read tables
+* Analyze data
+* Generate reports
+
+---
+
+## GitHub MCP
+
+Allows AI to:
+
+* Read repositories
+* Review Pull Requests
+* Suggest code improvements
+* Explain code
+
+---
+
+## Multi-Tool Agent
+
+```text
+User
+
+↓
+
+Planner
+
+↓
+
+GitHub MCP
+
+↓
+
+Filesystem MCP
+
+↓
+
+Database MCP
+
+↓
+
+LLM
+
+↓
+
+Answer
+```
+
+---
+
+# 📚 PART 9 — MINI PROJECT
+
+# GITHUB AI CODE REVIEWER
+
+Features:
+
+* Read repository files.
+* Detect code smells.
+* Suggest improvements.
+* Generate documentation.
+* Recommend test cases.
+* Create a review summary.
+
+---
+
+## Suggested Tech Stack
+
+* Python
+* FastAPI
+* LangGraph
+* MCP
+* GitHub API
+* Docker
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. What is Union-Find?
+
+**Answer:**
+
+A data structure used to efficiently manage disjoint sets and answer connectivity queries.
+
+---
+
+### Q2. Why is Path Compression important?
+
+**Answer:**
+
+It flattens the tree structure during Find operations, making future operations much faster.
+
+---
+
+### Q3. Difference between Kruskal and Prim?
+
+**Answer:**
+
+Kruskal builds the MST by selecting edges globally, while Prim grows the MST from a starting vertex.
+
+---
+
+### Q4. What is a Bridge?
+
+**Answer:**
+
+An edge whose removal increases the number of connected components.
+
+---
+
+### Q5. What is an Articulation Point?
+
+**Answer:**
+
+A vertex whose removal disconnects the graph.
+
+---
+
+### Q6. What is MCP?
+
+**Answer:**
+
+The Model Context Protocol is a standard that enables AI models to securely interact with external tools and services through a unified interface.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Explain Union-Find.
+2. Why do we need Path Compression?
+3. Difference between Kruskal and Prim.
+4. What is a Bridge?
+5. What is an Articulation Point?
+6. How does MCP help AI agents?
+
+---
+
+## Coding
+
+1. Implement Union-Find with Path Compression.
+2. Implement Kruskal's Algorithm.
+3. Implement Prim's Algorithm.
+4. Detect Bridges in a graph.
+5. Design the GitHub AI Code Reviewer architecture.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ Sliding Window
+* ✅ Two Pointers
+* ✅ Monotonic Stack
+* ✅ Binary Search on Answer
+* ✅ Advanced Graphs
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic               | Status |
+| ------------------- | ------ |
+| Python              | ✅      |
+| OOP                 | ✅      |
+| Core DSA            | ✅      |
+| Advanced DSA        | ✅      |
+| System Design       | ✅      |
+| Union-Find Advanced | ✅      |
+| MST Algorithms      | ✅      |
+| Tarjan's Algorithm  | ✅      |
+| MCP in Practice     | ✅      |
+| GitHub AI Reviewer  | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Implement Union-Find with Path Compression and Union by Rank.
+* ✅ Solve Minimum Spanning Tree using Kruskal.
+* ✅ Understand Prim's Algorithm.
+* ✅ Learn Bridges and Articulation Points.
+* ✅ Design the GitHub AI Code Reviewer.
+* ✅ Push today's work to GitHub:
+
+```text
+Microsoft-Day-32
+```
+
+---
+
+# 🏆 MICROSOFT INTERVIEW CHALLENGE
+
+Implement **Kruskal's Algorithm** to find the **Minimum Spanning Tree** of a weighted graph.
+
+After coding, explain:
+
+1. Why does Kruskal sort the edges?
+2. Why is Union-Find necessary?
+3. What happens if you don't check for cycles?
+4. Compare Kruskal and Prim for sparse vs. dense graphs.
+
+---
+
+# 📚 EXTRA LEETCODE PRACTICE (Microsoft Focus)
+
+| Difficulty | Problem                                   |
+| ---------- | ----------------------------------------- |
+| Easy       | 1971. Find if Path Exists in Graph        |
+| Medium     | 684. Redundant Connection                 |
+| Medium     | 1584. Min Cost to Connect All Points      |
+| Medium     | 1135. Connecting Cities With Minimum Cost |
+| Hard       | 1192. Critical Connections in a Network   |
+
+---
+
+## 🚀 Journey Status
+
+**Completed:** **Day 32 / 150 (21.3%)**
+
+### 🔜 Tomorrow (Day 33)
+
+You will learn:
+
+* Advanced Dynamic Programming Patterns
+* DP on Trees
+* DP on Graphs
+* Digit DP (Introduction)
+* State Compression DP
+* **AI Engineering:** AI Memory Systems (Short-term, Long-term, Vector Memory, Episodic Memory)
+* Build a **persistent AI assistant with memory**.
