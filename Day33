@@ -1,0 +1,590 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 33 / 150
+
+## **Phase 2 – Advanced Dynamic Programming + AI Memory Systems**
+
+### Theme: **DP on Trees + DP on Graphs + State Compression DP + AI Memory Architecture**
+
+> **Today's Goal:** Dynamic Programming is one of the most challenging topics in coding interviews. Today you'll learn advanced DP patterns that appear in Microsoft, Google, and Amazon interviews. On the AI side, you'll understand how modern AI assistants remember information across conversations.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+## 📚 DSA
+
+* ✅ DP on Trees
+* ✅ Tree Diameter using DP
+* ✅ DP on Graphs
+* ✅ Topological DP
+* ✅ State Compression DP (Bitmask DP)
+* ✅ Digit DP (Introduction)
+* ✅ Microsoft Advanced DP Interview Patterns
+
+## 🤖 AI Engineering
+
+* ✅ AI Memory Systems
+* ✅ Short-Term Memory
+* ✅ Long-Term Memory
+* ✅ Vector Memory
+* ✅ Episodic Memory
+* ✅ Semantic Memory
+* ✅ Memory Retrieval Strategies
+
+## 💻 Mini Project
+
+* ✅ Persistent AI Study Assistant
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time        | Activity              | Goal                     |
+| ----------- | --------------------- | ------------------------ |
+| 7:00–9:00   | DP on Trees           | Tree Dynamic Programming |
+| 9:00–10:30  | DP on Graphs          | DAG Optimization         |
+| 10:30–12:00 | State Compression DP  | Bitmask DP               |
+| 1:00–2:30   | Digit DP              | Number Problems          |
+| 3:00–5:00   | Microsoft DP Problems | Interview Practice       |
+| 5:30–7:00   | AI Memory Systems     | Memory Architecture      |
+| 7:00–9:00   | Mini Project          | AI Study Assistant       |
+| 9:00–10:00  | Revision + GitHub     | Practice                 |
+
+---
+
+# 📚 PART 1 — DP ON TREES
+
+Unlike array DP, Tree DP solves problems where each node depends on its children.
+
+Example Tree:
+
+```text
+        10
+       /  \
+      5    20
+     / \     \
+    2   7    30
+```
+
+Question:
+
+Find the **maximum sum from root to any leaf**.
+
+---
+
+## DP State
+
+```text
+dp[node]
+```
+
+Meaning:
+
+Maximum value from the current node to any leaf.
+
+---
+
+## Recurrence
+
+```text
+dp[node] =
+node.value +
+max(dp[left], dp[right])
+```
+
+---
+
+## Python Code
+
+```python
+def max_path(node):
+
+    if node is None:
+        return 0
+
+    left = max_path(node.left)
+    right = max_path(node.right)
+
+    return node.val + max(left, right)
+```
+
+---
+
+## Complexity
+
+Time:
+
+**O(n)**
+
+Space:
+
+**O(h)** (height of tree)
+
+---
+
+# 📚 PART 2 — DP ON GRAPHS
+
+Graph DP is generally applied on **Directed Acyclic Graphs (DAGs)**.
+
+Example:
+
+```text
+A → B → D
+ \      ↑
+  → C ──┘
+```
+
+Goal:
+
+Find the longest path.
+
+---
+
+## Steps
+
+1. Perform Topological Sort.
+2. Process nodes in topological order.
+3. Update DP values.
+
+---
+
+## Complexity
+
+Time:
+
+**O(V + E)**
+
+---
+
+# 📚 PART 3 — STATE COMPRESSION DP (BITMASK DP)
+
+Suppose you have 4 cities:
+
+```text
+A B C D
+```
+
+Visited cities can be represented as:
+
+```text
+0000
+```
+
+Visit A:
+
+```text
+0001
+```
+
+Visit A and C:
+
+```text
+0101
+```
+
+Each bit represents whether a city has been visited.
+
+---
+
+## Applications
+
+* Traveling Salesman Problem (TSP)
+* Assignment Problems
+* Hamiltonian Path
+
+---
+
+## DP State
+
+```text
+dp[mask][city]
+```
+
+Meaning:
+
+Minimum cost to reach `city` after visiting all cities represented by `mask`.
+
+---
+
+# 📚 PART 4 — DIGIT DP
+
+Digit DP solves problems involving digits of numbers.
+
+Example:
+
+Count numbers between:
+
+```text
+1
+
+↓
+
+1000000
+```
+
+that do **not contain digit 7**.
+
+Instead of checking every number individually, Digit DP processes numbers digit by digit.
+
+---
+
+## DP State
+
+Typical state:
+
+```text
+(position, tight, started)
+```
+
+Where:
+
+* **position** → current digit index
+* **tight** → whether we're still constrained by the upper limit
+* **started** → whether we've started forming the number
+
+---
+
+Applications:
+
+* Count numbers with specific digit properties
+* Digit sum problems
+* Number construction problems
+
+---
+
+# 📚 PART 5 — MICROSOFT ADVANCED DP PATTERNS
+
+Frequently Asked:
+
+* House Robber III
+* Binary Tree Cameras
+* Burst Balloons
+* Cherry Pickup
+* Traveling Salesman
+* Longest Increasing Path in Matrix
+* Edit Distance
+* Distinct Subsequences
+
+---
+
+# 📚 PART 6 — AI ENGINEERING
+
+# AI MEMORY SYSTEMS
+
+A production AI assistant needs different kinds of memory.
+
+---
+
+## 1. Short-Term Memory
+
+Stores the current conversation.
+
+Example:
+
+```text
+User:
+Remember today's task.
+
+↓
+
+Assistant remembers only in this conversation.
+```
+
+---
+
+## 2. Long-Term Memory
+
+Stores information across conversations.
+
+Example:
+
+```text
+Preferred Programming Language
+
+↓
+
+Python
+```
+
+Future conversations can use this preference.
+
+---
+
+## 3. Vector Memory
+
+Stores embeddings.
+
+Pipeline:
+
+```text
+Document
+
+↓
+
+Embedding
+
+↓
+
+Vector Database
+
+↓
+
+Similarity Search
+```
+
+Useful for semantic retrieval.
+
+---
+
+## 4. Episodic Memory
+
+Stores specific past events.
+
+Example:
+
+```text
+Completed Microsoft Day 33
+
+↓
+
+Save progress
+```
+
+---
+
+## 5. Semantic Memory
+
+Stores facts and knowledge.
+
+Example:
+
+```text
+Python supports OOP.
+```
+
+---
+
+# MEMORY ARCHITECTURE
+
+```text
+User
+
+↓
+
+Conversation
+
+↓
+
+Short-Term Memory
+
+↓
+
+Long-Term Memory
+
+↓
+
+Vector Memory
+
+↓
+
+LLM
+
+↓
+
+Response
+```
+
+---
+
+# MEMORY RETRIEVAL
+
+When a user asks:
+
+```text
+Continue yesterday's project.
+```
+
+The AI:
+
+1. Searches long-term memory.
+2. Retrieves relevant context.
+3. Uses it to answer consistently.
+
+---
+
+# 📚 PART 7 — MINI PROJECT
+
+# PERSISTENT AI STUDY ASSISTANT
+
+## Features
+
+* Save completed lessons.
+* Remember weak topics.
+* Track coding progress.
+* Store interview performance.
+* Recommend revision automatically.
+
+---
+
+## Suggested Tech Stack
+
+* Python
+* FastAPI
+* LangGraph
+* ChromaDB
+* PostgreSQL
+* Redis
+* Streamlit
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. What is DP on Trees?
+
+**Answer:**
+
+A Dynamic Programming technique where each node's solution depends on the solutions of its child nodes.
+
+---
+
+### Q2. Why is Topological Sorting required for DP on DAGs?
+
+**Answer:**
+
+It ensures every node is processed only after all nodes that influence it have already been processed.
+
+---
+
+### Q3. What is State Compression DP?
+
+**Answer:**
+
+A DP technique that uses bitmasks to represent subsets or states efficiently, reducing memory usage.
+
+---
+
+### Q4. What is Digit DP?
+
+**Answer:**
+
+A DP technique for solving problems involving the digits of numbers under certain constraints.
+
+---
+
+### Q5. Why do AI assistants need multiple memory types?
+
+**Answer:**
+
+Different memory types serve different purposes: short-term memory maintains the current conversation, long-term memory stores persistent preferences, vector memory enables semantic retrieval, and episodic memory records past events.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Explain DP on Trees.
+2. Difference between Tree DP and Graph DP.
+3. What is State Compression DP?
+4. Explain Digit DP.
+5. Compare Short-Term, Long-Term, Episodic, and Vector Memory.
+
+---
+
+## Coding
+
+1. Solve House Robber III.
+2. Solve Longest Increasing Path in Matrix.
+3. Implement a simple Bitmask DP.
+4. Draw a Digit DP state diagram.
+5. Design the Persistent AI Study Assistant architecture.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ Union-Find
+* ✅ Minimum Spanning Tree
+* ✅ Tarjan's Algorithm
+* ✅ Sliding Window
+* ✅ Binary Search on Answer
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic                | Status |
+| -------------------- | ------ |
+| Python               | ✅      |
+| OOP                  | ✅      |
+| Core DSA             | ✅      |
+| Advanced DSA         | ✅      |
+| System Design        | ✅      |
+| DP on Trees          | ✅      |
+| DP on Graphs         | ✅      |
+| State Compression DP | ✅      |
+| Digit DP             | ✅      |
+| AI Memory Systems    | ✅      |
+| Mini Project         | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Implement a Tree DP solution.
+* ✅ Solve one DAG DP problem.
+* ✅ Understand Bitmask DP with an example.
+* ✅ Learn the basics of Digit DP.
+* ✅ Design the Persistent AI Study Assistant.
+* ✅ Push today's work to GitHub:
+
+```text
+Microsoft-Day-33
+```
+
+---
+
+# 🏆 MICROSOFT INTERVIEW CHALLENGE
+
+Implement a solution for **House Robber III** (Binary Tree).
+
+After solving, explain:
+
+1. Why is this a Tree DP problem instead of a simple recursion problem?
+2. What DP state do you store at each node?
+3. How does memoization reduce repeated computations?
+4. Analyze the time and space complexity.
+
+---
+
+# 📚 EXTRA LEETCODE PRACTICE (Microsoft Focus)
+
+| Difficulty | Problem                                  |
+| ---------- | ---------------------------------------- |
+| Medium     | 337. House Robber III                    |
+| Medium     | 329. Longest Increasing Path in a Matrix |
+| Medium     | 62. Unique Paths                         |
+| Hard       | 847. Shortest Path Visiting All Nodes    |
+| Hard       | 879. Profitable Schemes                  |
+
+---
+
+## 🚀 Journey Status
+
+**Completed:** **Day 33 / 150 (22%)**
+
+### 🔜 Tomorrow (Day 34)
+
+You'll learn:
+
+* Advanced Heaps & Priority Queues
+* Merge K Sorted Lists
+* Top K Frequent Elements
+* Median of Data Stream
+* Interval Scheduling with Heaps
+* **AI Engineering:** AI Evaluation Frameworks (RAGAS, DeepEval, LangSmith)
+* Build an **LLM evaluation pipeline** like those used in production AI systems.
