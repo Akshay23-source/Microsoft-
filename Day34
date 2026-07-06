@@ -1,0 +1,610 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 34 / 150
+
+## **Phase 2 – Advanced Data Structures + AI Evaluation**
+
+### **Theme: Advanced Heaps & Priority Queues + LLM Evaluation Frameworks (RAGAS, DeepEval, LangSmith)**
+
+> **Today's Goal:** Heaps are used extensively in Microsoft products for scheduling, ranking, recommendation systems, and distributed computing. On the AI side, you'll learn how companies evaluate LLM applications before deploying them to production.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+## 📚 DSA
+
+* ✅ Heap Data Structure
+* ✅ Min Heap & Max Heap
+* ✅ Priority Queue
+* ✅ Merge K Sorted Lists
+* ✅ Top K Frequent Elements
+* ✅ Median of Data Stream
+* ✅ Interval Scheduling using Heaps
+
+## 🤖 AI Engineering
+
+* ✅ Why AI Evaluation is Important
+* ✅ RAGAS
+* ✅ DeepEval
+* ✅ LangSmith
+* ✅ Hallucination Detection
+* ✅ AI Testing Pipeline
+
+## 💻 Mini Project
+
+* ✅ AI Resume Screening System
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time        | Activity             | Goal                  |
+| ----------- | -------------------- | --------------------- |
+| 7:00–8:30   | Heap Fundamentals    | Learn Heap Operations |
+| 8:30–10:00  | Priority Queue       | Interview Basics      |
+| 10:30–12:00 | Merge K Sorted Lists | Microsoft Pattern     |
+| 1:00–2:30   | Top K Problems       | Heap Applications     |
+| 3:00–4:30   | Median Data Stream   | Advanced Heap         |
+| 5:00–6:30   | AI Evaluation        | LLM Testing           |
+| 7:00–8:30   | Mini Project         | Resume Screening      |
+| 8:30–10:00  | Revision + GitHub    | Practice              |
+
+---
+
+# 📚 PART 1 — HEAP
+
+A **Heap** is a complete binary tree that satisfies the heap property.
+
+### Min Heap
+
+Parent ≤ Children
+
+Example:
+
+```text
+        2
+      /   \
+     5     8
+    / \   /
+   10 12 9
+```
+
+The smallest element is always at the root.
+
+---
+
+### Max Heap
+
+Parent ≥ Children
+
+```text
+        20
+      /    \
+     15    12
+    / \    /
+   10 8   5
+```
+
+The largest element is always at the root.
+
+---
+
+## Time Complexity
+
+| Operation  | Complexity |
+| ---------- | ---------- |
+| Insert     | O(log n)   |
+| Delete     | O(log n)   |
+| Peek       | O(1)       |
+| Build Heap | O(n)       |
+
+---
+
+# 📚 PART 2 — PRIORITY QUEUE
+
+A Priority Queue removes elements based on **priority**, not insertion order.
+
+Example:
+
+Hospital Emergency
+
+```text
+Patient A (Critical)
+
+Patient B (Normal)
+
+Patient C (Emergency)
+```
+
+Treatment Order
+
+```text
+Critical
+
+Emergency
+
+Normal
+```
+
+---
+
+## Python
+
+```python
+import heapq
+
+heap = []
+
+heapq.heappush(heap,5)
+heapq.heappush(heap,2)
+heapq.heappush(heap,8)
+
+print(heapq.heappop(heap))
+```
+
+Output
+
+```text
+2
+```
+
+---
+
+# 📚 PART 3 — MERGE K SORTED LISTS
+
+Input
+
+```text
+1→4→5
+
+1→3→4
+
+2→6
+```
+
+Output
+
+```text
+1→1→2→3→4→4→5→6
+```
+
+---
+
+## Idea
+
+Store the first element of every list in a Min Heap.
+
+Repeatedly:
+
+* Remove smallest
+* Add next element from the same list
+
+---
+
+## Complexity
+
+Time
+
+```text
+O(N log K)
+```
+
+Where
+
+* N = Total Elements
+* K = Number of Lists
+
+---
+
+# 📚 PART 4 — TOP K FREQUENT ELEMENTS
+
+Input
+
+```text
+[1,1,1,2,2,3]
+```
+
+K
+
+```text
+2
+```
+
+Output
+
+```text
+1 2
+```
+
+---
+
+## Steps
+
+1. Count frequency.
+2. Push into heap.
+3. Remove top K.
+
+Applications
+
+* Trending hashtags
+* Search ranking
+* Recommendation systems
+
+---
+
+# 📚 PART 5 — MEDIAN OF DATA STREAM
+
+Numbers arrive continuously.
+
+```text
+5
+
+10
+
+3
+
+8
+
+9
+```
+
+Need median after every insertion.
+
+---
+
+Solution
+
+Use Two Heaps
+
+```text
+Max Heap
+
+↓
+
+Smaller Half
+
+|
+
+Median
+
+|
+
+Min Heap
+
+↓
+
+Larger Half
+```
+
+---
+
+Complexity
+
+Insertion
+
+```text
+O(log n)
+```
+
+Median
+
+```text
+O(1)
+```
+
+---
+
+# 📚 PART 6 — INTERVAL SCHEDULING
+
+Meetings
+
+```text
+9-10
+
+9:30-11
+
+10-12
+
+11-12
+```
+
+Question
+
+Minimum meeting rooms?
+
+Solution
+
+Use Min Heap.
+
+Store ending times.
+
+---
+
+# 📚 PART 7 — AI ENGINEERING
+
+# WHY AI EVALUATION?
+
+Suppose your chatbot answers:
+
+```text
+Capital of India
+
+↓
+
+Mumbai
+```
+
+Wrong answer.
+
+Need evaluation.
+
+---
+
+# RAGAS
+
+Used for evaluating RAG systems.
+
+Metrics
+
+* Faithfulness
+* Context Precision
+* Context Recall
+* Answer Relevancy
+
+---
+
+# DEEPEVAL
+
+Tests
+
+* Hallucination
+* Toxicity
+* Bias
+* Correctness
+
+Useful for automated testing before deployment.
+
+---
+
+# LANGSMITH
+
+Used for
+
+* Prompt debugging
+* Trace visualization
+* Performance monitoring
+* Cost analysis
+
+---
+
+# AI TESTING PIPELINE
+
+```text
+User Question
+
+↓
+
+Retriever
+
+↓
+
+LLM
+
+↓
+
+Generated Answer
+
+↓
+
+Evaluation
+
+↓
+
+Metrics Dashboard
+```
+
+---
+
+# HALLUCINATION DETECTION
+
+Question
+
+```text
+Who invented Python?
+```
+
+Correct
+
+```text
+Guido van Rossum
+```
+
+Wrong
+
+```text
+Elon Musk
+```
+
+Evaluation tools detect unsupported answers.
+
+---
+
+# 📚 PART 8 — MINI PROJECT
+
+# AI RESUME SCREENING SYSTEM
+
+Features
+
+* Upload resume
+* Extract skills
+* Match with job description
+* Score candidate
+* Generate interview questions
+* Rank applicants
+
+---
+
+## Tech Stack
+
+* Python
+* FastAPI
+* LangChain
+* ChromaDB
+* PostgreSQL
+* Streamlit
+* Docker
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. Why is Heap better than Sorting for Top K problems?
+
+**Answer:**
+
+Sorting takes **O(n log n)**, while a heap can solve many Top-K problems in **O(n log k)**, making it more efficient when **k** is much smaller than **n**.
+
+---
+
+### Q2. Difference between Heap and BST?
+
+**Answer:**
+
+A Heap provides fast access to the minimum or maximum element, while a BST maintains sorted order and supports efficient search.
+
+---
+
+### Q3. Why use two heaps for Median of Data Stream?
+
+**Answer:**
+
+One heap stores the smaller half and the other stores the larger half, allowing the median to be computed in constant time after logarithmic-time insertions.
+
+---
+
+### Q4. What is RAGAS?
+
+**Answer:**
+
+RAGAS is an evaluation framework for Retrieval-Augmented Generation systems that measures retrieval quality and answer quality.
+
+---
+
+### Q5. Why is LangSmith important?
+
+**Answer:**
+
+LangSmith helps developers debug, trace, evaluate, and monitor LLM applications throughout development and production.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Explain Heap.
+2. Difference between Heap and Priority Queue.
+3. Why use two heaps for median?
+4. What is RAGAS?
+5. What is LangSmith?
+
+---
+
+## Coding
+
+1. Implement Min Heap.
+2. Solve Merge K Sorted Lists.
+3. Solve Top K Frequent Elements.
+4. Solve Find Median from Data Stream.
+5. Design the AI Resume Screening System.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise
+
+* ✅ DP on Trees
+* ✅ Graph DP
+* ✅ State Compression DP
+* ✅ Union-Find
+* ✅ Kruskal & Prim
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic          | Status |
+| -------------- | ------ |
+| Python         | ✅      |
+| OOP            | ✅      |
+| Core DSA       | ✅      |
+| Advanced DSA   | ✅      |
+| System Design  | ✅      |
+| Heap           | ✅      |
+| Priority Queue | ✅      |
+| Top K Problems | ✅      |
+| AI Evaluation  | ✅      |
+| Mini Project   | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Build a Min Heap.
+* ✅ Solve Merge K Sorted Lists.
+* ✅ Solve Top K Frequent Elements.
+* ✅ Understand Median of Data Stream.
+* ✅ Learn RAGAS, DeepEval, and LangSmith.
+* ✅ Design the AI Resume Screening System.
+* ✅ Push today's work to GitHub:
+
+```text
+Microsoft-Day-34
+```
+
+---
+
+# 🏆 MICROSOFT INTERVIEW CHALLENGE
+
+Implement a **Median Finder** that supports:
+
+1. `addNum(num)` → Add a number.
+2. `findMedian()` → Return the current median.
+
+Then explain:
+
+* Why are **two heaps** required?
+* Why can't a single sorted list achieve the same performance?
+* Analyze the **time and space complexity**.
+
+---
+
+# 📚 EXTRA LEETCODE PRACTICE (Microsoft Focus)
+
+| Difficulty | Problem                              |
+| ---------- | ------------------------------------ |
+| Easy       | 703. Kth Largest Element in a Stream |
+| Medium     | 215. Kth Largest Element in an Array |
+| Medium     | 347. Top K Frequent Elements         |
+| Hard       | 295. Find Median from Data Stream    |
+| Hard       | 23. Merge k Sorted Lists             |
+
+---
+
+## 📈 JOURNEY STATUS
+
+**Completed:** **Day 34 / 150 (22.7%)**
+
+### 🔜 Tomorrow (Day 35)
+
+You will learn:
+
+* Advanced Recursion & Backtracking Patterns
+* Meet in the Middle
+* Branch and Bound
+* Recursive Optimization
+* Constraint Satisfaction Problems
+* **AI Engineering:** AI Security (Prompt Injection, Jailbreaks, Data Leakage, Secure AI Systems)
+* Build a **secure enterprise AI chatbot** with guardrails.
