@@ -1,0 +1,604 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 36 / 150
+
+## **Phase 2 – Advanced Arrays & AI Agents**
+
+### **Theme: Prefix Sum + Difference Arrays + Sweep Line Algorithm + AI Agents with Tool Calling**
+
+> **Today's Goal:** Advanced array techniques appear regularly in Microsoft coding interviews because they optimize range queries and interval problems. On the AI side, you'll learn how modern AI assistants use **tool calling and workflow orchestration** to solve real-world tasks.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+## 📚 DSA
+
+* ✅ Prefix Sum
+* ✅ 2D Prefix Sum
+* ✅ Difference Arrays
+* ✅ Sweep Line Algorithm
+* ✅ Matrix Optimization
+* ✅ Mathematical Problem-Solving
+
+## 🤖 AI Engineering
+
+* ✅ AI Tool Calling
+* ✅ Function Calling
+* ✅ Workflow Orchestration
+* ✅ AI Planning
+* ✅ AI Execution
+* ✅ AI Reflection
+
+## 💻 Mini Project
+
+* ✅ Autonomous AI Coding Assistant
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time        | Activity                  | Goal                |
+| ----------- | ------------------------- | ------------------- |
+| 7:00–8:30   | Prefix Sum                | Range Queries       |
+| 8:30–10:00  | 2D Prefix Sum             | Matrix Queries      |
+| 10:30–12:00 | Difference Arrays         | Fast Range Updates  |
+| 1:00–2:30   | Sweep Line                | Interval Problems   |
+| 3:00–4:30   | Microsoft Coding Problems | Interview Practice  |
+| 5:00–6:30   | AI Tool Calling           | AI Agents           |
+| 7:00–8:30   | Mini Project              | AI Coding Assistant |
+| 8:30–10:00  | Revision + GitHub         | Practice            |
+
+---
+
+# 📚 PART 1 — PREFIX SUM
+
+## Problem
+
+Array:
+
+```text
+[3, 2, 5, 1, 6, 4]
+```
+
+Find the sum from index **2 to 5**.
+
+### Brute Force
+
+Add every element manually.
+
+Time Complexity:
+
+```text
+O(n)
+```
+
+---
+
+## Prefix Sum Idea
+
+Create a new array:
+
+```text
+Index : 0 1 2 3 4 5
+
+Array : 3 2 5 1 6 4
+
+Prefix:3 5 10 11 17 21
+```
+
+Now,
+
+Sum from **L to R**:
+
+```text
+Prefix[R] - Prefix[L-1]
+```
+
+---
+
+## Python Code
+
+```python
+def prefix_sum(arr):
+
+    prefix = [0] * len(arr)
+
+    prefix[0] = arr[0]
+
+    for i in range(1, len(arr)):
+        prefix[i] = prefix[i-1] + arr[i]
+
+    return prefix
+```
+
+---
+
+## Complexity
+
+Building:
+
+**O(n)**
+
+Each Query:
+
+**O(1)**
+
+---
+
+# 📚 PART 2 — 2D PREFIX SUM
+
+Matrix
+
+```text
+1 2 3
+
+4 5 6
+
+7 8 9
+```
+
+Need:
+
+Sum of any rectangle.
+
+Applications
+
+* Image Processing
+* Heat Maps
+* GIS Systems
+* Computer Vision
+
+---
+
+Formula
+
+```text
+Sum =
+BottomRight
+
+-
+
+Top
+
+-
+
+Left
+
++
+
+TopLeft
+```
+
+---
+
+# 📚 PART 3 — DIFFERENCE ARRAY
+
+Suppose
+
+100 range updates.
+
+Instead of updating every element,
+
+Store only the changes.
+
+Example
+
+```text
++5 from index 2 to 6
+```
+
+Do:
+
+```text
+diff[2] += 5
+
+diff[7] -= 5
+```
+
+After all updates,
+
+Compute Prefix Sum once.
+
+---
+
+Applications
+
+* Railway Seat Booking
+* Traffic Simulation
+* Event Scheduling
+
+---
+
+# 📚 PART 4 — SWEEP LINE ALGORITHM
+
+Suppose meetings:
+
+```text
+9–11
+
+10–12
+
+11–1
+```
+
+Question:
+
+Maximum simultaneous meetings?
+
+---
+
+Convert intervals into events.
+
+```text
+9  → +1
+
+10 → +1
+
+11 → -1
+
+11 → +1
+
+12 → -1
+
+1  → -1
+```
+
+Sort.
+
+Scan.
+
+Keep current count.
+
+Maximum count = Answer.
+
+---
+
+Applications
+
+* Calendar Systems
+* Flight Scheduling
+* Event Management
+* Collision Detection
+
+---
+
+# 📚 PART 5 — MATRIX OPTIMIZATION
+
+Microsoft frequently asks matrix problems.
+
+Examples:
+
+* Rotate Matrix
+* Spiral Matrix
+* Set Matrix Zeroes
+* Search 2D Matrix
+* Game of Life
+
+Patterns:
+
+* Prefix Sum
+* Simulation
+* Two Pointers
+* DFS/BFS
+
+---
+
+# 📚 PART 6 — AI ENGINEERING
+
+# TOOL CALLING
+
+Traditional Chatbot
+
+```text
+Question
+
+↓
+
+Answer
+```
+
+Modern AI Agent
+
+```text
+Question
+
+↓
+
+Choose Tool
+
+↓
+
+Execute Tool
+
+↓
+
+Return Answer
+```
+
+---
+
+Example
+
+User:
+
+```text
+Find weather in Bengaluru.
+```
+
+Agent
+
+```text
+↓
+
+Weather API
+
+↓
+
+Temperature
+
+↓
+
+Answer
+```
+
+---
+
+# FUNCTION CALLING
+
+Instead of generating plain text,
+
+LLMs return structured calls.
+
+Example
+
+```json
+{
+ "function":"get_weather",
+ "city":"Bengaluru"
+}
+```
+
+Application executes function.
+
+Returns result.
+
+---
+
+# WORKFLOW ORCHESTRATION
+
+Complex task
+
+```text
+Build Portfolio Website
+```
+
+↓
+
+Planner
+
+↓
+
+Coding Agent
+
+↓
+
+Testing Agent
+
+↓
+
+Deployment Agent
+
+↓
+
+Final Website
+
+---
+
+# REFLECTION
+
+Agent reviews its own output.
+
+Example
+
+```text
+Generated Code
+
+↓
+
+Run Tests
+
+↓
+
+Bug Found
+
+↓
+
+Fix Code
+
+↓
+
+Return Final Version
+```
+
+Self-improvement loop.
+
+---
+
+# 📚 PART 7 — MINI PROJECT
+
+# AUTONOMOUS AI CODING ASSISTANT
+
+Features
+
+* Understand user requirements.
+* Plan implementation.
+* Generate code.
+* Run tests.
+* Fix errors.
+* Generate documentation.
+* Push to GitHub.
+
+---
+
+## Suggested Tech Stack
+
+* Python
+* FastAPI
+* LangGraph
+* MCP
+* Docker
+* GitHub API
+* Streamlit
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. What is Prefix Sum?
+
+**Answer:**
+
+A preprocessing technique that stores cumulative sums, enabling range sum queries in constant time.
+
+---
+
+### Q2. Why use Difference Arrays?
+
+**Answer:**
+
+They allow efficient range updates by marking only the start and end of updates, then applying a single prefix sum pass.
+
+---
+
+### Q3. What is the Sweep Line Algorithm?
+
+**Answer:**
+
+An algorithm that processes sorted events from left to right to solve interval and geometric problems efficiently.
+
+---
+
+### Q4. What is Tool Calling?
+
+**Answer:**
+
+A capability that lets AI models invoke external tools or APIs to retrieve information or perform actions instead of relying only on their internal knowledge.
+
+---
+
+### Q5. Why is Workflow Orchestration important?
+
+**Answer:**
+
+It coordinates multiple agents and tools so that complex tasks can be broken into manageable steps and completed reliably.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Explain Prefix Sum.
+2. Difference between Prefix Sum and Difference Array.
+3. Explain Sweep Line Algorithm.
+4. What is Tool Calling?
+5. Explain Function Calling.
+
+---
+
+## Coding
+
+1. Build Prefix Sum.
+2. Solve Range Sum Query.
+3. Implement Difference Array.
+4. Solve Meeting Rooms II.
+5. Design the AI Coding Assistant architecture.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise
+
+* ✅ Meet in the Middle
+* ✅ Branch & Bound
+* ✅ CSP
+* ✅ AI Security
+* ✅ Heap
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic                  | Status |
+| ---------------------- | ------ |
+| Python                 | ✅      |
+| OOP                    | ✅      |
+| Core DSA               | ✅      |
+| Advanced DSA           | ✅      |
+| Prefix Sum             | ✅      |
+| Difference Array       | ✅      |
+| Sweep Line             | ✅      |
+| Tool Calling           | ✅      |
+| Workflow Orchestration | ✅      |
+| Mini Project           | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Implement Prefix Sum.
+* ✅ Solve Range Sum Query problems.
+* ✅ Learn Difference Arrays.
+* ✅ Solve one Sweep Line problem.
+* ✅ Design the Autonomous AI Coding Assistant.
+* ✅ Push today's work to GitHub:
+
+```text
+Microsoft-Day-36
+```
+
+---
+
+# 🏆 MICROSOFT INTERVIEW CHALLENGE
+
+Implement a data structure that supports:
+
+1. **Range Sum Query** in **O(1)** after preprocessing.
+2. **Multiple Range Updates** efficiently using a Difference Array.
+
+Then explain:
+
+* Why Prefix Sum is useful for repeated queries.
+* Why Difference Arrays are useful for repeated updates.
+* Compare their advantages and limitations.
+
+---
+
+# 📚 EXTRA LEETCODE PRACTICE (Microsoft Focus)
+
+| Difficulty | Problem                           |
+| ---------- | --------------------------------- |
+| Easy       | 1480. Running Sum of 1d Array     |
+| Medium     | 560. Subarray Sum Equals K        |
+| Medium     | 238. Product of Array Except Self |
+| Medium     | 253. Meeting Rooms II             |
+| Hard       | 850. Rectangle Area II            |
+
+---
+
+## 📈 JOURNEY STATUS
+
+**Completed:** **Day 36 / 150 (24%)**
+
+### 🔜 Tomorrow (Day 37)
+
+You will learn:
+
+* **Advanced Binary Search Patterns**
+* Search in Rotated Sorted Array
+* Median of Two Sorted Arrays
+* Binary Search on Floating Point Values
+* Parametric Search
+* **AI Engineering:** Building AI Agents with **Google ADK**, **LangGraph**, and **Model Context Protocol (MCP)** for production-ready autonomous systems.
