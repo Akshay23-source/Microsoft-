@@ -1,0 +1,590 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 37 / 150
+
+## **Phase 2 – Advanced Binary Search + Production AI Agents**
+
+### **Theme: Advanced Binary Search Patterns + Google ADK + LangGraph + MCP**
+
+> **Today's Goal:** Binary Search is much more than searching a sorted array. Microsoft frequently asks advanced binary search problems that test your ability to identify monotonic conditions. On the AI side, you'll learn how modern production AI agents are built using **Google ADK, LangGraph, and MCP**.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+## 📚 DSA
+
+* ✅ Binary Search Fundamentals Review
+* ✅ Search in Rotated Sorted Array
+* ✅ Find Minimum in Rotated Sorted Array
+* ✅ Median of Two Sorted Arrays
+* ✅ Binary Search on Floating Point Numbers
+* ✅ Parametric Search
+* ✅ Microsoft Binary Search Interview Patterns
+
+## 🤖 AI Engineering
+
+* ✅ What is Google ADK?
+* ✅ AI Agent Lifecycle
+* ✅ LangGraph vs Google ADK
+* ✅ MCP Integration
+* ✅ Multi-Agent Workflow
+* ✅ Production AI Architecture
+
+## 💻 Mini Project
+
+* ✅ AI Software Development Team (Planner + Coder + Tester + Reviewer)
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time        | Activity                    | Goal                   |
+| ----------- | --------------------------- | ---------------------- |
+| 7:00–8:30   | Binary Search Review        | Strengthen Foundation  |
+| 8:30–10:00  | Rotated Array Problems      | Microsoft Pattern      |
+| 10:30–12:00 | Median of Two Sorted Arrays | Hard Interview Problem |
+| 1:00–2:30   | Parametric Search           | Optimization           |
+| 3:00–4:30   | Microsoft Coding Practice   | LeetCode               |
+| 5:00–6:30   | Google ADK + LangGraph      | AI Agents              |
+| 7:00–8:30   | Mini Project                | AI Development Team    |
+| 8:30–10:00  | Revision + GitHub           | Practice               |
+
+---
+
+# 📚 PART 1 — ADVANCED BINARY SEARCH
+
+Binary Search works when the search space is **monotonic**.
+
+Example:
+
+```text
+False False False True True True
+```
+
+Goal:
+
+Find the first `True`.
+
+This pattern appears in many Microsoft interview problems.
+
+---
+
+## Binary Search Template
+
+```python
+def binary_search(low, high):
+
+    while low <= high:
+
+        mid = low + (high - low) // 2
+
+        if condition(mid):
+
+            high = mid - 1
+
+        else:
+
+            low = mid + 1
+
+    return low
+```
+
+### Why use
+
+```python
+mid = low + (high - low) // 2
+```
+
+instead of
+
+```python
+(low + high) // 2
+```
+
+To avoid integer overflow in languages like Java and C++.
+
+---
+
+# 📚 PART 2 — SEARCH IN ROTATED SORTED ARRAY
+
+Example
+
+```text
+[4,5,6,7,0,1,2]
+```
+
+Find
+
+```text
+0
+```
+
+Output
+
+```text
+4
+```
+
+---
+
+## Observation
+
+One half of the array is always sorted.
+
+Algorithm:
+
+1. Find `mid`.
+2. Check which half is sorted.
+3. Decide where the target lies.
+4. Discard the other half.
+
+---
+
+## Complexity
+
+Time:
+
+**O(log n)**
+
+---
+
+# 📚 PART 3 — FIND MINIMUM IN ROTATED ARRAY
+
+Input
+
+```text
+[4,5,6,7,0,1,2]
+```
+
+Output
+
+```text
+0
+```
+
+---
+
+### Key Observation
+
+Compare `mid` with `right`.
+
+* If `nums[mid] > nums[right]`, minimum is on the right.
+* Otherwise, minimum is on the left (including `mid`).
+
+---
+
+Applications:
+
+* Database partition search
+* Circular buffers
+* Distributed storage
+
+---
+
+# 📚 PART 4 — MEDIAN OF TWO SORTED ARRAYS
+
+Input
+
+```text
+A = [1,3]
+
+B = [2]
+```
+
+Output
+
+```text
+2
+```
+
+---
+
+Instead of merging both arrays (**O(n)**),
+
+Binary Search partitions the smaller array.
+
+Target Complexity:
+
+**O(log(min(n,m)))**
+
+---
+
+### Interview Tip
+
+This is considered one of the hardest Microsoft/Google interview questions.
+
+Focus on understanding the partition logic rather than memorizing the code.
+
+---
+
+# 📚 PART 5 — PARAMETRIC SEARCH
+
+Instead of searching values,
+
+search the answer.
+
+Example:
+
+Minimum machine speed needed to finish a task within 8 hours.
+
+Search Space:
+
+```text
+1
+
+↓
+
+Maximum Speed
+```
+
+Check:
+
+```text
+Can speed X finish in time?
+```
+
+If Yes:
+
+Search smaller.
+
+Else:
+
+Search larger.
+
+---
+
+Applications
+
+* Factory scheduling
+* Cloud resource allocation
+* Shipping capacity
+* Bandwidth optimization
+
+---
+
+# 📚 PART 6 — MICROSOFT INTERVIEW PATTERNS
+
+Frequently Asked Problems
+
+* Search in Rotated Sorted Array
+* Find Peak Element
+* First Bad Version
+* Koko Eating Bananas
+* Capacity To Ship Packages
+* Median of Two Sorted Arrays
+* Split Array Largest Sum
+
+---
+
+# 📚 PART 7 — AI ENGINEERING
+
+# GOOGLE ADK (Agent Development Kit)
+
+Google ADK is a framework for building production AI agents.
+
+Features:
+
+* Multi-agent workflows
+* Tool integration
+* Memory
+* Planning
+* Execution
+
+---
+
+## AI Agent Lifecycle
+
+```text
+User
+
+↓
+
+Planner
+
+↓
+
+Tool Selection
+
+↓
+
+Execution
+
+↓
+
+Reflection
+
+↓
+
+Final Response
+```
+
+---
+
+# LANGGRAPH vs GOOGLE ADK
+
+| LangGraph               | Google ADK                      |
+| ----------------------- | ------------------------------- |
+| Graph-based workflows   | Agent framework                 |
+| Flexible orchestration  | Built for production agents     |
+| Strong state management | Native Google ecosystem support |
+
+---
+
+# MCP INTEGRATION
+
+Agent
+
+↓
+
+MCP
+
+↓
+
+GitHub
+
+↓
+
+Database
+
+↓
+
+Filesystem
+
+↓
+
+Slack
+
+↓
+
+Email
+
+One protocol enables communication with multiple external tools.
+
+---
+
+# MULTI-AGENT WORKFLOW
+
+```text
+Manager Agent
+
+├── Planner
+
+├── Coding Agent
+
+├── Testing Agent
+
+├── Documentation Agent
+
+└── Deployment Agent
+```
+
+Each agent specializes in one responsibility.
+
+---
+
+# 📚 PART 8 — MINI PROJECT
+
+# AI SOFTWARE DEVELOPMENT TEAM
+
+## Agents
+
+### Planner Agent
+
+Breaks requirements into tasks.
+
+### Coding Agent
+
+Writes implementation.
+
+### Testing Agent
+
+Creates unit tests.
+
+### Reviewer Agent
+
+Reviews code quality.
+
+### Deployment Agent
+
+Prepares production deployment.
+
+---
+
+## Suggested Tech Stack
+
+* Python
+* Google ADK
+* LangGraph
+* MCP
+* FastAPI
+* Docker
+* GitHub Actions
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. Why does Binary Search require a monotonic condition?
+
+**Answer:**
+
+Binary Search eliminates half of the search space at each step. This is only possible if the condition changes in one direction (for example, all `False` values followed by all `True` values).
+
+---
+
+### Q2. How do you search a rotated sorted array?
+
+**Answer:**
+
+At every step, determine which half is sorted, then decide whether the target lies within that half. Discard the other half and continue.
+
+---
+
+### Q3. What is Parametric Search?
+
+**Answer:**
+
+A technique that performs Binary Search on the answer space instead of searching an array directly.
+
+---
+
+### Q4. What is Google ADK?
+
+**Answer:**
+
+Google's Agent Development Kit is a framework for building production-ready AI agents with planning, tool usage, memory, and orchestration.
+
+---
+
+### Q5. Why combine MCP with AI Agents?
+
+**Answer:**
+
+MCP provides a standard way for AI agents to securely communicate with external tools, APIs, databases, and services, making agents more capable and easier to integrate.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Explain monotonic conditions.
+2. Search in Rotated Sorted Array.
+3. What is Parametric Search?
+4. Compare Google ADK and LangGraph.
+5. Explain MCP.
+
+---
+
+## Coding
+
+1. Search in Rotated Sorted Array.
+2. Find Minimum in Rotated Sorted Array.
+3. Find Peak Element.
+4. Solve First Bad Version.
+5. Design the AI Software Development Team architecture.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ Prefix Sum
+* ✅ Difference Array
+* ✅ Sweep Line
+* ✅ AI Tool Calling
+* ✅ Workflow Orchestration
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic                  | Status |
+| ---------------------- | ------ |
+| Python                 | ✅      |
+| OOP                    | ✅      |
+| Core DSA               | ✅      |
+| Advanced DSA           | ✅      |
+| Binary Search Patterns | ✅      |
+| Rotated Arrays         | ✅      |
+| Parametric Search      | ✅      |
+| Google ADK             | ✅      |
+| MCP Integration        | ✅      |
+| Multi-Agent Systems    | ✅      |
+| Mini Project           | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Implement Search in Rotated Sorted Array.
+* ✅ Solve Find Minimum in Rotated Sorted Array.
+* ✅ Understand Median of Two Sorted Arrays.
+* ✅ Learn Parametric Search.
+* ✅ Design the AI Software Development Team.
+* ✅ Push today's work to GitHub:
+
+```text
+Microsoft-Day-37
+```
+
+---
+
+# 🏆 MICROSOFT INTERVIEW CHALLENGE
+
+Implement **Search in Rotated Sorted Array**.
+
+Then explain:
+
+1. Why is one half of the array always sorted?
+2. How does that observation reduce the search space?
+3. Why is the algorithm **O(log n)**?
+4. How would your solution change if duplicate values were allowed?
+
+---
+
+# 📚 EXTRA LEETCODE PRACTICE (Microsoft Focus)
+
+| Difficulty | Problem                                   |
+| ---------- | ----------------------------------------- |
+| Easy       | 35. Search Insert Position                |
+| Medium     | 33. Search in Rotated Sorted Array        |
+| Medium     | 153. Find Minimum in Rotated Sorted Array |
+| Medium     | 162. Find Peak Element                    |
+| Hard       | 4. Median of Two Sorted Arrays            |
+
+---
+
+# 📈 JOURNEY STATUS
+
+**Completed:** **Day 37 / 150 (24.7%)**
+
+## 📌 Weekly Challenge (Days 31–37)
+
+Build an **AI Code Review Platform** that includes:
+
+* AI Planner Agent
+* AI Code Generator
+* AI Reviewer
+* AI Test Generator
+* GitHub Integration
+* MCP-based Tool Calling
+* Project Memory
+* Basic Dashboard
+
+This combines the DSA and AI engineering concepts you've learned over the last week into a strong portfolio project.
+
+## 🔜 Tomorrow (Day 38)
+
+You'll learn:
+
+* **Advanced Hashing Techniques**
+* Polynomial Rolling Hash
+* Double Hashing
+* Bloom Filters
+* Cuckoo Hashing
+* Consistent Hashing (Advanced)
+* **AI Engineering:** Vector Search Optimization (HNSW, IVF, Product Quantization)
+* Build a **high-performance semantic search engine** similar to those used in Microsoft Copilot and enterprise RAG systems.
