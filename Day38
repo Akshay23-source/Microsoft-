@@ -1,0 +1,605 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 38 / 150
+
+## **Phase 2 – Advanced Hashing + High-Performance Vector Search**
+
+### **Theme: Polynomial Rolling Hash + Bloom Filters + Cuckoo Hashing + HNSW & IVF Vector Search**
+
+> **Today's Goal:** Learn advanced hashing techniques used in search engines, databases, distributed systems, and Microsoft products. On the AI side, understand how enterprise-scale vector databases perform similarity search over millions of embeddings.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+## 📚 DSA
+
+* ✅ Hashing Review
+* ✅ Polynomial Rolling Hash
+* ✅ Double Hashing
+* ✅ Bloom Filters
+* ✅ Cuckoo Hashing
+* ✅ Advanced Consistent Hashing
+* ✅ Microsoft Hashing Interview Problems
+
+## 🤖 AI Engineering
+
+* ✅ Approximate Nearest Neighbor (ANN)
+* ✅ HNSW
+* ✅ IVF (Inverted File Index)
+* ✅ Product Quantization (PQ)
+* ✅ Vector Search Optimization
+* ✅ Enterprise Semantic Search
+
+## 💻 Mini Project
+
+* ✅ AI Semantic Document Search Engine
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time        | Activity                   | Goal                    |
+| ----------- | -------------------------- | ----------------------- |
+| 7:00–8:30   | Advanced Hashing           | Foundation              |
+| 8:30–10:00  | Rolling Hash               | String Matching         |
+| 10:30–12:00 | Bloom & Cuckoo Filters     | Fast Membership Testing |
+| 1:00–2:30   | Consistent Hashing         | Distributed Systems     |
+| 3:00–4:30   | Microsoft Coding Practice  | Interview Preparation   |
+| 5:00–6:30   | Vector Search Optimization | AI Retrieval            |
+| 7:00–8:30   | Mini Project               | Semantic Search Engine  |
+| 8:30–10:00  | Revision + GitHub          | Practice                |
+
+---
+
+# 📚 PART 1 — HASHING REVIEW
+
+Hashing maps data into a fixed-size value for fast lookup.
+
+Example:
+
+```text
+"Microsoft"
+
+↓
+
+Hash Function
+
+↓
+
+824739
+```
+
+Average lookup time:
+
+**O(1)**
+
+Applications:
+
+* HashMap
+* HashSet
+* Databases
+* Password Storage
+* Caching
+
+---
+
+# 📚 PART 2 — POLYNOMIAL ROLLING HASH
+
+Used in:
+
+* Rabin-Karp
+* Duplicate String Detection
+* Plagiarism Detection
+
+Hash Formula:
+
+```text
+Hash("abc")
+
+= a×p⁰ + b×p¹ + c×p² (mod M)
+```
+
+Where:
+
+* `p` = prime base (31 or 53)
+* `M` = large prime modulus
+
+---
+
+## Why Rolling?
+
+Instead of recomputing every substring hash:
+
+```text
+ABCDE
+
+↓
+
+BCDEF
+```
+
+Update the previous hash in **O(1)**.
+
+---
+
+## Complexity
+
+Preprocessing:
+
+**O(n)**
+
+Substring Hash Query:
+
+**O(1)**
+
+---
+
+# 📚 PART 3 — DOUBLE HASHING
+
+Problem:
+
+Different strings may produce the same hash (collision).
+
+Solution:
+
+Use two independent hash functions.
+
+Example:
+
+```text
+Hash1 = 128734
+
+Hash2 = 912374
+```
+
+Collision probability becomes extremely low.
+
+Applications:
+
+* Competitive Programming
+* Search Engines
+* Plagiarism Detection
+
+---
+
+# 📚 PART 4 — BLOOM FILTER
+
+A Bloom Filter answers:
+
+> "Is this item possibly present?"
+
+Possible outputs:
+
+* Definitely NOT present ✅
+* Possibly present ⚠️
+
+---
+
+## Structure
+
+Uses:
+
+* Bit Array
+* Multiple Hash Functions
+
+Example:
+
+```text
+Email
+
+↓
+
+Hash1 → Bit 5
+
+Hash2 → Bit 12
+
+Hash3 → Bit 31
+```
+
+Set all three bits.
+
+---
+
+## Advantages
+
+* Very little memory
+* Extremely fast
+* Great for huge datasets
+
+---
+
+## Applications
+
+* Web browsers
+* Databases
+* Cache systems
+* Distributed storage
+
+---
+
+# 📚 PART 5 — CUCKOO HASHING
+
+Instead of one possible location,
+
+every key has two possible positions.
+
+Example:
+
+```text
+Key A
+
+↓
+
+Position 5
+
+OR
+
+Position 18
+```
+
+If both are occupied:
+
+Move an existing key.
+
+Insert again.
+
+---
+
+Advantages:
+
+* Constant lookup time
+* High space efficiency
+
+---
+
+# 📚 PART 6 — ADVANCED CONSISTENT HASHING
+
+Yesterday:
+
+You learned basic Consistent Hashing.
+
+Today:
+
+Learn **Virtual Nodes**.
+
+Without Virtual Nodes:
+
+One server may receive most requests.
+
+With Virtual Nodes:
+
+```text
+Server A
+
+↓
+
+Virtual Node 1
+
+Virtual Node 2
+
+Virtual Node 3
+```
+
+Traffic becomes balanced.
+
+Applications:
+
+* Azure Storage
+* Redis Cluster
+* Cassandra
+* CDN Networks
+
+---
+
+# 📚 PART 7 — AI ENGINEERING
+
+# APPROXIMATE NEAREST NEIGHBOR (ANN)
+
+Suppose you have:
+
+```text
+100 Million Embeddings
+```
+
+Linear search:
+
+Too slow.
+
+Need ANN.
+
+---
+
+# HNSW
+
+Hierarchical Navigable Small World Graph.
+
+Idea:
+
+Instead of checking every vector,
+
+navigate through graph layers.
+
+```text
+Top Layer
+
+↓
+
+Middle Layer
+
+↓
+
+Bottom Layer
+
+↓
+
+Nearest Vector
+```
+
+Benefits:
+
+* Very fast
+* High recall
+* Used in production vector databases
+
+---
+
+# IVF (INVERTED FILE INDEX)
+
+Instead of searching every vector:
+
+1. Cluster vectors.
+2. Search only relevant clusters.
+3. Return nearest neighbors.
+
+Example:
+
+```text
+Query
+
+↓
+
+Cluster 4
+
+↓
+
+Vectors inside Cluster 4
+
+↓
+
+Nearest Documents
+```
+
+---
+
+# PRODUCT QUANTIZATION (PQ)
+
+Stores compressed vectors.
+
+Benefits:
+
+* Less memory
+* Faster search
+* Scales to billions of vectors
+
+---
+
+# ENTERPRISE VECTOR SEARCH PIPELINE
+
+```text
+Document
+
+↓
+
+Chunking
+
+↓
+
+Embedding
+
+↓
+
+ANN Index (HNSW)
+
+↓
+
+Retriever
+
+↓
+
+LLM
+
+↓
+
+Final Answer
+```
+
+---
+
+# 📚 PART 8 — MINI PROJECT
+
+# AI SEMANTIC DOCUMENT SEARCH ENGINE
+
+## Features
+
+* Upload PDFs
+* Chunk text
+* Generate embeddings
+* Store vectors
+* Fast ANN search
+* Semantic retrieval
+* Natural language answers
+
+---
+
+## Suggested Tech Stack
+
+* Python
+* FastAPI
+* FAISS
+* ChromaDB
+* LangChain
+* Streamlit
+* Docker
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. What is a Rolling Hash?
+
+**Answer:**
+
+A rolling hash updates the hash of a sliding window efficiently without recomputing the entire hash, making substring matching much faster.
+
+---
+
+### Q2. Why use Double Hashing?
+
+**Answer:**
+
+To reduce the probability of hash collisions by using two independent hash functions.
+
+---
+
+### Q3. What is a Bloom Filter?
+
+**Answer:**
+
+A probabilistic data structure that quickly checks membership using very little memory. It may produce false positives but never false negatives.
+
+---
+
+### Q4. What is HNSW?
+
+**Answer:**
+
+HNSW is an Approximate Nearest Neighbor algorithm that organizes vectors into multiple graph layers for fast similarity search.
+
+---
+
+### Q5. Why is Product Quantization useful?
+
+**Answer:**
+
+It compresses vectors, reducing memory usage and enabling efficient similarity search over very large datasets.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Explain Rolling Hash.
+2. Difference between Bloom Filter and HashSet.
+3. What are false positives?
+4. Explain HNSW.
+5. Difference between IVF and HNSW.
+6. What is Product Quantization?
+
+---
+
+## Coding
+
+1. Implement Polynomial Rolling Hash.
+2. Solve Rabin-Karp using Rolling Hash.
+3. Implement a simple Bloom Filter.
+4. Compare HashMap and Bloom Filter.
+5. Design the Semantic Search Engine architecture.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ Advanced Binary Search
+* ✅ Google ADK
+* ✅ LangGraph
+* ✅ MCP
+* ✅ Multi-Agent Systems
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic                | Status |
+| -------------------- | ------ |
+| Python               | ✅      |
+| OOP                  | ✅      |
+| Core DSA             | ✅      |
+| Advanced DSA         | ✅      |
+| Advanced Hashing     | ✅      |
+| Rolling Hash         | ✅      |
+| Bloom Filters        | ✅      |
+| Cuckoo Hashing       | ✅      |
+| ANN Search           | ✅      |
+| HNSW                 | ✅      |
+| IVF                  | ✅      |
+| Product Quantization | ✅      |
+| Mini Project         | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Implement Polynomial Rolling Hash.
+* ✅ Understand Double Hashing.
+* ✅ Learn Bloom Filters and Cuckoo Hashing.
+* ✅ Study HNSW, IVF, and Product Quantization.
+* ✅ Design the AI Semantic Document Search Engine.
+* ✅ Push today's work to GitHub:
+
+```text
+Microsoft-Day-38
+```
+
+---
+
+# 🏆 MICROSOFT INTERVIEW CHALLENGE
+
+Implement a **Bloom Filter** supporting:
+
+* `add(item)`
+* `contains(item)`
+
+Then explain:
+
+1. Why can Bloom Filters return **false positives** but not **false negatives**?
+2. Why are Bloom Filters preferred over HashSets in some large-scale systems?
+3. Where might Microsoft use Bloom Filters in products like Azure Storage or Bing?
+
+---
+
+# 📚 EXTRA LEETCODE PRACTICE (Microsoft Focus)
+
+| Difficulty | Problem                            |
+| ---------- | ---------------------------------- |
+| Easy       | 217. Contains Duplicate            |
+| Medium     | 49. Group Anagrams                 |
+| Medium     | 187. Repeated DNA Sequences        |
+| Medium     | 438. Find All Anagrams in a String |
+| Hard       | 76. Minimum Window Substring       |
+
+---
+
+# 📈 JOURNEY STATUS
+
+**Completed:** **Day 38 / 150 (25.3%)**
+
+## 💪 Weekly Goal
+
+By the end of this week, you should be comfortable solving **Medium-level Microsoft OA questions in under 30 minutes** and be able to explain your approach clearly, including time and space complexity.
+
+## 🔜 Tomorrow (Day 39)
+
+You will learn:
+
+* **Advanced Linked List Interview Patterns**
+* LRU Cache
+* LFU Cache
+* Skip Lists
+* XOR Linked Lists
+* Copy List with Random Pointer
+* **AI Engineering:** Agentic RAG, GraphRAG, and Knowledge Graphs
+* Build an **enterprise-grade AI knowledge assistant** using GraphRAG concepts.
