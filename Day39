@@ -1,0 +1,619 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 39 / 150
+
+## **Phase 2 – Advanced Linked Lists + Agentic RAG**
+
+### **Theme: LRU Cache + LFU Cache + Skip Lists + GraphRAG + Knowledge Graphs**
+
+> **Today's Goal:** Today's topics are among Microsoft's favorite interview questions because they combine **data structures, hashing, and system design**. On the AI side, you'll learn **Agentic RAG** and **GraphRAG**, technologies used in enterprise AI assistants such as Microsoft Copilot.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+## 📚 DSA
+
+* ✅ Advanced Linked Lists
+* ✅ LRU Cache
+* ✅ LFU Cache
+* ✅ Skip Lists
+* ✅ XOR Linked Lists (Concept)
+* ✅ Copy List with Random Pointer
+* ✅ Microsoft Linked List Interview Patterns
+
+## 🤖 AI Engineering
+
+* ✅ Agentic RAG
+* ✅ GraphRAG
+* ✅ Knowledge Graphs
+* ✅ Entity Extraction
+* ✅ Graph Databases
+* ✅ Enterprise AI Retrieval
+
+## 💻 Mini Project
+
+* ✅ Enterprise Knowledge Assistant
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time        | Activity             | Goal                |
+| ----------- | -------------------- | ------------------- |
+| 7:00–8:30   | Linked List Revision | Foundation          |
+| 8:30–10:30  | LRU Cache            | Microsoft Favorite  |
+| 11:00–12:30 | LFU Cache            | Advanced Design     |
+| 1:30–3:00   | Skip Lists           | Probabilistic DS    |
+| 3:30–5:00   | Copy Random Pointer  | Interview Practice  |
+| 5:30–7:00   | Agentic RAG          | AI Retrieval        |
+| 7:00–8:30   | Mini Project         | Knowledge Assistant |
+| 8:30–10:00  | Revision + GitHub    | Practice            |
+
+---
+
+# 📚 PART 1 — LRU CACHE
+
+## What is an LRU Cache?
+
+LRU = **Least Recently Used**.
+
+If the cache is full:
+
+Remove the item that has **not been used for the longest time**.
+
+---
+
+### Example
+
+Capacity = 3
+
+```text
+Put(1)
+
+Put(2)
+
+Put(3)
+
+Cache
+
+1 2 3
+```
+
+Now:
+
+```text
+Get(1)
+```
+
+Cache becomes:
+
+```text
+2 3 1
+```
+
+Now:
+
+```text
+Put(4)
+```
+
+Cache:
+
+```text
+3 1 4
+```
+
+Item **2** is removed because it was the least recently used.
+
+---
+
+## Data Structures Used
+
+* HashMap → O(1) lookup
+* Doubly Linked List → O(1) insert/delete
+
+---
+
+## Complexity
+
+| Operation | Time |
+| --------- | ---- |
+| Get       | O(1) |
+| Put       | O(1) |
+
+---
+
+# 📚 PART 2 — LFU CACHE
+
+LFU = **Least Frequently Used**.
+
+Instead of removing the oldest item,
+
+remove the item with the **lowest access frequency**.
+
+Example:
+
+```text
+A → Used 15 times
+
+B → Used 2 times
+
+C → Used 8 times
+```
+
+If cache is full,
+
+remove **B**.
+
+---
+
+## Difference
+
+| LRU                               | LFU                                 |
+| --------------------------------- | ----------------------------------- |
+| Removes least recently used       | Removes least frequently used       |
+| Easier implementation             | More complex                        |
+| Better for recent access patterns | Better for repeated access patterns |
+
+---
+
+# 📚 PART 3 — SKIP LIST
+
+A Skip List is an alternative to a balanced BST.
+
+Instead of rotations,
+
+it uses multiple levels.
+
+Example
+
+```text
+Level 3
+
+1 -------- 9
+
+Level 2
+
+1 ---5----9
+
+Level 1
+
+1-3-5-7-9
+```
+
+Searching starts at the top level and moves downward.
+
+---
+
+## Complexity
+
+Search
+
+**O(log n)**
+
+Insertion
+
+**O(log n)**
+
+Deletion
+
+**O(log n)**
+
+---
+
+## Applications
+
+* Redis
+* In-memory databases
+* Search indexes
+
+---
+
+# 📚 PART 4 — XOR LINKED LIST
+
+Instead of storing:
+
+```text
+Prev
+
+Next
+```
+
+Store:
+
+```text
+Prev XOR Next
+```
+
+Benefits:
+
+* Reduces memory usage.
+
+Drawbacks:
+
+* Hard to debug.
+* Rarely used in modern production code.
+
+Interview Tip:
+
+Understand the concept, but don't expect to implement it in Python because it doesn't expose raw memory pointers.
+
+---
+
+# 📚 PART 5 — COPY LIST WITH RANDOM POINTER
+
+Each node contains:
+
+* next
+* random
+
+Example:
+
+```text
+1 → 2 → 3
+
+Random
+
+1 → 3
+
+2 → 1
+
+3 → 2
+```
+
+Goal:
+
+Create a **deep copy** preserving both links.
+
+---
+
+## Efficient Approach
+
+1. Clone nodes.
+2. Connect random pointers.
+3. Separate the copied list.
+
+Time:
+
+**O(n)**
+
+Space:
+
+**O(1)** (excluding output list)
+
+---
+
+# 📚 PART 6 — AI ENGINEERING
+
+# AGENTIC RAG
+
+Traditional RAG
+
+```text
+Question
+
+↓
+
+Retriever
+
+↓
+
+LLM
+
+↓
+
+Answer
+```
+
+---
+
+Agentic RAG
+
+```text
+Question
+
+↓
+
+Planner
+
+↓
+
+Retriever
+
+↓
+
+Search Again?
+
+↓
+
+Reason
+
+↓
+
+LLM
+
+↓
+
+Answer
+```
+
+The agent decides if more information is needed before answering.
+
+---
+
+# KNOWLEDGE GRAPHS
+
+Instead of storing isolated documents,
+
+store relationships.
+
+Example
+
+```text
+Microsoft
+
+↓
+
+Founded By
+
+↓
+
+Bill Gates
+
+↓
+
+Founded
+
+↓
+
+1975
+```
+
+Knowledge Graphs represent entities and the connections between them.
+
+---
+
+# GRAPHRAG
+
+GraphRAG combines:
+
+* Knowledge Graphs
+* Vector Search
+* LLMs
+
+Workflow
+
+```text
+User Question
+
+↓
+
+Entity Detection
+
+↓
+
+Knowledge Graph
+
+↓
+
+Related Documents
+
+↓
+
+LLM
+
+↓
+
+Answer
+```
+
+---
+
+## Benefits
+
+* Better reasoning
+* Multi-hop question answering
+* Reduced hallucinations
+* Explainable retrieval
+
+---
+
+# GRAPH DATABASES
+
+Popular choices:
+
+* Neo4j
+* Amazon Neptune
+* Azure Cosmos DB (Gremlin API)
+
+---
+
+# 📚 PART 7 — MINI PROJECT
+
+# ENTERPRISE KNOWLEDGE ASSISTANT
+
+## Features
+
+* Upload company documents.
+* Build Knowledge Graph.
+* Store embeddings.
+* Semantic search.
+* Multi-hop reasoning.
+* Explain answer sources.
+* AI chat interface.
+
+---
+
+## Suggested Tech Stack
+
+* Python
+* FastAPI
+* Neo4j
+* ChromaDB
+* LangGraph
+* Docker
+* Streamlit
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. Why does LRU Cache use a Doubly Linked List?
+
+**Answer:**
+
+A Doubly Linked List allows nodes to be removed and moved to the front in **O(1)** time, which is essential for maintaining recently used items efficiently.
+
+---
+
+### Q2. Difference between LRU and LFU?
+
+**Answer:**
+
+LRU removes the least recently accessed item, while LFU removes the least frequently accessed item.
+
+---
+
+### Q3. What is a Skip List?
+
+**Answer:**
+
+A probabilistic data structure that provides average **O(log n)** search, insertion, and deletion without requiring tree rotations.
+
+---
+
+### Q4. What is GraphRAG?
+
+**Answer:**
+
+GraphRAG combines knowledge graphs with vector retrieval and LLMs to improve reasoning, reduce hallucinations, and answer complex multi-hop questions.
+
+---
+
+### Q5. Why use Knowledge Graphs?
+
+**Answer:**
+
+They explicitly model relationships between entities, enabling AI systems to answer relationship-based questions more accurately.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Explain LRU Cache.
+2. Difference between LRU and LFU.
+3. What is a Skip List?
+4. Explain GraphRAG.
+5. Why are Knowledge Graphs useful?
+
+---
+
+## Coding
+
+1. Implement an LRU Cache.
+2. Solve Copy List with Random Pointer.
+3. Design an LFU Cache.
+4. Draw a GraphRAG architecture.
+5. Design the Enterprise Knowledge Assistant.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ Advanced Hashing
+* ✅ Bloom Filters
+* ✅ Binary Search Patterns
+* ✅ Prefix Sum
+* ✅ Dynamic Programming
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic            | Status |
+| ---------------- | ------ |
+| Python           | ✅      |
+| OOP              | ✅      |
+| Core DSA         | ✅      |
+| Advanced DSA     | ✅      |
+| LRU Cache        | ✅      |
+| LFU Cache        | ✅      |
+| Skip Lists       | ✅      |
+| GraphRAG         | ✅      |
+| Knowledge Graphs | ✅      |
+| Mini Project     | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Implement an **LRU Cache**.
+* ✅ Understand **LFU Cache** design.
+* ✅ Learn **Skip Lists**.
+* ✅ Study **GraphRAG** and **Knowledge Graphs**.
+* ✅ Design the **Enterprise Knowledge Assistant**.
+* ✅ Push today's work to GitHub:
+
+```text
+Microsoft-Day-39
+```
+
+---
+
+# 🏆 MICROSOFT INTERVIEW CHALLENGE
+
+Implement an **LRU Cache** supporting:
+
+* `get(key)`
+* `put(key, value)`
+
+Both operations must run in **O(1)** time.
+
+Then explain:
+
+1. Why is a **HashMap + Doubly Linked List** the ideal combination?
+2. What happens if only a HashMap is used?
+3. Compare **LRU** and **LFU** for a web browser cache.
+
+---
+
+# 📚 EXTRA LEETCODE PRACTICE (Microsoft Focus)
+
+| Difficulty | Problem                              |
+| ---------- | ------------------------------------ |
+| Medium     | 146. LRU Cache                       |
+| Medium     | 138. Copy List with Random Pointer   |
+| Hard       | 460. LFU Cache                       |
+| Medium     | 19. Remove Nth Node From End of List |
+| Medium     | 143. Reorder List                    |
+
+---
+
+# 📈 JOURNEY STATUS
+
+**Completed:** **Day 39 / 150 (26%)**
+
+## 🔥 Weekly Goal
+
+By the end of this week, you should be able to:
+
+* Solve **Microsoft Medium** DSA problems within **25–30 minutes**.
+* Explain your solution, complexity, and trade-offs clearly.
+* Design a production-ready AI system using **RAG, GraphRAG, AI Agents, and Knowledge Graphs**.
+
+## 🔜 Tomorrow (Day 40)
+
+You will learn:
+
+* **Advanced Bit Manipulation**
+* Bitmask Optimization
+* XOR Tricks
+* Gray Code
+* Trie + Bit Manipulation
+* Maximum XOR Problems
+* **AI Engineering:** Multimodal AI (Text + Image + Audio + Video), Vision-Language Models (VLMs), and building an AI visual assistant similar to Microsoft Copilot Vision.
