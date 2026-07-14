@@ -1,0 +1,650 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 42 / 150
+
+## **Phase 2 – Advanced String Algorithms + AI Video Understanding**
+
+### **Theme: Suffix Arrays + Suffix Trees + Manacher's Algorithm + Aho-Corasick + Video RAG**
+
+> **Today's Goal:** Master advanced string algorithms that power search engines, DNA analysis, and IDEs. On the AI side, learn how systems like **Microsoft Copilot, YouTube AI, and enterprise video assistants** analyze, index, and answer questions about long videos.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+## 📚 DSA
+
+* ✅ Suffix Arrays
+* ✅ Suffix Trees
+* ✅ Longest Common Prefix (LCP)
+* ✅ Manacher's Algorithm
+* ✅ Aho-Corasick Algorithm
+* ✅ Advanced Pattern Matching
+* ✅ Microsoft String Interview Questions
+
+## 🤖 AI Engineering
+
+* ✅ AI Video Understanding
+* ✅ Video Embeddings
+* ✅ Video RAG
+* ✅ Temporal Reasoning
+* ✅ Scene Detection
+* ✅ Multimodal Retrieval
+
+## 💻 Mini Project
+
+* ✅ AI Video Question Answering Assistant
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time        | Activity                  | Goal                      |
+| ----------- | ------------------------- | ------------------------- |
+| 7:00–8:30   | Suffix Arrays             | Fast String Search        |
+| 8:30–10:00  | Suffix Trees              | Advanced Pattern Matching |
+| 10:30–12:00 | Manacher's Algorithm      | Palindromes               |
+| 1:00–2:30   | Aho-Corasick              | Multi-pattern Search      |
+| 3:00–4:30   | Microsoft Coding Practice | LeetCode                  |
+| 5:00–6:30   | AI Video Understanding    | Video AI                  |
+| 7:00–8:30   | Mini Project              | Video Assistant           |
+| 8:30–10:00  | Revision + GitHub         | Practice                  |
+
+---
+
+# 📚 PART 1 — SUFFIX ARRAY
+
+## What is a Suffix?
+
+A suffix is a substring that starts at some index and continues to the end.
+
+Example:
+
+```text
+String = "banana"
+
+Suffixes:
+
+banana
+
+anana
+
+nana
+
+ana
+
+na
+
+a
+```
+
+---
+
+## Suffix Array
+
+Sort all suffixes lexicographically.
+
+```text
+a
+
+ana
+
+anana
+
+banana
+
+na
+
+nana
+```
+
+Store only their starting indices.
+
+Applications:
+
+* Fast substring search
+* Text indexing
+* Search engines
+* DNA sequence matching
+
+---
+
+## Complexity
+
+* Construction: O(n log n) (basic)
+* Searching: O(m log n)
+
+where:
+
+* n = string length
+* m = pattern length
+
+---
+
+# 📚 PART 2 — SUFFIX TREE
+
+A compressed trie containing every suffix of a string.
+
+Example:
+
+```text
+banana
+
+↓
+
+Compressed Tree
+
+↓
+
+Search "ana"
+
+↓
+
+Found quickly
+```
+
+---
+
+## Applications
+
+* Genome sequencing
+* Plagiarism detection
+* Auto-complete
+* Bioinformatics
+
+---
+
+## Difference
+
+| Suffix Array               | Suffix Tree             |
+| -------------------------- | ----------------------- |
+| Lower memory               | Higher memory           |
+| Easier to implement        | More complex            |
+| Good practical performance | Faster for many queries |
+
+---
+
+# 📚 PART 3 — LONGEST COMMON PREFIX (LCP)
+
+The LCP array stores the common prefix length between adjacent suffixes.
+
+Example:
+
+```text
+banana
+
+Sorted suffixes
+
+↓
+
+a
+
+ana
+
+anana
+
+banana
+
+na
+
+nana
+```
+
+LCP values:
+
+```text
+0
+
+1
+
+3
+
+0
+
+0
+
+2
+```
+
+---
+
+## Why Important?
+
+Used for:
+
+* Duplicate substring detection
+* Longest repeated substring
+* Compression algorithms
+
+---
+
+# 📚 PART 4 — MANACHER'S ALGORITHM
+
+Problem:
+
+Find the **Longest Palindromic Substring**.
+
+Naive:
+
+```text
+O(n²)
+```
+
+Manacher:
+
+```text
+O(n)
+```
+
+---
+
+Example
+
+```text
+abacaba
+```
+
+Longest palindrome:
+
+```text
+abacaba
+```
+
+---
+
+Applications
+
+* DNA analysis
+* Text processing
+* Bioinformatics
+* Search optimization
+
+---
+
+# 📚 PART 5 — AHO-CORASICK
+
+Need to search:
+
+```text
+Microsoft
+
+Azure
+
+Copilot
+
+GitHub
+```
+
+inside one document.
+
+Instead of searching separately:
+
+Build one automaton.
+
+Search all patterns simultaneously.
+
+---
+
+## Complexity
+
+Search:
+
+```text
+O(Text + Patterns)
+```
+
+---
+
+Applications
+
+* Antivirus software
+* Spam filtering
+* Intrusion detection
+* Search engines
+
+---
+
+# 📚 PART 6 — MICROSOFT STRING PATTERNS
+
+Frequently Asked
+
+* Longest Duplicate Substring
+* Minimum Window Substring
+* Word Search II
+* Stream Checker
+* Longest Palindromic Substring
+* Word Break
+
+---
+
+# 📚 PART 7 — AI ENGINEERING
+
+# AI VIDEO UNDERSTANDING
+
+Videos contain:
+
+* Frames
+* Audio
+* Text (subtitles)
+* Temporal information
+
+Modern AI combines all of them.
+
+---
+
+# VIDEO PIPELINE
+
+```text
+Video
+
+↓
+
+Frame Extraction
+
+↓
+
+Speech-to-Text
+
+↓
+
+OCR
+
+↓
+
+Image Embeddings
+
+↓
+
+Vector Database
+
+↓
+
+LLM
+
+↓
+
+Answer
+```
+
+---
+
+# VIDEO EMBEDDINGS
+
+Instead of storing raw video,
+
+store vector representations.
+
+Applications:
+
+* Video search
+* Recommendation
+* Duplicate detection
+
+---
+
+# VIDEO RAG
+
+Question
+
+```text
+What did the lecturer explain about Binary Trees?
+```
+
+Pipeline
+
+```text
+Question
+
+↓
+
+Retriever
+
+↓
+
+Relevant Video Segments
+
+↓
+
+LLM
+
+↓
+
+Answer
+```
+
+---
+
+# TEMPORAL REASONING
+
+The AI understands:
+
+* Before
+* After
+* During
+* Sequence of events
+
+Example
+
+```text
+Scene 1
+
+↓
+
+Scene 2
+
+↓
+
+Scene 3
+```
+
+Question:
+
+"What happened after Scene 1?"
+
+The model reasons using time.
+
+---
+
+# SCENE DETECTION
+
+Long videos are divided into meaningful segments.
+
+Applications:
+
+* Sports highlights
+* Movie chapters
+* Lecture indexing
+
+---
+
+# 📚 PART 8 — MINI PROJECT
+
+# AI VIDEO QUESTION ANSWERING ASSISTANT
+
+## Features
+
+* Upload video
+* Extract audio
+* Generate transcript
+* OCR from frames
+* Scene detection
+* Semantic search
+* Ask questions about video
+* Timestamped answers
+
+---
+
+## Suggested Tech Stack
+
+* Python
+* OpenCV
+* Whisper
+* FFmpeg
+* LangChain
+* ChromaDB
+* FastAPI
+* Streamlit
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. What is a Suffix Array?
+
+**Answer:**
+
+A sorted array of all suffixes of a string, enabling efficient substring searching and text indexing.
+
+---
+
+### Q2. Difference between Suffix Tree and Suffix Array?
+
+**Answer:**
+
+Suffix Trees support faster queries but require more memory, while Suffix Arrays are simpler and more memory-efficient.
+
+---
+
+### Q3. Why is Manacher's Algorithm important?
+
+**Answer:**
+
+It finds the longest palindromic substring in linear time, improving over the quadratic brute-force approach.
+
+---
+
+### Q4. What is Aho-Corasick?
+
+**Answer:**
+
+A multi-pattern string matching algorithm that builds a trie with failure links to search many patterns simultaneously.
+
+---
+
+### Q5. What is Video RAG?
+
+**Answer:**
+
+Video RAG retrieves relevant video segments using embeddings and provides accurate answers grounded in the video's content.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Explain Suffix Arrays.
+2. Difference between Suffix Tree and Trie.
+3. Why use the LCP array?
+4. Explain Manacher's Algorithm.
+5. What is Video RAG?
+
+---
+
+## Coding
+
+1. Build a simple Suffix Array.
+2. Solve Longest Palindromic Substring.
+3. Implement a Trie for multiple words.
+4. Design a Video RAG architecture.
+5. Design the AI Video Assistant.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ Greedy Algorithms
+* ✅ Huffman Coding
+* ✅ Voice AI
+* ✅ Bit Manipulation
+* ✅ GraphRAG
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic                  | Status |
+| ---------------------- | ------ |
+| Python                 | ✅      |
+| OOP                    | ✅      |
+| Core DSA               | ✅      |
+| Advanced DSA           | ✅      |
+| Suffix Arrays          | ✅      |
+| Suffix Trees           | ✅      |
+| LCP                    | ✅      |
+| Manacher's Algorithm   | ✅      |
+| Aho-Corasick           | ✅      |
+| Video RAG              | ✅      |
+| AI Video Understanding | ✅      |
+| Mini Project           | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Understand Suffix Arrays and LCP.
+* ✅ Learn the basics of Suffix Trees.
+* ✅ Study Manacher's Algorithm.
+* ✅ Learn Aho-Corasick for multi-pattern matching.
+* ✅ Design an AI Video Question Answering Assistant.
+* ✅ Push today's work to GitHub:
+
+```text
+Microsoft-Day-42
+```
+
+---
+
+# 🏆 MICROSOFT INTERVIEW CHALLENGE
+
+Implement a solution for **Longest Palindromic Substring**.
+
+Then compare:
+
+1. Brute Force
+2. Expand Around Center
+3. Dynamic Programming
+4. Manacher's Algorithm
+
+Explain the **time complexity**, **space complexity**, and **when each approach is appropriate**.
+
+---
+
+# 📚 EXTRA LEETCODE PRACTICE (Microsoft Focus)
+
+| Difficulty | Problem                           |
+| ---------- | --------------------------------- |
+| Medium     | 5. Longest Palindromic Substring  |
+| Medium     | 139. Word Break                   |
+| Hard       | 212. Word Search II               |
+| Hard       | 1044. Longest Duplicate Substring |
+| Hard       | 1032. Stream of Characters        |
+
+---
+
+# 📈 JOURNEY STATUS
+
+**Completed:** **Day 42 / 150 (28%)**
+
+## 🎯 Weekly Goal
+
+By the end of this week, you should be able to:
+
+* Solve **hard string algorithm** problems confidently.
+* Explain advanced data structures in interviews.
+* Design an **AI system** that understands text, images, audio, and video.
+* Build production-ready AI applications using modern retrieval techniques.
+
+## 🔜 Tomorrow (Day 43)
+
+You will learn:
+
+* **Advanced System Design – Distributed Systems**
+* Message Queues (Kafka, RabbitMQ)
+* Event-Driven Architecture
+* Microservices
+* API Gateway
+* Circuit Breaker Pattern
+* **AI Engineering:** LLM serving at scale (vLLM, TensorRT-LLM, batching, KV cache) and how Microsoft-scale AI systems serve millions of users.
