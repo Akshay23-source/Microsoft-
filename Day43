@@ -1,0 +1,703 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 43 / 150
+
+## **Phase 2 – Distributed Systems + Production AI Infrastructure**
+
+### **Theme: Microservices + Kafka + Event-Driven Architecture + API Gateway + LLM Serving at Scale**
+
+> **Today's Goal:** Today's topics are among the most frequently discussed in Microsoft Software Engineer interviews. You'll learn how services like **Microsoft Teams, Azure, Outlook, and Copilot** handle millions of requests every second. On the AI side, you'll understand how LLMs are deployed and served efficiently in production.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+## 📚 Software Engineering
+
+* ✅ Monolithic vs Microservices
+* ✅ Event-Driven Architecture
+* ✅ Apache Kafka
+* ✅ RabbitMQ
+* ✅ API Gateway
+* ✅ Circuit Breaker Pattern
+* ✅ Distributed Systems Basics
+
+## 🤖 AI Engineering
+
+* ✅ LLM Serving
+* ✅ vLLM
+* ✅ TensorRT-LLM
+* ✅ Continuous Batching
+* ✅ KV Cache
+* ✅ Model Parallelism
+* ✅ AI Inference Optimization
+
+## 💻 Mini Project
+
+* ✅ AI Customer Support Platform (Production Architecture)
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time        | Activity                      | Goal               |
+| ----------- | ----------------------------- | ------------------ |
+| 7:00–8:30   | Distributed Systems           | Fundamentals       |
+| 8:30–10:00  | Microservices                 | Architecture       |
+| 10:30–12:00 | Kafka & RabbitMQ              | Messaging          |
+| 1:00–2:30   | API Gateway & Circuit Breaker | Reliability        |
+| 3:00–4:30   | Microsoft System Design       | Interview Practice |
+| 5:00–6:30   | LLM Serving                   | AI Infrastructure  |
+| 7:00–8:30   | Mini Project                  | AI Platform        |
+| 8:30–10:00  | Revision + GitHub             | Practice           |
+
+---
+
+# 📚 PART 1 — MONOLITHIC VS MICROSERVICES
+
+## Monolithic Architecture
+
+Everything is inside one application.
+
+```text
+User
+
+↓
+
+Single Application
+
+↓
+
+Database
+```
+
+### Advantages
+
+* Easy to develop initially.
+* Simple deployment.
+* Good for small projects.
+
+### Disadvantages
+
+* Hard to scale.
+* One bug can affect the whole application.
+* Slower deployments.
+
+---
+
+## Microservices Architecture
+
+Split the application into independent services.
+
+```text
+User
+
+↓
+
+API Gateway
+
+↓
+
+Auth Service
+
+↓
+
+Order Service
+
+↓
+
+Payment Service
+
+↓
+
+Notification Service
+```
+
+Each service:
+
+* Has its own logic.
+* Can scale independently.
+* Can be deployed independently.
+
+---
+
+# 📚 PART 2 — EVENT-DRIVEN ARCHITECTURE
+
+Instead of calling services directly,
+
+services communicate using **events**.
+
+Example:
+
+Customer places an order.
+
+```text
+Order Created
+
+↓
+
+Kafka Topic
+
+↓
+
+Inventory Service
+
+↓
+
+Payment Service
+
+↓
+
+Notification Service
+```
+
+Each service reacts independently.
+
+---
+
+### Benefits
+
+* Loose coupling
+* Better scalability
+* Easier maintenance
+* Fault isolation
+
+---
+
+# 📚 PART 3 — APACHE KAFKA
+
+Kafka is a distributed event streaming platform.
+
+Example:
+
+```text
+Producer
+
+↓
+
+Kafka Topic
+
+↓
+
+Consumer
+```
+
+---
+
+## Components
+
+### Producer
+
+Sends messages.
+
+Example:
+
+```text
+Order Created
+```
+
+---
+
+### Topic
+
+Stores messages.
+
+---
+
+### Consumer
+
+Reads messages.
+
+Example:
+
+```text
+Inventory Service
+```
+
+---
+
+## Applications
+
+* Banking
+* Fraud Detection
+* Real-time Analytics
+* Microsoft Azure Event Streaming
+
+---
+
+# 📚 PART 4 — RABBITMQ
+
+RabbitMQ is a message broker.
+
+Unlike Kafka,
+
+messages are usually processed and acknowledged.
+
+Applications:
+
+* Email queues
+* Background jobs
+* Payment processing
+
+---
+
+## Kafka vs RabbitMQ
+
+| Kafka             | RabbitMQ         |
+| ----------------- | ---------------- |
+| Event Streaming   | Message Queue    |
+| High Throughput   | Flexible Routing |
+| Log-based storage | Queue-based      |
+| Analytics         | Task Processing  |
+
+---
+
+# 📚 PART 5 — API GATEWAY
+
+Instead of exposing every service directly:
+
+```text
+Client
+
+↓
+
+API Gateway
+
+↓
+
+Services
+```
+
+Responsibilities:
+
+* Authentication
+* Rate Limiting
+* Routing
+* Logging
+* Load Balancing
+
+---
+
+# 📚 PART 6 — CIRCUIT BREAKER
+
+Suppose:
+
+Payment Service fails.
+
+Without Circuit Breaker:
+
+```text
+Client
+
+↓
+
+Retry Forever
+
+↓
+
+Server Crash
+```
+
+With Circuit Breaker:
+
+```text
+Client
+
+↓
+
+Circuit Open
+
+↓
+
+Fallback Response
+```
+
+Benefits:
+
+* Prevents cascading failures.
+* Improves reliability.
+* Enables graceful recovery.
+
+---
+
+# 📚 PART 7 — AI ENGINEERING
+
+# LLM SERVING
+
+Training happens once.
+
+Inference happens millions of times.
+
+Serving focuses on making inference:
+
+* Fast
+* Cheap
+* Scalable
+
+---
+
+# CONTINUOUS BATCHING
+
+Instead of processing one request:
+
+```text
+Request1
+
+Request2
+
+Request3
+```
+
+Combine them:
+
+```text
+Batch
+
+↓
+
+GPU
+
+↓
+
+Responses
+```
+
+GPU utilization improves significantly.
+
+---
+
+# KV CACHE
+
+During generation,
+
+the model repeatedly uses previous tokens.
+
+Instead of recomputing:
+
+Store them in memory.
+
+Benefits:
+
+* Lower latency
+* Faster token generation
+
+---
+
+# vLLM
+
+An optimized inference engine.
+
+Advantages:
+
+* Continuous batching
+* Efficient KV cache management
+* High throughput
+
+Used for production LLM deployments.
+
+---
+
+# TensorRT-LLM
+
+NVIDIA optimization toolkit.
+
+Optimizes:
+
+* GPU kernels
+* Memory usage
+* Tensor execution
+
+Benefits:
+
+* Lower latency
+* Higher throughput
+
+---
+
+# MODEL PARALLELISM
+
+Suppose a model is too large for one GPU.
+
+Split it.
+
+```text
+GPU1
+
+↓
+
+Layer 1–20
+
+↓
+
+GPU2
+
+↓
+
+Layer 21–40
+
+↓
+
+GPU3
+
+↓
+
+Layer 41–60
+```
+
+---
+
+# PRODUCTION LLM PIPELINE
+
+```text
+User
+
+↓
+
+API Gateway
+
+↓
+
+Load Balancer
+
+↓
+
+LLM Server (vLLM)
+
+↓
+
+KV Cache
+
+↓
+
+GPU Cluster
+
+↓
+
+Response
+```
+
+---
+
+# 📚 PART 8 — MINI PROJECT
+
+# AI CUSTOMER SUPPORT PLATFORM (PRODUCTION)
+
+## Features
+
+* User Authentication
+* API Gateway
+* Kafka Event Bus
+* Ticket Service
+* AI Assistant
+* Redis Cache
+* PostgreSQL
+* Monitoring Dashboard
+
+---
+
+## Suggested Tech Stack
+
+* Python
+* FastAPI
+* Docker
+* Kubernetes
+* Kafka
+* Redis
+* PostgreSQL
+* vLLM
+* Prometheus
+* Grafana
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. Why choose Microservices over a Monolith?
+
+**Answer:**
+
+Microservices allow independent deployment, scaling, and maintenance of different parts of an application, making them suitable for large distributed systems.
+
+---
+
+### Q2. Difference between Kafka and RabbitMQ?
+
+**Answer:**
+
+Kafka is optimized for high-throughput event streaming and durable logs, while RabbitMQ focuses on reliable message delivery and task queues.
+
+---
+
+### Q3. What is an API Gateway?
+
+**Answer:**
+
+An API Gateway acts as a single entry point for clients, handling authentication, routing, rate limiting, logging, and request forwarding.
+
+---
+
+### Q4. What is a Circuit Breaker?
+
+**Answer:**
+
+A resilience pattern that temporarily stops requests to a failing service, preventing cascading failures and allowing recovery.
+
+---
+
+### Q5. Why is KV Cache important in LLM serving?
+
+**Answer:**
+
+It stores previously computed attention states, avoiding repeated computation and significantly reducing inference latency.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Monolith vs Microservices.
+2. Explain Event-Driven Architecture.
+3. Kafka vs RabbitMQ.
+4. What is Continuous Batching?
+5. Explain KV Cache.
+
+---
+
+## System Design
+
+1. Design a chat application.
+2. Design an order processing system using Kafka.
+3. Design an AI inference platform.
+4. Draw a Microservices architecture.
+5. Design an API Gateway.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ Suffix Arrays
+* ✅ Manacher's Algorithm
+* ✅ GraphRAG
+* ✅ Voice AI
+* ✅ Greedy Algorithms
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic           | Status |
+| --------------- | ------ |
+| Python          | ✅      |
+| OOP             | ✅      |
+| DSA             | ✅      |
+| System Design   | ✅      |
+| Microservices   | ✅      |
+| Kafka           | ✅      |
+| RabbitMQ        | ✅      |
+| API Gateway     | ✅      |
+| Circuit Breaker | ✅      |
+| LLM Serving     | ✅      |
+| vLLM            | ✅      |
+| KV Cache        | ✅      |
+| Mini Project    | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Compare Monolith and Microservices.
+* ✅ Understand Kafka and RabbitMQ.
+* ✅ Learn API Gateway and Circuit Breaker patterns.
+* ✅ Study vLLM, KV Cache, and Continuous Batching.
+* ✅ Design a production-ready AI Customer Support Platform.
+* ✅ Push today's work to GitHub:
+
+```text
+Microsoft-Day-43
+```
+
+---
+
+# 🏆 MICROSOFT SYSTEM DESIGN CHALLENGE
+
+Design a **real-time chat application** (similar to Microsoft Teams).
+
+Your design should include:
+
+1. API Gateway
+2. Authentication Service
+3. Chat Service
+4. Notification Service
+5. Kafka for message streaming
+6. Redis for caching
+7. PostgreSQL for persistence
+8. WebSocket connections
+9. Load Balancer
+10. Monitoring and logging
+
+Explain:
+
+* How messages are delivered in real time.
+* How the system scales to **10 million concurrent users**.
+* What happens if one chat server fails.
+
+---
+
+# 📚 EXTRA PRACTICE (Microsoft Focus)
+
+### LeetCode
+
+| Difficulty | Problem                         |
+| ---------- | ------------------------------- |
+| Medium     | 355. Design Twitter             |
+| Medium     | 981. Time Based Key-Value Store |
+| Medium     | 146. LRU Cache (Revision)       |
+| Hard       | 432. All O`one Data Structure   |
+| Hard       | 460. LFU Cache (Revision)       |
+
+### System Design
+
+Practice designing:
+
+* URL Shortener
+* Notification System
+* Chat Application
+* News Feed
+* Ride Sharing Backend
+
+---
+
+# 📈 JOURNEY STATUS
+
+**Completed:** **Day 43 / 150 (28.7%)**
+
+## 🧠 This Week's Achievement
+
+By now you have covered:
+
+* ✅ Advanced DSA
+* ✅ System Design Fundamentals
+* ✅ Distributed Systems
+* ✅ AI Agents
+* ✅ RAG & GraphRAG
+* ✅ Voice AI
+* ✅ Video AI
+* ✅ Production AI Infrastructure
+
+This combination closely matches the skills expected for modern **Microsoft Software Engineer** and **AI Engineer** roles.
+
+## 🔜 Tomorrow (Day 44)
+
+You will learn:
+
+* **Operating Systems Interview Masterclass**
+* Processes vs Threads
+* Synchronization
+* Deadlocks
+* Memory Management
+* Virtual Memory
+* Page Replacement Algorithms
+* **AI Engineering:** AI Observability, Monitoring, Tracing, Cost Optimization, and Production Incident Response for LLM applications.
