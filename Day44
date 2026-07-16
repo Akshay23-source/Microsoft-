@@ -1,0 +1,676 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 44 / 150
+
+## **Phase 2 – Operating Systems Interview Masterclass + AI Observability**
+
+### **Theme: Processes, Threads, Synchronization, Deadlocks, Virtual Memory + Production AI Monitoring**
+
+> **Today's Goal:** Operating Systems is one of the highest-weight interview subjects at Microsoft. Almost every SWE interview includes OS concepts. On the AI side, you'll learn how production AI systems are monitored, debugged, and optimized after deployment.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+## 📚 Operating Systems
+
+* ✅ Processes vs Threads
+* ✅ Process Scheduling
+* ✅ Context Switching
+* ✅ Synchronization
+* ✅ Mutex & Semaphore
+* ✅ Deadlocks
+* ✅ Virtual Memory
+* ✅ Paging & Page Replacement
+* ✅ Memory Management
+* ✅ Microsoft OS Interview Questions
+
+## 🤖 AI Engineering
+
+* ✅ AI Observability
+* ✅ Tracing LLM Requests
+* ✅ AI Monitoring
+* ✅ Prompt Versioning
+* ✅ Cost Optimization
+* ✅ Incident Response
+* ✅ AI Production Dashboards
+
+## 💻 Mini Project
+
+* ✅ AI Monitoring Dashboard
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time        | Activity               | Goal                 |
+| ----------- | ---------------------- | -------------------- |
+| 7:00–8:30   | Processes & Threads    | OS Basics            |
+| 8:30–10:00  | Synchronization        | Concurrency          |
+| 10:30–12:00 | Deadlocks              | Resource Management  |
+| 1:00–2:30   | Memory Management      | Virtual Memory       |
+| 3:00–4:30   | Microsoft OS Questions | Interview Prep       |
+| 5:00–6:30   | AI Observability       | Production AI        |
+| 7:00–8:30   | Mini Project           | Monitoring Dashboard |
+| 8:30–10:00  | Revision + GitHub      | Practice             |
+
+---
+
+# 📚 PART 1 — PROCESS VS THREAD
+
+## Process
+
+A process is an independent program in execution.
+
+Example:
+
+```text
+Chrome Browser
+VS Code
+Spotify
+```
+
+Each has:
+
+* Separate memory
+* Separate resources
+* Separate process ID (PID)
+
+---
+
+## Thread
+
+A thread is the smallest unit of execution inside a process.
+
+Example:
+
+Chrome
+
+```text
+Chrome Process
+
+├── UI Thread
+
+├── Rendering Thread
+
+├── Network Thread
+
+└── GPU Thread
+```
+
+Threads share:
+
+* Memory
+* Files
+* Variables
+
+---
+
+## Difference
+
+| Process             | Thread                |
+| ------------------- | --------------------- |
+| Independent         | Part of a process     |
+| Separate memory     | Shared memory         |
+| Expensive creation  | Lightweight           |
+| Slow context switch | Faster context switch |
+
+---
+
+# 📚 PART 2 — PROCESS SCHEDULING
+
+The CPU can execute only one thread per core at a time.
+
+The scheduler decides:
+
+* Which process runs next
+* For how long
+
+Algorithms:
+
+* FCFS
+* SJF
+* Round Robin
+* Priority Scheduling
+
+---
+
+## Round Robin
+
+Every process gets:
+
+```text
+Time Quantum
+
+↓
+
+Execute
+
+↓
+
+Next Process
+```
+
+Advantages:
+
+* Fair
+* Responsive
+
+---
+
+# 📚 PART 3 — CONTEXT SWITCHING
+
+Example:
+
+```text
+Process A Running
+
+↓
+
+Interrupt
+
+↓
+
+Save Registers
+
+↓
+
+Load Process B
+
+↓
+
+Resume
+```
+
+This is called a **Context Switch**.
+
+Cost:
+
+* CPU cycles
+* Cache misses
+
+Too many context switches reduce performance.
+
+---
+
+# 📚 PART 4 — SYNCHRONIZATION
+
+Problem:
+
+Two threads update the same variable.
+
+```python
+counter = counter + 1
+```
+
+Without synchronization:
+
+Race Condition occurs.
+
+---
+
+## Mutex
+
+Only one thread enters the critical section.
+
+```text
+Thread A
+
+↓
+
+LOCK
+
+↓
+
+Critical Section
+
+↓
+
+UNLOCK
+
+↓
+
+Thread B
+```
+
+---
+
+## Semaphore
+
+Allows multiple threads simultaneously.
+
+Example:
+
+Parking lot:
+
+```text
+Capacity = 5
+```
+
+Only five cars can enter.
+
+---
+
+# 📚 PART 5 — DEADLOCK
+
+Four Conditions:
+
+1. Mutual Exclusion
+2. Hold and Wait
+3. No Preemption
+4. Circular Wait
+
+---
+
+Example
+
+```text
+Thread A
+
+Needs Resource B
+
+↓
+
+Thread B
+
+Needs Resource A
+```
+
+Nobody proceeds.
+
+Deadlock.
+
+---
+
+## Prevention
+
+* Resource ordering
+* Timeout
+* Deadlock detection
+* Banker's Algorithm
+
+---
+
+# 📚 PART 6 — VIRTUAL MEMORY
+
+Programs think they have huge memory.
+
+Reality:
+
+OS maps virtual addresses to physical RAM.
+
+```text
+Program
+
+↓
+
+Virtual Address
+
+↓
+
+Page Table
+
+↓
+
+Physical Memory
+```
+
+Benefits:
+
+* Isolation
+* Security
+* Efficient memory usage
+
+---
+
+# PAGING
+
+Memory divided into:
+
+* Pages
+* Frames
+
+OS maps:
+
+```text
+Page
+
+↓
+
+Frame
+```
+
+---
+
+# PAGE REPLACEMENT
+
+When RAM is full,
+
+choose a page to remove.
+
+Algorithms:
+
+* FIFO
+* LRU
+* Optimal
+
+---
+
+# 📚 PART 7 — AI ENGINEERING
+
+# AI OBSERVABILITY
+
+Traditional monitoring:
+
+* CPU
+* RAM
+* Network
+
+AI monitoring also tracks:
+
+* Prompt quality
+* Hallucination rate
+* Token usage
+* Retrieval accuracy
+* Latency
+
+---
+
+# TRACING
+
+Every AI request should be traceable.
+
+```text
+User
+
+↓
+
+Prompt
+
+↓
+
+Retriever
+
+↓
+
+LLM
+
+↓
+
+Tool Calls
+
+↓
+
+Final Response
+```
+
+If something fails,
+
+developers know exactly where.
+
+---
+
+# MONITORING METRICS
+
+Track:
+
+* Response Time
+* Token Count
+* GPU Usage
+* Error Rate
+* Cost per Request
+* User Satisfaction
+
+---
+
+# COST OPTIMIZATION
+
+Reduce cost by:
+
+* Prompt compression
+* Response caching
+* Smaller models when possible
+* Batch inference
+* Efficient retrieval
+
+---
+
+# INCIDENT RESPONSE
+
+Suppose hallucinations suddenly increase.
+
+Workflow:
+
+```text
+Alert
+
+↓
+
+Investigate
+
+↓
+
+Rollback Prompt
+
+↓
+
+Restore Stable Version
+
+↓
+
+Monitor
+```
+
+---
+
+# 📚 PART 8 — MINI PROJECT
+
+# AI MONITORING DASHBOARD
+
+## Features
+
+* Track token usage
+* Prompt latency
+* LLM response quality
+* Error logs
+* Cost analytics
+* GPU utilization
+* User feedback
+
+---
+
+## Suggested Tech Stack
+
+* FastAPI
+* Python
+* Prometheus
+* Grafana
+* LangSmith
+* OpenTelemetry
+* Docker
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. Process vs Thread?
+
+**Answer:**
+
+A process has its own memory space, while threads within the same process share memory and resources.
+
+---
+
+### Q2. What is a Race Condition?
+
+**Answer:**
+
+A race condition occurs when multiple threads access shared data simultaneously without proper synchronization, producing unpredictable results.
+
+---
+
+### Q3. Difference between Mutex and Semaphore?
+
+**Answer:**
+
+A mutex allows only one thread into a critical section, while a semaphore can allow multiple threads based on its count.
+
+---
+
+### Q4. What are the four necessary conditions for a deadlock?
+
+**Answer:**
+
+Mutual Exclusion, Hold and Wait, No Preemption, and Circular Wait.
+
+---
+
+### Q5. Why is AI Observability important?
+
+**Answer:**
+
+It helps detect latency, hallucinations, failures, cost spikes, and quality issues before they significantly affect users.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Explain Process vs Thread.
+2. What is Context Switching?
+3. Difference between Mutex and Semaphore.
+4. Explain Deadlock.
+5. What is Virtual Memory?
+6. What is AI Observability?
+
+---
+
+## Coding / Design
+
+1. Producer–Consumer Problem.
+2. Reader–Writer Problem.
+3. Dining Philosophers Problem.
+4. Design an AI Monitoring Dashboard.
+5. Draw an LLM tracing architecture.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ Distributed Systems
+* ✅ Kafka
+* ✅ API Gateway
+* ✅ LLM Serving
+* ✅ Greedy Algorithms
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic               | Status |
+| ------------------- | ------ |
+| Python              | ✅      |
+| OOP                 | ✅      |
+| DSA                 | ✅      |
+| Operating Systems   | ✅      |
+| Processes & Threads | ✅      |
+| Synchronization     | ✅      |
+| Deadlocks           | ✅      |
+| Virtual Memory      | ✅      |
+| AI Observability    | ✅      |
+| Monitoring          | ✅      |
+| Mini Project        | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Explain Process vs Thread with examples.
+* ✅ Understand Mutex, Semaphore, and Deadlocks.
+* ✅ Learn Virtual Memory and Page Replacement.
+* ✅ Study AI Observability and Production Monitoring.
+* ✅ Design the AI Monitoring Dashboard.
+* ✅ Push today's work to GitHub:
+
+```text
+Microsoft-Day-44
+```
+
+---
+
+# 🏆 MICROSOFT INTERVIEW CHALLENGE
+
+Implement the **Producer–Consumer Problem** using **Semaphores**.
+
+Then explain:
+
+1. Why is synchronization required?
+2. What happens if semaphores are removed?
+3. Compare Mutex and Semaphore in this scenario.
+4. How would this apply to a real-world message queue like Kafka?
+
+---
+
+# 📚 EXTRA LEETCODE & INTERVIEW PRACTICE
+
+| Type   | Problem                        |
+| ------ | ------------------------------ |
+| OS     | Producer–Consumer              |
+| OS     | Reader–Writer                  |
+| OS     | Dining Philosophers            |
+| Medium | 1114. Print in Order           |
+| Medium | 1115. Print FooBar Alternately |
+
+---
+
+# 🌐 TODAY'S EXTERNAL RESOURCES
+
+### 📖 Operating Systems
+
+* **Operating Systems: Three Easy Pieces (OSTEP)** – Chapters on Processes, Threads, and Virtual Memory
+* **Neso Academy (YouTube)** – Operating Systems Playlist
+* **Gate Smashers (YouTube)** – Synchronization & Deadlocks
+
+### 🤖 AI Engineering
+
+* **OpenTelemetry Documentation** – Distributed tracing
+* **Prometheus Documentation** – Metrics collection
+* **Grafana Documentation** – Dashboards
+* **LangSmith Documentation** – LLM tracing and evaluation
+
+---
+
+# 📈 JOURNEY STATUS
+
+**Completed:** **Day 44 / 150 (29.3%)**
+
+## 🎯 Current Skill Level
+
+You now have strong foundations in:
+
+* ✅ Advanced DSA
+* ✅ Operating Systems
+* ✅ Distributed Systems
+* ✅ System Design
+* ✅ AI Agents
+* ✅ RAG & GraphRAG
+* ✅ Production AI Infrastructure
+* ✅ AI Monitoring & Observability
+
+This aligns well with the knowledge expected for **Microsoft Software Engineer** interviews and modern **AI Engineering** roles.
+
+## 🔜 Tomorrow (Day 45)
+
+You'll learn:
+
+* **Computer Networks Interview Masterclass**
+* TCP vs UDP (Deep Dive)
+* HTTP/1.1, HTTP/2, HTTP/3
+* TLS/SSL Handshake
+* DNS Resolution
+* Load Balancing at Network Level
+* CDN Architecture
+* **AI Engineering:** AI Deployment with Docker, Kubernetes, Azure AI, and CI/CD pipelines for enterprise-scale AI systems.
