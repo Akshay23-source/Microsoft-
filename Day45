@@ -1,0 +1,690 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 45 / 150
+
+## **Phase 2 – Computer Networks Masterclass + AI Deployment**
+
+### **Theme: TCP/IP + HTTP + TLS + DNS + CDN + Docker + Kubernetes + Azure AI**
+
+> **Today's Goal:** Computer Networks is one of the most frequently tested subjects in Microsoft SWE interviews. On the AI side, you'll learn how enterprise AI systems are packaged, deployed, scaled, and maintained using Docker, Kubernetes, Azure AI, and CI/CD.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+## 📚 Computer Networks
+
+* ✅ OSI Model & TCP/IP Model
+* ✅ TCP vs UDP
+* ✅ TCP Three-Way Handshake
+* ✅ HTTP/1.1 vs HTTP/2 vs HTTP/3
+* ✅ HTTPS & TLS/SSL Handshake
+* ✅ DNS Resolution
+* ✅ CDN Architecture
+* ✅ Load Balancers
+
+## 🤖 AI Engineering
+
+* ✅ Docker
+* ✅ Kubernetes
+* ✅ Azure AI Deployment
+* ✅ CI/CD Pipelines
+* ✅ Model Versioning
+* ✅ Blue-Green Deployment
+* ✅ Canary Deployment
+
+## 💻 Mini Project
+
+* ✅ Deploy an Enterprise AI Chatbot
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time        | Activity                    | Goal                    |
+| ----------- | --------------------------- | ----------------------- |
+| 7:00–8:30   | OSI & TCP/IP                | Networking Basics       |
+| 8:30–10:00  | TCP vs UDP                  | Reliable Communication  |
+| 10:30–12:00 | HTTP & HTTPS                | Web Communication       |
+| 1:00–2:30   | DNS + CDN                   | Internet Infrastructure |
+| 3:00–4:30   | Microsoft Network Questions | Interview Prep          |
+| 5:00–6:30   | Docker & Kubernetes         | AI Deployment           |
+| 7:00–8:30   | Mini Project                | Deploy AI Chatbot       |
+| 8:30–10:00  | Revision + GitHub           | Practice                |
+
+---
+
+# 📚 PART 1 — OSI MODEL
+
+The OSI Model explains how data travels across a network.
+
+| Layer           | Function                | Example      |
+| --------------- | ----------------------- | ------------ |
+| 7. Application  | User services           | HTTP, FTP    |
+| 6. Presentation | Encryption, Compression | SSL/TLS      |
+| 5. Session      | Session management      | API Sessions |
+| 4. Transport    | Reliable delivery       | TCP, UDP     |
+| 3. Network      | Routing                 | IP           |
+| 2. Data Link    | MAC Address             | Ethernet     |
+| 1. Physical     | Electrical signals      | Fiber, Wi-Fi |
+
+---
+
+## TCP/IP MODEL
+
+| Layer          | Protocols      |
+| -------------- | -------------- |
+| Application    | HTTP, FTP, DNS |
+| Transport      | TCP, UDP       |
+| Internet       | IP             |
+| Network Access | Ethernet       |
+
+---
+
+# 📚 PART 2 — TCP VS UDP
+
+## TCP
+
+Features:
+
+* Reliable
+* Ordered delivery
+* Error checking
+* Retransmission
+
+Used in:
+
+* Web Browsing
+* Email
+* Banking
+* File Transfer
+
+---
+
+## TCP Three-Way Handshake
+
+```text
+Client          Server
+
+SYN -------->
+
+      <-------- SYN + ACK
+
+ACK -------->
+```
+
+Connection established.
+
+---
+
+## UDP
+
+Features:
+
+* Faster
+* No connection
+* No guarantee
+* Low latency
+
+Used in:
+
+* Video Calls
+* Gaming
+* Live Streaming
+* DNS Queries
+
+---
+
+## TCP vs UDP
+
+| TCP                 | UDP            |
+| ------------------- | -------------- |
+| Reliable            | Faster         |
+| Connection-oriented | Connectionless |
+| Ordered             | Unordered      |
+| Higher overhead     | Lower overhead |
+
+---
+
+# 📚 PART 3 — HTTP
+
+## HTTP Request
+
+```text
+Browser
+
+↓
+
+GET /index.html
+
+↓
+
+Server
+```
+
+Response
+
+```text
+200 OK
+```
+
+---
+
+## HTTP Versions
+
+### HTTP/1.1
+
+* One request per connection
+* Head-of-line blocking
+
+### HTTP/2
+
+* Multiplexing
+* Header Compression
+* Faster
+
+### HTTP/3
+
+Uses **QUIC** over UDP.
+
+Benefits:
+
+* Faster connection setup
+* Better mobile performance
+
+---
+
+# 📚 PART 4 — HTTPS & TLS
+
+HTTPS = HTTP + TLS
+
+---
+
+## TLS Handshake
+
+```text
+Client
+
+↓
+
+Client Hello
+
+↓
+
+Server Hello
+
+↓
+
+Certificate
+
+↓
+
+Key Exchange
+
+↓
+
+Encrypted Communication
+```
+
+---
+
+Benefits
+
+* Encryption
+* Authentication
+* Integrity
+
+---
+
+# 📚 PART 5 — DNS
+
+When user types:
+
+```text
+www.microsoft.com
+```
+
+DNS translates it into an IP address.
+
+---
+
+## DNS Flow
+
+```text
+Browser
+
+↓
+
+Local DNS
+
+↓
+
+Root Server
+
+↓
+
+TLD Server
+
+↓
+
+Authoritative DNS
+
+↓
+
+IP Address
+```
+
+---
+
+# 📚 PART 6 — CDN
+
+Without CDN
+
+```text
+India
+
+↓
+
+USA Server
+```
+
+High latency.
+
+---
+
+With CDN
+
+```text
+India
+
+↓
+
+Nearest Edge Server
+
+↓
+
+Fast Response
+```
+
+Popular CDNs:
+
+* Azure CDN
+* Cloudflare
+* Akamai
+
+---
+
+# 📚 PART 7 — LOAD BALANCER
+
+```text
+Users
+
+↓
+
+Load Balancer
+
+↓
+
+Server 1
+
+Server 2
+
+Server 3
+```
+
+Responsibilities:
+
+* Distribute traffic
+* Improve availability
+* Prevent overload
+
+Algorithms:
+
+* Round Robin
+* Least Connections
+* IP Hash
+
+---
+
+# 📚 PART 8 — AI ENGINEERING
+
+# DOCKER
+
+Docker packages an application and all its dependencies into a **container**.
+
+Benefits:
+
+* Runs consistently across environments
+* Easy deployment
+* Lightweight compared to virtual machines
+
+---
+
+# KUBERNETES
+
+Manages containers at scale.
+
+Features:
+
+* Auto Scaling
+* Self Healing
+* Load Balancing
+* Rolling Updates
+
+---
+
+# AZURE AI DEPLOYMENT
+
+Typical pipeline:
+
+```text
+Developer
+
+↓
+
+GitHub
+
+↓
+
+CI/CD
+
+↓
+
+Docker Image
+
+↓
+
+Azure Kubernetes Service (AKS)
+
+↓
+
+Azure AI Endpoint
+
+↓
+
+Users
+```
+
+---
+
+# MODEL VERSIONING
+
+Example:
+
+```text
+v1.0
+
+↓
+
+v1.1
+
+↓
+
+v2.0
+```
+
+Allows rollback if a deployment introduces bugs.
+
+---
+
+# BLUE-GREEN DEPLOYMENT
+
+```text
+Blue (Current)
+
+↓
+
+Green (New)
+
+↓
+
+Switch Traffic
+```
+
+Benefits:
+
+* Zero downtime
+* Easy rollback
+
+---
+
+# CANARY DEPLOYMENT
+
+Traffic split:
+
+```text
+5%
+
+↓
+
+20%
+
+↓
+
+50%
+
+↓
+
+100%
+```
+
+Monitor metrics before full rollout.
+
+---
+
+# 📚 PART 9 — MINI PROJECT
+
+# ENTERPRISE AI CHATBOT DEPLOYMENT
+
+## Features
+
+* Dockerized application
+* Kubernetes deployment
+* Azure AI endpoint
+* CI/CD pipeline
+* Monitoring
+* Auto scaling
+* Logging
+* Secure HTTPS
+
+---
+
+## Suggested Tech Stack
+
+* Python
+* FastAPI
+* Docker
+* Kubernetes
+* Azure AI
+* GitHub Actions
+* Prometheus
+* Grafana
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. Explain TCP Three-Way Handshake.
+
+**Answer:**
+
+The client sends a SYN, the server replies with SYN-ACK, and the client responds with ACK. This establishes a reliable connection and synchronizes sequence numbers.
+
+---
+
+### Q2. Why is HTTP/3 faster?
+
+**Answer:**
+
+HTTP/3 uses QUIC over UDP, reducing connection setup time and improving performance on unreliable networks.
+
+---
+
+### Q3. What is the purpose of TLS?
+
+**Answer:**
+
+TLS encrypts communication, authenticates the server, and ensures data integrity during transmission.
+
+---
+
+### Q4. What is a CDN?
+
+**Answer:**
+
+A Content Delivery Network stores cached content at edge locations close to users, reducing latency and improving load times.
+
+---
+
+### Q5. Why use Kubernetes for AI applications?
+
+**Answer:**
+
+Kubernetes automates deployment, scaling, failover, and management of AI services running in containers.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Compare the OSI and TCP/IP models.
+2. Explain TCP vs UDP.
+3. How does DNS resolution work?
+4. Difference between HTTP/2 and HTTP/3.
+5. Explain Docker and Kubernetes.
+6. What is Blue-Green Deployment?
+
+---
+
+## Coding / Design
+
+1. Draw the TCP Three-Way Handshake.
+2. Design a CDN architecture.
+3. Design a Kubernetes deployment for an AI chatbot.
+4. Create a CI/CD pipeline for a FastAPI application.
+5. Explain how to scale an AI service to millions of users.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ Operating Systems
+* ✅ Distributed Systems
+* ✅ Kafka
+* ✅ LLM Serving
+* ✅ AI Observability
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic             | Status |
+| ----------------- | ------ |
+| Python            | ✅      |
+| OOP               | ✅      |
+| DSA               | ✅      |
+| Operating Systems | ✅      |
+| Computer Networks | ✅      |
+| TCP/IP            | ✅      |
+| HTTP/HTTPS        | ✅      |
+| DNS               | ✅      |
+| CDN               | ✅      |
+| Docker            | ✅      |
+| Kubernetes        | ✅      |
+| Azure AI          | ✅      |
+| Mini Project      | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Explain the OSI and TCP/IP models.
+* ✅ Understand TCP, UDP, HTTP, HTTPS, DNS, and CDNs.
+* ✅ Learn Docker, Kubernetes, and Azure AI deployment.
+* ✅ Design an enterprise AI chatbot deployment architecture.
+* ✅ Push today's work to GitHub:
+
+```text
+Microsoft-Day-45
+```
+
+---
+
+# 🏆 MICROSOFT SYSTEM DESIGN CHALLENGE
+
+Design a **global AI chatbot platform** capable of serving **50 million daily users**.
+
+Your architecture should include:
+
+1. Global Load Balancers
+2. CDN
+3. API Gateway
+4. Authentication Service
+5. AI Inference Service
+6. Kubernetes Cluster
+7. Redis Cache
+8. PostgreSQL
+9. Monitoring (Prometheus + Grafana)
+10. Disaster Recovery
+
+Explain:
+
+* How requests are routed.
+* How the system scales during traffic spikes.
+* How deployments occur with zero downtime.
+* How user data is protected using HTTPS/TLS.
+
+---
+
+# 📚 EXTRA PRACTICE (Microsoft Focus)
+
+### LeetCode
+
+| Difficulty | Problem                                |
+| ---------- | -------------------------------------- |
+| Easy       | 933. Number of Recent Calls            |
+| Medium     | 353. Design Snake Game                 |
+| Medium     | 1396. Design Underground System        |
+| Hard       | 642. Design Search Autocomplete System |
+| Hard       | 1670. Design Front Middle Back Queue   |
+
+### Networking Practice
+
+* Draw the complete lifecycle of an HTTP request from typing a URL to rendering a webpage.
+* Compare HTTP/1.1, HTTP/2, and HTTP/3 with real-world use cases.
+
+---
+
+# 📈 JOURNEY STATUS
+
+**Completed:** **Day 45 / 150 (30%)**
+
+## 🏁 First Major Milestone Achieved
+
+You have now completed approximately **30%** of your Microsoft preparation roadmap, covering:
+
+* ✅ Core & Advanced DSA
+* ✅ Operating Systems
+* ✅ Computer Networks
+* ✅ Distributed Systems
+* ✅ System Design Foundations
+* ✅ AI Engineering Fundamentals
+* ✅ RAG, GraphRAG, AI Agents
+* ✅ Production AI Infrastructure
+* ✅ Deployment & Cloud Basics
+
+## 🔜 Tomorrow (Day 46)
+
+You'll learn:
+
+* **Database Systems Masterclass**
+* SQL Optimization
+* Indexing (B-Tree & Hash Indexes)
+* ACID Properties
+* Transactions & Isolation Levels
+* Normalization & Denormalization
+* CAP Theorem & Distributed Databases
+* **AI Engineering:** Vector Databases (FAISS, Milvus, Pinecone, Weaviate), hybrid search, and building a production-grade Retrieval-Augmented Generation (RAG) system.
