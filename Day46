@@ -1,0 +1,507 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 46 / 150
+
+## **Phase 2 – Database Systems Masterclass + Vector Databases & RAG**
+
+### **Theme: SQL Optimization + Transactions + Indexing + Vector Databases + Production RAG**
+
+> **Today's Goal:** Databases are a core topic in Microsoft SWE interviews. You'll learn how relational databases ensure consistency and how modern AI applications use vector databases to retrieve relevant information for LLMs.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+## 📚 Database Systems
+
+* ✅ DBMS Architecture
+* ✅ ACID Properties
+* ✅ Transactions
+* ✅ Concurrency Control
+* ✅ Isolation Levels
+* ✅ SQL Optimization
+* ✅ B-Tree & Hash Indexes
+* ✅ Normalization & Denormalization
+* ✅ CAP Theorem
+* ✅ Distributed Databases
+
+## 🤖 AI Engineering
+
+* ✅ Embeddings
+* ✅ Vector Databases
+* ✅ FAISS
+* ✅ Milvus
+* ✅ Pinecone
+* ✅ Weaviate
+* ✅ Hybrid Search
+* ✅ Production RAG Pipeline
+
+## 💻 Mini Project
+
+* ✅ Enterprise Document Search Assistant
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time        | Activity                    | Goal              |
+| ----------- | --------------------------- | ----------------- |
+| 7:00–8:30   | DBMS Fundamentals           | Database Concepts |
+| 8:30–10:00  | Transactions & ACID         | Data Integrity    |
+| 10:30–12:00 | Indexing & SQL Optimization | Performance       |
+| 1:00–2:30   | Normalization               | Database Design   |
+| 3:00–4:30   | Distributed Databases       | Scalability       |
+| 5:00–6:30   | Vector Databases            | AI Retrieval      |
+| 7:00–8:30   | Mini Project                | RAG System        |
+| 8:30–10:00  | Revision + GitHub           | Practice          |
+
+---
+
+# 📚 PART 1 — DBMS ARCHITECTURE
+
+A Database Management System (DBMS) stores, retrieves, updates, and manages data efficiently.
+
+### Components
+
+```text
+Application
+
+↓
+
+SQL Query
+
+↓
+
+Query Optimizer
+
+↓
+
+Storage Engine
+
+↓
+
+Database Files
+```
+
+---
+
+# 📚 PART 2 — ACID PROPERTIES
+
+Every reliable transaction follows **ACID**:
+
+### A — Atomicity
+
+Either all operations succeed or none do.
+
+**Example:** Bank transfer—money should not be deducted unless it is also credited.
+
+### C — Consistency
+
+Database moves from one valid state to another.
+
+### I — Isolation
+
+Concurrent transactions should not interfere with each other.
+
+### D — Durability
+
+Once committed, data survives crashes and power failures.
+
+---
+
+# 📚 PART 3 — TRANSACTIONS & ISOLATION LEVELS
+
+Common Isolation Levels:
+
+| Level            | Dirty Read  | Non-repeatable Read | Phantom Read |
+| ---------------- | ----------- | ------------------- | ------------ |
+| Read Uncommitted | ❌ Allowed   | ❌                   | ❌            |
+| Read Committed   | ✅ Prevented | ❌                   | ❌            |
+| Repeatable Read  | ✅           | ✅                   | ❌            |
+| Serializable     | ✅           | ✅                   | ✅            |
+
+---
+
+# 📚 PART 4 — INDEXING
+
+Indexes improve query performance by reducing the amount of data scanned.
+
+## B-Tree Index
+
+Best for:
+
+* Range queries
+* Ordered data
+* Most SQL databases
+
+Example:
+
+```sql
+SELECT * FROM Employees
+WHERE Salary > 60000;
+```
+
+---
+
+## Hash Index
+
+Best for:
+
+* Exact matches
+
+Example:
+
+```sql
+SELECT * FROM Users
+WHERE Email = 'abc@example.com';
+```
+
+---
+
+# 📚 PART 5 — SQL OPTIMIZATION
+
+Poor query:
+
+```sql
+SELECT * FROM Orders;
+```
+
+Better query:
+
+```sql
+SELECT OrderID, CustomerID
+FROM Orders
+WHERE Status = 'Delivered';
+```
+
+### Best Practices
+
+* Select only required columns.
+* Use indexes appropriately.
+* Avoid unnecessary joins.
+* Filter rows early.
+* Analyze execution plans.
+
+---
+
+# 📚 PART 6 — NORMALIZATION
+
+Purpose:
+
+Reduce redundancy and improve consistency.
+
+### First Normal Form (1NF)
+
+* Atomic values only.
+
+### Second Normal Form (2NF)
+
+* Remove partial dependencies.
+
+### Third Normal Form (3NF)
+
+* Remove transitive dependencies.
+
+---
+
+## Denormalization
+
+Sometimes duplicate data is intentionally stored to improve read performance in large-scale systems.
+
+---
+
+# 📚 PART 7 — CAP THEOREM
+
+A distributed database can guarantee only **two** of the following three properties simultaneously:
+
+* **Consistency**
+* **Availability**
+* **Partition Tolerance**
+
+Examples:
+
+| Database   | Priority                        |
+| ---------- | ------------------------------- |
+| PostgreSQL | Consistency                     |
+| Cassandra  | Availability                    |
+| MongoDB    | Configurable (depends on setup) |
+
+---
+
+# 📚 PART 8 — AI ENGINEERING
+
+## What are Embeddings?
+
+Embeddings convert text into numerical vectors that capture semantic meaning.
+
+Example:
+
+```text
+"I love AI"
+
+↓
+
+[0.18, -0.42, 0.76, ...]
+```
+
+Similar meanings produce vectors that are close together.
+
+---
+
+# VECTOR DATABASES
+
+Unlike relational databases, vector databases search by **meaning**, not exact words.
+
+Popular choices:
+
+* FAISS
+* Milvus
+* Pinecone
+* Weaviate
+* ChromaDB
+
+---
+
+# HYBRID SEARCH
+
+Combines:
+
+* Keyword Search (BM25)
+* Semantic Vector Search
+
+Result:
+
+More accurate retrieval for enterprise search.
+
+---
+
+# PRODUCTION RAG PIPELINE
+
+```text
+Documents
+
+↓
+
+Chunking
+
+↓
+
+Embedding Model
+
+↓
+
+Vector Database
+
+↓
+
+Retriever
+
+↓
+
+LLM
+
+↓
+
+Answer
+```
+
+---
+
+# 📚 PART 9 — MINI PROJECT
+
+# Enterprise Document Search Assistant
+
+### Features
+
+* Upload PDFs
+* Automatic text extraction
+* Document chunking
+* Embedding generation
+* Vector search
+* LLM-powered answers
+* Source citations
+* Conversation history
+
+---
+
+## Suggested Tech Stack
+
+* Python
+* FastAPI
+* FAISS
+* LangChain
+* PostgreSQL
+* Docker
+* Streamlit
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. What are ACID properties?
+
+**Answer:** Atomicity, Consistency, Isolation, and Durability ensure reliable database transactions.
+
+---
+
+### Q2. Difference between B-Tree and Hash Index?
+
+**Answer:** B-Tree supports range and sorted queries; Hash Index is optimized for exact-match lookups.
+
+---
+
+### Q3. Why normalize a database?
+
+**Answer:** To reduce redundancy, improve consistency, and simplify updates.
+
+---
+
+### Q4. What is the CAP Theorem?
+
+**Answer:** In a distributed system, you can guarantee at most two of Consistency, Availability, and Partition Tolerance simultaneously.
+
+---
+
+### Q5. Why use a Vector Database in AI?
+
+**Answer:** It enables semantic similarity search, allowing AI systems to retrieve relevant information based on meaning rather than exact keyword matches.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Explain ACID properties with examples.
+2. Compare B-Tree and Hash Index.
+3. What is normalization?
+4. Explain CAP Theorem.
+5. How does a Vector Database work?
+
+---
+
+## SQL Practice
+
+1. Find the top 5 highest-paid employees.
+2. Retrieve customers with more than 10 orders.
+3. Optimize a slow SQL query using indexes.
+4. Write a transaction for transferring money.
+5. Design a normalized library database.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ Computer Networks
+* ✅ Operating Systems
+* ✅ Distributed Systems
+* ✅ Docker & Kubernetes
+* ✅ AI Deployment
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic            | Status |
+| ---------------- | ------ |
+| Python           | ✅      |
+| DSA              | ✅      |
+| DBMS             | ✅      |
+| SQL              | ✅      |
+| Transactions     | ✅      |
+| Indexing         | ✅      |
+| Normalization    | ✅      |
+| CAP Theorem      | ✅      |
+| Vector Databases | ✅      |
+| Production RAG   | ✅      |
+| Mini Project     | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Explain ACID properties.
+* ✅ Compare B-Tree and Hash indexes.
+* ✅ Practice SQL optimization.
+* ✅ Understand CAP Theorem.
+* ✅ Learn Vector Databases and Hybrid Search.
+* ✅ Design an Enterprise Document Search Assistant.
+* ✅ Push today's work to GitHub:
+
+```text
+Microsoft-Day-46
+```
+
+---
+
+# 🏆 MICROSOFT DATABASE DESIGN CHALLENGE
+
+Design a **Library Management System**.
+
+Your design should include:
+
+1. Books table
+2. Members table
+3. Loans table
+4. Fine calculation
+5. Primary and foreign keys
+6. Indexes for fast search
+7. ACID-compliant transactions
+8. REST API endpoints
+
+Explain:
+
+* Why you chose your indexes.
+* Which tables are normalized.
+* How concurrent book borrowing is handled safely.
+
+---
+
+# 📚 EXTRA LEETCODE & SQL PRACTICE
+
+### SQL
+
+* Combine Two Tables
+* Second Highest Salary
+* Rank Scores
+* Department Top Three Salaries
+* Customers Who Never Order
+
+### LeetCode
+
+| Difficulty | Problem                        |
+| ---------- | ------------------------------ |
+| Easy       | 175. Combine Two Tables        |
+| Medium     | 184. Department Highest Salary |
+| Medium     | 177. Nth Highest Salary        |
+| Hard       | 262. Trips and Users           |
+| Hard       | 601. Human Traffic of Stadium  |
+
+---
+
+# 📈 JOURNEY STATUS
+
+**Completed:** **Day 46 / 150 (30.7%)**
+
+## 🎯 This Week's Achievement
+
+You can now:
+
+* ✅ Design efficient relational databases.
+* ✅ Optimize SQL queries.
+* ✅ Explain transactions and concurrency.
+* ✅ Build Retrieval-Augmented Generation (RAG) pipelines using vector databases.
+* ✅ Design production-ready AI document search systems.
+
+## 🔜 Tomorrow (Day 47)
+
+You will learn:
+
+* **Advanced Low-Level Design (LLD)**
+* SOLID Principles
+* Design Patterns (Factory, Singleton, Observer, Strategy)
+* UML Class Diagrams
+* Object-Oriented Design Interviews
+* **AI Engineering:** AI workflow orchestration using LangGraph, MCP, and multi-agent collaboration for enterprise AI systems.
