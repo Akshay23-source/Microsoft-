@@ -1,0 +1,532 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 47 / 150
+
+## **Phase 2 – Low-Level Design (LLD) + Enterprise AI Workflows**
+
+### **Theme: SOLID Principles + Design Patterns + UML + LangGraph + MCP + Multi-Agent Systems**
+
+> **Today's Goal:** Low-Level Design (LLD) is one of the most important topics for Microsoft SDE interviews. You'll learn how to design maintainable, scalable software using Object-Oriented Design (OOD) and Design Patterns. On the AI side, you'll build enterprise AI workflows using LangGraph, MCP, and multiple AI agents.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+## 📚 Low-Level Design (LLD)
+
+* ✅ Object-Oriented Design (OOD)
+* ✅ SOLID Principles
+* ✅ UML Class Diagrams
+* ✅ Factory Pattern
+* ✅ Singleton Pattern
+* ✅ Observer Pattern
+* ✅ Strategy Pattern
+* ✅ LLD Interview Questions
+
+## 🤖 AI Engineering
+
+* ✅ LangGraph Workflows
+* ✅ Model Context Protocol (MCP)
+* ✅ Multi-Agent Collaboration
+* ✅ Workflow Orchestration
+* ✅ Human-in-the-Loop Systems
+* ✅ Enterprise AI Pipelines
+
+## 💻 Mini Project
+
+* ✅ AI Project Management Assistant
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time        | Activity                | Goal                |
+| ----------- | ----------------------- | ------------------- |
+| 7:00–8:30   | OOD & SOLID             | Design Fundamentals |
+| 8:30–10:00  | UML Diagrams            | Visual Design       |
+| 10:30–12:00 | Design Patterns         | Reusable Solutions  |
+| 1:00–2:30   | LLD Case Study          | Practice            |
+| 3:00–4:30   | Microsoft LLD Questions | Interview Prep      |
+| 5:00–6:30   | LangGraph & MCP         | AI Workflows        |
+| 7:00–8:30   | Mini Project            | Enterprise AI       |
+| 8:30–10:00  | Revision + GitHub       | Practice            |
+
+---
+
+# 📚 PART 1 — OBJECT-ORIENTED DESIGN (OOD)
+
+Good software should be:
+
+* Easy to maintain
+* Easy to extend
+* Easy to test
+* Loosely coupled
+* Highly cohesive
+
+Core OOP concepts:
+
+* Encapsulation
+* Abstraction
+* Inheritance
+* Polymorphism
+
+---
+
+# 📚 PART 2 — SOLID PRINCIPLES
+
+## S — Single Responsibility Principle (SRP)
+
+A class should have **one reason to change**.
+
+❌ Bad:
+
+```python
+class User:
+    def login(self): ...
+    def send_email(self): ...
+    def generate_report(self): ...
+```
+
+✅ Good:
+
+* `UserService`
+* `EmailService`
+* `ReportService`
+
+---
+
+## O — Open/Closed Principle (OCP)
+
+Software entities should be **open for extension but closed for modification**.
+
+Example: Add a new payment method by creating a new class instead of editing existing code.
+
+---
+
+## L — Liskov Substitution Principle (LSP)
+
+Derived classes should be usable wherever the base class is expected.
+
+---
+
+## I — Interface Segregation Principle (ISP)
+
+Prefer many small, focused interfaces over one large interface.
+
+---
+
+## D — Dependency Inversion Principle (DIP)
+
+Depend on **abstractions**, not concrete implementations.
+
+Example:
+
+```python
+class Notification:
+    def send(self):
+        pass
+
+class EmailNotification(Notification):
+    def send(self):
+        print("Email sent")
+```
+
+---
+
+# 📚 PART 3 — UML CLASS DIAGRAM
+
+Example: Library System
+
+```text
++----------------+
+| Book          |
++----------------+
+| id            |
+| title         |
+| author        |
++----------------+
+| issue()       |
+| return()      |
++----------------+
+
+        ▲
+        |
++----------------+
+| Member        |
++----------------+
+| id            |
+| name          |
++----------------+
+| borrow()      |
++----------------+
+```
+
+---
+
+# 📚 PART 4 — DESIGN PATTERNS
+
+## Factory Pattern
+
+Creates objects without exposing object creation logic.
+
+Use when:
+
+* Multiple object types exist.
+* Creation logic is complex.
+
+Example:
+
+```python
+vehicle = VehicleFactory.create("Car")
+```
+
+---
+
+## Singleton Pattern
+
+Ensures only **one instance** exists.
+
+Use cases:
+
+* Logger
+* Configuration Manager
+* Database Connection Pool
+
+---
+
+## Observer Pattern
+
+One object notifies multiple dependent objects.
+
+Examples:
+
+* Stock market updates
+* Weather apps
+* Notification systems
+
+---
+
+## Strategy Pattern
+
+Choose an algorithm at runtime.
+
+Example:
+
+* Payment methods
+* Sorting strategies
+* Pathfinding algorithms
+
+---
+
+# 📚 PART 5 — LLD CASE STUDY
+
+## Design a Parking Lot
+
+Classes:
+
+* ParkingLot
+* Floor
+* ParkingSpot
+* Vehicle
+* Ticket
+* Payment
+
+Requirements:
+
+* Multiple floors
+* Different vehicle types
+* Ticket generation
+* Payment processing
+* Spot availability tracking
+
+---
+
+# 📚 PART 6 — AI ENGINEERING
+
+# LANGGRAPH
+
+LangGraph helps build workflows with:
+
+* Conditional branches
+* Loops
+* Stateful execution
+* Multiple AI agents
+
+Example:
+
+```text
+User Query
+      │
+      ▼
+Planner Agent
+   ┌──┴──┐
+   ▼     ▼
+Search  Code
+Agent   Agent
+   └──┬──┘
+      ▼
+Reviewer Agent
+      ▼
+Final Answer
+```
+
+---
+
+# MODEL CONTEXT PROTOCOL (MCP)
+
+MCP provides a standard way for AI models to interact with external tools and data sources.
+
+Examples:
+
+* File systems
+* Databases
+* GitHub repositories
+* APIs
+
+Benefits:
+
+* Standardized integrations
+* Secure tool access
+* Reusable workflows
+
+---
+
+# MULTI-AGENT COLLABORATION
+
+Instead of one large AI:
+
+* Planner Agent
+* Research Agent
+* Coding Agent
+* Testing Agent
+* Review Agent
+
+Each specializes in one task and collaborates to solve complex problems.
+
+---
+
+# HUMAN-IN-THE-LOOP
+
+Certain actions require human approval.
+
+Workflow:
+
+```text
+User Request
+      │
+      ▼
+AI Suggestion
+      │
+Human Approval
+      │
+      ▼
+Execute Action
+```
+
+This is common in finance, healthcare, and legal applications.
+
+---
+
+# 📚 PART 7 — MINI PROJECT
+
+# AI PROJECT MANAGEMENT ASSISTANT
+
+### Features
+
+* Task planning
+* Sprint scheduling
+* Code review agent
+* Documentation generation
+* GitHub issue creation
+* Progress tracking
+* Risk analysis
+
+---
+
+## Suggested Tech Stack
+
+* Python
+* FastAPI
+* LangGraph
+* MCP-compatible tools
+* PostgreSQL
+* Docker
+* React
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. What is the Single Responsibility Principle?
+
+**Answer:** A class should have one responsibility and one reason to change, making the code easier to maintain and test.
+
+---
+
+### Q2. When should you use the Factory Pattern?
+
+**Answer:** When object creation is complex or multiple object types share a common interface.
+
+---
+
+### Q3. Why is the Singleton Pattern used carefully?
+
+**Answer:** It provides global state, which can make testing harder and create tight coupling if overused.
+
+---
+
+### Q4. What is the Observer Pattern?
+
+**Answer:** It allows one object (the subject) to notify multiple dependent objects automatically when its state changes.
+
+---
+
+### Q5. Why use LangGraph instead of a simple sequential pipeline?
+
+**Answer:** LangGraph supports branching, looping, state management, and collaboration among multiple AI agents, making it suitable for complex workflows.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Explain all SOLID principles with examples.
+2. Compare Factory and Singleton patterns.
+3. What is the Observer Pattern?
+4. What is UML used for?
+5. Explain LangGraph and MCP.
+
+---
+
+## Coding / Design
+
+1. Design a Parking Lot.
+2. Design a Library Management System.
+3. Implement the Factory Pattern.
+4. Implement the Observer Pattern.
+5. Build a multi-agent AI workflow.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ DBMS
+* ✅ Vector Databases
+* ✅ RAG Pipelines
+* ✅ Docker & Kubernetes
+* ✅ System Design
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic            | Status |
+| ---------------- | ------ |
+| Python           | ✅      |
+| OOP              | ✅      |
+| LLD              | ✅      |
+| SOLID Principles | ✅      |
+| UML              | ✅      |
+| Design Patterns  | ✅      |
+| LangGraph        | ✅      |
+| MCP              | ✅      |
+| Multi-Agent AI   | ✅      |
+| Mini Project     | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Explain the five SOLID principles.
+* ✅ Implement Factory and Observer patterns.
+* ✅ Draw a UML class diagram for a Parking Lot.
+* ✅ Build a basic LangGraph workflow.
+* ✅ Design an AI Project Management Assistant.
+* ✅ Push today's work to GitHub:
+
+```text
+Microsoft-Day-47
+```
+
+---
+
+# 🏆 MICROSOFT LLD CHALLENGE
+
+Design an **Online Food Delivery System** (similar to Swiggy/Uber Eats).
+
+Your design should include:
+
+1. User
+2. Restaurant
+3. Menu
+4. Cart
+5. Order
+6. Payment
+7. Delivery Partner
+8. Notification Service
+
+Explain:
+
+* Which design patterns you used and why.
+* How SOLID principles improve your design.
+* How you would extend the system to support scheduled deliveries.
+
+---
+
+# 📚 EXTRA PRACTICE
+
+### LeetCode (Design Problems)
+
+| Difficulty | Problem                         |
+| ---------- | ------------------------------- |
+| Easy       | 706. Design HashMap             |
+| Medium     | 146. LRU Cache                  |
+| Medium     | 729. My Calendar I              |
+| Medium     | 981. Time-Based Key-Value Store |
+| Hard       | 460. LFU Cache                  |
+
+### LLD Practice
+
+Design these systems:
+
+* Elevator System
+* Movie Ticket Booking
+* Online Shopping Cart
+* Hotel Reservation System
+* Chess Game
+
+---
+
+# 📈 JOURNEY STATUS
+
+**Completed:** **Day 47 / 150 (31.3%)**
+
+## 🎯 Weekly Milestone
+
+You have now covered:
+
+* ✅ Advanced DSA
+* ✅ Operating Systems
+* ✅ Computer Networks
+* ✅ DBMS
+* ✅ Distributed Systems
+* ✅ Low-Level Design
+* ✅ AI Agents & Workflows
+* ✅ Production AI Infrastructure
+
+You now have a strong foundation expected for **Microsoft Software Engineer** interviews while also building practical **AI Engineering** expertise.
+
+## 🔜 Tomorrow (Day 48)
+
+You will learn:
+
+* **High-Level System Design Masterclass**
+* Designing URL Shortener
+* Designing WhatsApp/Teams Chat
+* Designing News Feed
+* Designing Notification Systems
+* Scalability, Sharding, Replication, Caching
+* **AI Engineering:** Building production-grade AI copilots with memory, tool calling, evaluation, safety guardrails, and enterprise deployment.
