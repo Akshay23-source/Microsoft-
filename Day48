@@ -1,0 +1,563 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 48 / 150
+
+## **Phase 2 – High-Level System Design + Enterprise AI Copilots**
+
+### **Theme: URL Shortener + Chat Systems + News Feed + Notification Systems + AI Copilot Architecture**
+
+> **Today's Goal:** High-Level System Design (HLD) is a critical part of Microsoft SDE interviews. Today you'll learn how to design large-scale distributed systems and understand the architecture behind enterprise AI copilots like Microsoft Copilot.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+## 📚 High-Level System Design
+
+* ✅ System Design Fundamentals
+* ✅ URL Shortener
+* ✅ WhatsApp/Teams Chat System
+* ✅ News Feed Design
+* ✅ Notification System
+* ✅ Caching
+* ✅ Sharding
+* ✅ Database Replication
+* ✅ Load Balancing
+
+## 🤖 AI Engineering
+
+* ✅ AI Copilot Architecture
+* ✅ Memory Systems
+* ✅ Tool Calling
+* ✅ Safety Guardrails
+* ✅ AI Evaluation
+* ✅ Enterprise Deployment
+
+## 💻 Mini Project
+
+* ✅ Enterprise AI Coding Copilot
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time        | Activity          | Goal            |
+| ----------- | ----------------- | --------------- |
+| 7:00–8:30   | HLD Basics        | Scalability     |
+| 8:30–10:00  | URL Shortener     | Design Practice |
+| 10:30–12:00 | Chat System       | Messaging       |
+| 1:00–2:30   | News Feed         | Feed Generation |
+| 3:00–4:30   | Notifications     | Reliability     |
+| 5:00–6:30   | AI Copilot        | Enterprise AI   |
+| 7:00–8:30   | Mini Project      | AI Assistant    |
+| 8:30–10:00  | Revision + GitHub | Practice        |
+
+---
+
+# 📚 PART 1 — SYSTEM DESIGN BASICS
+
+When designing a large-scale system, answer these questions:
+
+1. Functional Requirements
+2. Non-Functional Requirements
+3. Traffic Estimation
+4. Database Choice
+5. Caching Strategy
+6. Scaling Strategy
+7. Failure Handling
+8. Monitoring
+
+---
+
+# 📚 PART 2 — URL SHORTENER
+
+### Requirements
+
+* Convert long URLs into short URLs.
+* Redirect quickly.
+* Handle billions of links.
+
+### Architecture
+
+```text
+User
+   │
+   ▼
+Load Balancer
+   │
+   ▼
+API Servers
+   │
+   ▼
+Redis Cache
+   │
+   ▼
+Database
+```
+
+### Key Concepts
+
+* Base62 Encoding
+* Unique ID Generation
+* Cache frequently accessed URLs
+* Analytics tracking
+
+---
+
+# 📚 PART 3 — CHAT SYSTEM
+
+### Components
+
+* Authentication
+* WebSocket Server
+* Message Queue
+* Chat Database
+* Push Notification Service
+
+### Flow
+
+```text
+User A
+   │
+WebSocket
+   │
+Chat Server
+   │
+Kafka
+   │
+User B
+```
+
+### Features
+
+* Read Receipts
+* Online Status
+* Typing Indicator
+* File Sharing
+* End-to-End Encryption
+
+---
+
+# 📚 PART 4 — NEWS FEED
+
+Challenge:
+
+Millions of posts every minute.
+
+### Feed Generation Approaches
+
+**Push Model**
+
+* Precompute feeds.
+* Fast reads.
+* Expensive writes.
+
+**Pull Model**
+
+* Generate feed on request.
+* Cheaper writes.
+* Slower reads.
+
+Large platforms often use a **hybrid approach**.
+
+---
+
+# 📚 PART 5 — NOTIFICATION SYSTEM
+
+Types:
+
+* Email
+* SMS
+* Push Notifications
+* In-App Notifications
+
+### Architecture
+
+```text
+Application
+
+↓
+
+Notification Queue
+
+↓
+
+Worker Service
+
+↓
+
+Email / SMS / Push
+```
+
+Use retries and dead-letter queues for failed deliveries.
+
+---
+
+# 📚 PART 6 — SCALABILITY
+
+## Horizontal Scaling
+
+```text
+1 Server
+
+↓
+
+5 Servers
+
+↓
+
+50 Servers
+```
+
+Add more machines.
+
+---
+
+## Sharding
+
+Split data across multiple databases.
+
+Example:
+
+```text
+Users A–H → DB1
+
+Users I–P → DB2
+
+Users Q–Z → DB3
+```
+
+---
+
+## Replication
+
+```text
+Primary DB
+
+↓
+
+Replica 1
+
+↓
+
+Replica 2
+```
+
+Improves read performance and availability.
+
+---
+
+## Caching
+
+Store frequently accessed data in memory using Redis.
+
+Benefits:
+
+* Faster response time
+* Reduced database load
+
+---
+
+# 📚 PART 7 — AI ENGINEERING
+
+# ENTERPRISE AI COPILOT
+
+Core Components:
+
+```text
+User
+
+↓
+
+Authentication
+
+↓
+
+Prompt Processor
+
+↓
+
+Retriever
+
+↓
+
+Vector Database
+
+↓
+
+LLM
+
+↓
+
+Tool Calling
+
+↓
+
+Memory
+
+↓
+
+Response
+```
+
+---
+
+## MEMORY
+
+Types:
+
+* Short-Term Memory
+* Long-Term Memory
+* Conversation Memory
+* Semantic Memory
+
+Memory helps AI maintain context across conversations.
+
+---
+
+## TOOL CALLING
+
+The AI can use external tools such as:
+
+* Calculator
+* Database
+* GitHub
+* Calendar
+* Email
+* Weather APIs
+
+The model decides when a tool is needed and incorporates the result into its response.
+
+---
+
+## SAFETY GUARDRAILS
+
+Guardrails help ensure:
+
+* Safe outputs
+* Prompt injection resistance
+* Sensitive data protection
+* Policy compliance
+
+---
+
+## AI EVALUATION
+
+Evaluate using metrics such as:
+
+* Accuracy
+* Hallucination Rate
+* Latency
+* Cost per Request
+* User Satisfaction
+
+---
+
+# 📚 PART 8 — MINI PROJECT
+
+# ENTERPRISE AI CODING COPILOT
+
+### Features
+
+* Code generation
+* Code explanation
+* Bug detection
+* GitHub integration
+* Documentation generation
+* Multi-file understanding
+* Long-term memory
+* Secure tool execution
+
+### Suggested Tech Stack
+
+* Python
+* FastAPI
+* React
+* LangGraph
+* MCP
+* PostgreSQL
+* Redis
+* Docker
+* Kubernetes
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. Why use Redis in a URL shortener?
+
+**Answer:** Redis caches frequently accessed URLs, reducing database queries and improving response times.
+
+---
+
+### Q2. Why use WebSockets for chat?
+
+**Answer:** WebSockets provide persistent, bidirectional communication, enabling real-time messaging with low latency.
+
+---
+
+### Q3. What is sharding?
+
+**Answer:** Sharding partitions data across multiple databases to improve scalability and distribute load.
+
+---
+
+### Q4. Why are AI guardrails necessary?
+
+**Answer:** They reduce unsafe outputs, prevent prompt injection attacks, and help ensure compliance with organizational policies.
+
+---
+
+### Q5. What is the purpose of memory in an AI copilot?
+
+**Answer:** Memory allows the AI to retain relevant context across interactions, enabling more personalized and coherent responses.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Design a URL Shortener.
+2. Explain sharding and replication.
+3. Push vs Pull model for News Feed.
+4. Why use WebSockets instead of HTTP polling?
+5. Explain AI Copilot architecture.
+
+---
+
+## Design Practice
+
+1. Design WhatsApp.
+2. Design Microsoft Teams.
+3. Design YouTube Notifications.
+4. Design GitHub Copilot.
+5. Design an Enterprise AI Assistant.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ Low-Level Design
+* ✅ SOLID Principles
+* ✅ Design Patterns
+* ✅ DBMS
+* ✅ Distributed Systems
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic                | Status |
+| -------------------- | ------ |
+| High-Level Design    | ✅      |
+| URL Shortener        | ✅      |
+| Chat Systems         | ✅      |
+| News Feed            | ✅      |
+| Notification Systems | ✅      |
+| Sharding             | ✅      |
+| Replication          | ✅      |
+| AI Copilots          | ✅      |
+| Guardrails           | ✅      |
+| Mini Project         | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Design a scalable URL Shortener.
+* ✅ Explain chat system architecture.
+* ✅ Understand News Feed generation.
+* ✅ Learn caching, sharding, and replication.
+* ✅ Design an Enterprise AI Coding Copilot.
+* ✅ Push today's work to GitHub:
+
+```text
+Microsoft-Day-48
+```
+
+---
+
+# 🏆 MICROSOFT SYSTEM DESIGN CHALLENGE
+
+Design **Microsoft Teams** for **100 million users**.
+
+Your design should include:
+
+1. Authentication
+2. WebSocket servers
+3. Message queues
+4. Media servers
+5. Push notifications
+6. File storage
+7. Database sharding
+8. Redis caching
+9. Monitoring and logging
+10. Disaster recovery
+
+Explain:
+
+* How the system scales.
+* How messages remain reliable.
+* How video calls are handled efficiently.
+* How user data remains secure.
+
+---
+
+# 📚 EXTRA PRACTICE
+
+### LeetCode (Design)
+
+| Difficulty | Problem                         |
+| ---------- | ------------------------------- |
+| Medium     | 355. Design Twitter             |
+| Medium     | 981. Time-Based Key-Value Store |
+| Medium     | 1396. Design Underground System |
+| Hard       | 460. LFU Cache                  |
+| Hard       | 432. All O`one Data Structure   |
+
+### System Design
+
+Practice designing:
+
+* Instagram Feed
+* Uber
+* Dropbox
+* Netflix
+* Google Drive
+
+---
+
+# 📈 JOURNEY STATUS
+
+**Completed:** **Day 48 / 150 (32%)**
+
+## 🏅 Milestone Achieved
+
+You now have practical knowledge of:
+
+* ✅ Advanced DSA
+* ✅ Operating Systems
+* ✅ Computer Networks
+* ✅ DBMS
+* ✅ Low-Level Design (LLD)
+* ✅ High-Level System Design (HLD)
+* ✅ Distributed Systems
+* ✅ Enterprise AI Architecture
+* ✅ AI Copilots
+
+These are core topics commonly assessed in **Microsoft Software Engineer** interviews.
+
+## 🔜 Tomorrow (Day 49)
+
+You will learn:
+
+* **Behavioral & Leadership Interview Masterclass**
+* STAR Method
+* Microsoft Leadership Principles
+* Resume Deep Dive
+* Project Storytelling
+* Salary Negotiation Basics
+* **AI Engineering:** AI security, governance, responsible AI, privacy, compliance, and enterprise risk management.
