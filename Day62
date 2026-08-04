@@ -1,0 +1,458 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 61 / 150
+
+## **Phase 4 – Microsoft Interview Excellence**
+
+### **Theme: Hard Arrays & Graphs + Agentic RAG (Enterprise AI)**
+
+> **Today's Goal:** Today you begin the final interview preparation phase. You'll solve Microsoft-level DSA patterns that appear frequently in coding interviews and learn how modern enterprise AI systems use **Agentic RAG** instead of traditional RAG.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+## 📚 Microsoft DSA
+
+* ✅ Monotonic Stack
+* ✅ Monotonic Queue
+* ✅ Advanced Greedy
+* ✅ Interval Scheduling
+* ✅ Union Find (Advanced)
+* ✅ Disjoint Set Union (DSU)
+* ✅ Hard Microsoft Array Problems
+
+## 🤖 AI Engineering
+
+* ✅ Traditional RAG vs Agentic RAG
+* ✅ Query Planning
+* ✅ Adaptive Retrieval
+* ✅ Reranking
+* ✅ Knowledge Graph Integration
+* ✅ Enterprise Knowledge Systems
+
+## 💻 Mini Project
+
+* ✅ Enterprise AI Knowledge Assistant
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time        | Activity                  | Goal                   |
+| ----------- | ------------------------- | ---------------------- |
+| 7:00–8:30   | Monotonic Stack           | Hard DSA               |
+| 8:30–10:00  | Greedy + Intervals        | Optimization           |
+| 10:30–12:00 | Union-Find                | Graph Mastery          |
+| 1:00–2:30   | Microsoft Coding Problems | Interview Practice     |
+| 3:00–4:30   | Agentic RAG               | AI Architecture        |
+| 5:00–6:30   | Query Planning            | Enterprise AI          |
+| 7:00–8:30   | Mini Project              | AI Knowledge Assistant |
+| 8:30–10:00  | Revision + GitHub         | Practice               |
+
+---
+
+# 📚 PART 1 — MONOTONIC STACK
+
+A **Monotonic Stack** stores elements in sorted order (increasing or decreasing).
+
+### Applications
+
+* Next Greater Element
+* Daily Temperatures
+* Largest Rectangle in Histogram
+* Stock Span Problem
+
+### Complexity
+
+* **Time:** O(n)
+* **Space:** O(n)
+
+---
+
+# 📚 PART 2 — MONOTONIC QUEUE
+
+Unlike a normal queue, a monotonic queue maintains elements in sorted order.
+
+### Applications
+
+* Sliding Window Maximum
+* Sliding Window Minimum
+
+### Complexity
+
+* Insert: O(1) amortized
+* Remove: O(1) amortized
+
+---
+
+# 📚 PART 3 — ADVANCED GREEDY
+
+Greedy works when a locally optimal choice leads to a globally optimal solution.
+
+### Common Microsoft Problems
+
+* Jump Game
+* Gas Station
+* Task Scheduler
+* Minimum Platforms
+* Merge Intervals
+
+---
+
+# 📚 PART 4 — INTERVAL SCHEDULING
+
+Problems involve overlapping intervals.
+
+### Techniques
+
+* Sort by end time
+* Merge intervals
+* Sweep line
+* Priority Queue
+
+Applications:
+
+* Meeting rooms
+* CPU scheduling
+* Calendar apps
+
+---
+
+# 📚 PART 5 — UNION FIND (DSU)
+
+Union-Find efficiently manages connected components.
+
+### Operations
+
+* Find(x)
+* Union(x, y)
+
+### Optimizations
+
+* Path Compression
+* Union by Rank
+
+### Complexity
+
+Nearly **O(1)** per operation (amortized).
+
+Applications:
+
+* Network connectivity
+* Kruskal's MST
+* Friend circles
+* Dynamic graph problems
+
+---
+
+# 🤖 PART 6 — AI ENGINEERING
+
+# TRADITIONAL RAG
+
+```text
+Question
+   │
+Retriever
+   │
+Vector DB
+   │
+LLM
+   │
+Answer
+```
+
+Works well for straightforward questions.
+
+---
+
+# AGENTIC RAG
+
+Instead of one retrieval step:
+
+```text
+Question
+    │
+Planner Agent
+    │
+───────────────
+│      │      │
+▼      ▼      ▼
+Search DB  Search Docs  Search APIs
+      │
+      ▼
+Reranker
+      │
+      ▼
+LLM
+      │
+Answer
+```
+
+The AI decides:
+
+* What to search
+* Which source to trust
+* Whether more retrieval is needed
+* When to use tools
+
+---
+
+# QUERY PLANNING
+
+Complex questions are divided into smaller tasks.
+
+Example:
+
+**User asks:**
+
+> Compare Azure AI Search with Elasticsearch for enterprise RAG.
+
+Planner:
+
+1. Retrieve Azure documentation.
+2. Retrieve Elasticsearch documentation.
+3. Compare scalability.
+4. Compare pricing.
+5. Generate summary.
+
+---
+
+# ADAPTIVE RETRIEVAL
+
+If the first search doesn't find enough information:
+
+* Reformulate the query.
+* Search another source.
+* Retrieve additional documents.
+
+This improves answer quality.
+
+---
+
+# RERANKING
+
+Retriever returns 20 documents.
+
+Reranker scores them.
+
+Only the top 3–5 most relevant documents are sent to the LLM.
+
+Benefits:
+
+* Better accuracy
+* Lower token usage
+* Faster inference
+
+---
+
+# KNOWLEDGE GRAPH + RAG
+
+Instead of only vectors:
+
+```text
+Documents
+      │
+Knowledge Graph
+      │
+Vector Database
+      │
+Hybrid Retrieval
+      │
+LLM
+```
+
+This helps answer questions involving relationships between people, organizations, or events.
+
+---
+
+# 💻 PART 7 — MINI PROJECT
+
+## ENTERPRISE AI KNOWLEDGE ASSISTANT
+
+### Features
+
+* Multi-step query planning
+* Hybrid retrieval
+* Vector database
+* Knowledge graph
+* Adaptive retrieval
+* Reranking
+* Citation support
+* Memory
+* Tool calling
+
+### Suggested Tech Stack
+
+* Python
+* FastAPI
+* LangGraph
+* Azure AI Search
+* PostgreSQL
+* Redis
+* Docker
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. What is a Monotonic Stack?
+
+**Answer:** A stack that maintains elements in increasing or decreasing order to efficiently solve nearest greater/smaller element problems in linear time.
+
+---
+
+### Q2. Why is Union-Find efficient?
+
+**Answer:** Path compression and union by rank reduce the amortized complexity of operations to nearly constant time.
+
+---
+
+### Q3. Traditional RAG vs Agentic RAG?
+
+**Answer:** Traditional RAG performs one retrieval step, while Agentic RAG uses planning, multiple retrievals, reranking, and tool usage to answer complex queries more effectively.
+
+---
+
+### Q4. Why is reranking important?
+
+**Answer:** It filters retrieved documents so the LLM receives only the most relevant context, improving accuracy and reducing token usage.
+
+---
+
+### Q5. What is adaptive retrieval?
+
+**Answer:** A retrieval strategy where the system performs additional or refined searches when initial retrieval results are insufficient.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+### Theory
+
+1. Explain Monotonic Stack with an example.
+2. Compare Union-Find and DFS for connectivity.
+3. Why doesn't Greedy always work?
+4. Explain Agentic RAG architecture.
+5. What is hybrid retrieval?
+
+### Coding
+
+1. Daily Temperatures
+2. Sliding Window Maximum
+3. Merge Intervals
+4. Number of Connected Components (DSU)
+5. Kruskal's Minimum Spanning Tree
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ Graph Algorithms
+* ✅ Distributed Systems
+* ✅ Kafka
+* ✅ AI Agents
+* ✅ RAG
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic               | Status |
+| ------------------- | ------ |
+| Monotonic Stack     | ✅      |
+| Monotonic Queue     | ✅      |
+| Advanced Greedy     | ✅      |
+| Interval Scheduling | ✅      |
+| Union-Find          | ✅      |
+| Agentic RAG         | ✅      |
+| Query Planning      | ✅      |
+| Adaptive Retrieval  | ✅      |
+| Reranking           | ✅      |
+| Mini Project        | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Solve **Daily Temperatures**.
+* ✅ Solve **Sliding Window Maximum**.
+* ✅ Implement Union-Find with Path Compression.
+* ✅ Design an Agentic RAG pipeline.
+* ✅ Push today's work to GitHub:
+
+```text
+Microsoft-Day-61
+```
+
+---
+
+# 🏆 MICROSOFT INTERVIEW CHALLENGE
+
+Design an **Enterprise AI Search Platform** for **500,000 employees**.
+
+Your design should include:
+
+1. Authentication
+2. Planner Agent
+3. Hybrid Search (Vector + Keyword)
+4. Knowledge Graph
+5. Reranker
+6. LLM
+7. Memory
+8. Citation Engine
+9. Monitoring
+10. Feedback Loop
+
+Explain:
+
+* How retrieval quality is measured.
+* How hallucinations are minimized.
+* How access permissions are enforced.
+* How the system scales during peak usage.
+
+---
+
+# 📚 EXTRA PRACTICE
+
+### LeetCode (Microsoft Focus)
+
+| Difficulty | Problem                            |
+| ---------- | ---------------------------------- |
+| Medium     | 739. Daily Temperatures            |
+| Medium     | 56. Merge Intervals                |
+| Medium     | 435. Non-overlapping Intervals     |
+| Hard       | 239. Sliding Window Maximum        |
+| Hard       | 84. Largest Rectangle in Histogram |
+
+---
+
+# 📈 JOURNEY STATUS
+
+**Completed:** **Day 61 / 150 (40.7%)**
+
+## 🏅 Skills Added Today
+
+* Monotonic Stack & Queue
+* Advanced Greedy Algorithms
+* Interval Scheduling
+* Union-Find (DSU)
+* Agentic RAG
+* Query Planning
+* Adaptive Retrieval
+* Reranking
+* Enterprise AI Search Architecture
+
+## 🔜 Tomorrow (Day 62)
+
+You will learn:
+
+* **Microsoft Hard DSA – Trees & Binary Search**
+* AVL Trees
+* Red-Black Trees
+* Fenwick Tree (Binary Indexed Tree)
+* Segment Tree Applications
+* Order Statistics
+* **AI Engineering:** AI memory optimization, context engineering, prompt caching, semantic caching, and cost-efficient enterprise AI systems.
