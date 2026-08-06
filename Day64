@@ -1,0 +1,504 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 63 / 150
+
+## **Phase 4 – Microsoft Interview Excellence**
+
+### **Theme: Advanced Dynamic Programming II + LLM Fine-Tuning (LoRA, QLoRA & PEFT)**
+
+> **Today's Goal:** Today you'll master Microsoft's most difficult Dynamic Programming patterns and learn how companies customize Large Language Models efficiently using modern fine-tuning techniques like LoRA and QLoRA.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+## 📚 Microsoft DSA
+
+* ✅ DP on Trees
+* ✅ Advanced Digit DP
+* ✅ Bitmask DP Optimization
+* ✅ State Compression DP
+* ✅ Meet-in-the-Middle
+* ✅ DP Optimization Strategies
+* ✅ Microsoft Hard DP Questions
+
+## 🤖 AI Engineering
+
+* ✅ LLM Fine-Tuning
+* ✅ Instruction Tuning
+* ✅ LoRA
+* ✅ QLoRA
+* ✅ PEFT (Parameter Efficient Fine-Tuning)
+* ✅ Model Evaluation
+* ✅ Fine-Tuned Model Deployment
+
+## 💻 Mini Project
+
+* ✅ Fine-Tuned Enterprise Coding Assistant
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time        | Activity              | Goal               |
+| ----------- | --------------------- | ------------------ |
+| 7:00–8:30   | DP on Trees           | Advanced DP        |
+| 8:30–10:00  | Bitmask & Digit DP    | Hard Problems      |
+| 10:30–12:00 | Meet-in-the-Middle    | Optimization       |
+| 1:00–2:30   | Microsoft DP Problems | Interview Practice |
+| 3:00–4:30   | Fine-Tuning LLMs      | AI Training        |
+| 5:00–6:30   | LoRA & QLoRA          | Efficient Training |
+| 7:00–8:30   | Mini Project          | AI Assistant       |
+| 8:30–10:00  | Revision + GitHub     | Practice           |
+
+---
+
+# 📚 PART 1 — DP ON TREES
+
+Unlike normal DP, Tree DP computes results while traversing a tree.
+
+Example:
+
+```text
+        1
+      /   \
+     2     3
+    / \   / \
+   4  5  6  7
+```
+
+Each node stores information computed from its children.
+
+### Applications
+
+* Maximum Independent Set
+* Tree Matching
+* Diameter Variants
+* Subtree Queries
+
+### Complexity
+
+* **Time:** O(n)
+* **Space:** O(n)
+
+---
+
+# 📚 PART 2 — ADVANCED DIGIT DP
+
+Digit DP is useful for counting numbers that satisfy constraints.
+
+### Example Problems
+
+* Count numbers without repeated digits.
+* Count numbers divisible by K.
+* Count numbers with digit sum = X.
+
+### State
+
+```
+(position, tight, leading_zero, state)
+```
+
+---
+
+# 📚 PART 3 — BITMASK DP OPTIMIZATION
+
+Bitmask DP represents subsets using bits.
+
+Example:
+
+```
+mask = 101101
+```
+
+Each bit represents whether an item is selected.
+
+Applications:
+
+* Travelling Salesman Problem
+* Assignment Problems
+* Hamiltonian Path
+* Scheduling
+
+---
+
+# 📚 PART 4 — STATE COMPRESSION DP
+
+Instead of storing large states:
+
+Compress them into integers.
+
+Example:
+
+```
+Visited Cities
+
+↓
+
+Binary Representation
+
+↓
+
+Integer State
+```
+
+Benefits:
+
+* Lower memory usage
+* Faster transitions
+
+---
+
+# 📚 PART 5 — MEET-IN-THE-MIDDLE
+
+Useful when brute force is impossible.
+
+Instead of searching **2ⁿ** possibilities:
+
+Split into two halves.
+
+```
+2ⁿ
+
+↓
+
+2ⁿ⁄² + 2ⁿ⁄²
+```
+
+Applications:
+
+* Subset Sum
+* Knapsack Variants
+* XOR Problems
+
+---
+
+# 🤖 PART 6 — AI ENGINEERING
+
+# WHY FINE-TUNE AN LLM?
+
+Prompt engineering is often enough, but fine-tuning helps when you need:
+
+* Domain-specific knowledge
+* Consistent output style
+* Specialized tasks
+* Better accuracy on repeated workflows
+
+---
+
+# INSTRUCTION TUNING
+
+Train the model using:
+
+```
+Instruction
+
+↓
+
+Input
+
+↓
+
+Expected Output
+```
+
+Example:
+
+Instruction:
+
+> Explain Binary Search.
+
+Output:
+
+A structured beginner-friendly explanation.
+
+---
+
+# LoRA (LOW-RANK ADAPTATION)
+
+Instead of updating every model parameter:
+
+```
+Large Model
+
+↓
+
+Small Trainable Adapter
+
+↓
+
+Fine-Tuned Model
+```
+
+### Advantages
+
+* Low GPU memory
+* Fast training
+* Small checkpoints
+* Easy deployment
+
+---
+
+# QLoRA
+
+QLoRA combines:
+
+* 4-bit quantization
+* LoRA adapters
+
+Benefits:
+
+* Much lower memory usage
+* Can fine-tune very large models on a single high-memory GPU
+
+---
+
+# PEFT
+
+PEFT stands for:
+
+**Parameter Efficient Fine-Tuning**
+
+Popular methods:
+
+* LoRA
+* QLoRA
+* Prefix Tuning
+* Prompt Tuning
+* Adapter Tuning
+
+Instead of changing billions of parameters:
+
+Only a small subset is trained.
+
+---
+
+# MODEL EVALUATION
+
+Evaluate using:
+
+* Accuracy
+* BLEU
+* ROUGE
+* F1 Score
+* Human Evaluation
+* Hallucination Rate
+
+---
+
+# MODEL DEPLOYMENT
+
+Pipeline
+
+```text
+Training Dataset
+
+↓
+
+Fine-Tuning
+
+↓
+
+Validation
+
+↓
+
+Model Registry
+
+↓
+
+Deployment
+
+↓
+
+Monitoring
+```
+
+---
+
+# 💻 PART 7 — MINI PROJECT
+
+# FINE-TUNED ENTERPRISE CODING ASSISTANT
+
+### Features
+
+* Company coding standards
+* Secure code generation
+* Code review
+* Bug detection
+* Documentation
+* Pull request suggestions
+* Long-term memory
+* GitHub integration
+
+### Suggested Tech Stack
+
+* Python
+* Hugging Face Transformers
+* PEFT
+* LoRA
+* FastAPI
+* Docker
+* Azure ML
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. Why use LoRA instead of full fine-tuning?
+
+**Answer:** LoRA trains only a small number of additional parameters, reducing GPU memory usage, training time, and storage requirements while preserving much of the base model.
+
+---
+
+### Q2. What is QLoRA?
+
+**Answer:** QLoRA combines quantization with LoRA to enable efficient fine-tuning of large language models using significantly less memory.
+
+---
+
+### Q3. What is Meet-in-the-Middle?
+
+**Answer:** An algorithmic technique that splits a problem into two halves to reduce exponential search complexity.
+
+---
+
+### Q4. When is Tree DP useful?
+
+**Answer:** When each node's solution depends on information from its children or parent, such as subtree optimization problems.
+
+---
+
+### Q5. What is PEFT?
+
+**Answer:** Parameter Efficient Fine-Tuning is a family of methods that adapt large models by training only a small number of parameters instead of the entire model.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+### Theory
+
+1. Explain DP on Trees.
+2. Compare Bitmask DP and State Compression DP.
+3. Explain Meet-in-the-Middle with an example.
+4. Compare LoRA and QLoRA.
+5. Why is PEFT important?
+
+### Coding
+
+1. Solve a Tree DP problem.
+2. Solve a Digit DP counting problem.
+3. Solve a Bitmask DP problem.
+4. Fine-tune a small language model using LoRA.
+5. Evaluate the fine-tuned model.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ AVL Trees
+* ✅ Segment Trees
+* ✅ Binary Search on Answer
+* ✅ Agentic RAG
+* ✅ Context Engineering
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic              | Status |
+| ------------------ | ------ |
+| Tree DP            | ✅      |
+| Digit DP           | ✅      |
+| Bitmask DP         | ✅      |
+| Meet-in-the-Middle | ✅      |
+| LoRA               | ✅      |
+| QLoRA              | ✅      |
+| PEFT               | ✅      |
+| Model Evaluation   | ✅      |
+| Fine-Tuning        | ✅      |
+| Mini Project       | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Solve one Tree DP problem.
+* ✅ Solve one Digit DP problem.
+* ✅ Explain LoRA and QLoRA in your own words.
+* ✅ Design a fine-tuning pipeline for an enterprise coding assistant.
+* ✅ Push today's work to GitHub:
+
+```text
+Microsoft-Day-63
+```
+
+---
+
+# 🏆 MICROSOFT INTERVIEW CHALLENGE
+
+Design a **company-specific AI coding assistant**.
+
+Your system should:
+
+1. Use a base LLM.
+2. Fine-tune with LoRA.
+3. Store company documentation in a vector database.
+4. Use Agentic RAG for retrieval.
+5. Apply secure tool calling.
+6. Monitor hallucinations.
+7. Collect developer feedback.
+8. Continuously improve through evaluation.
+
+Explain:
+
+* Why you chose LoRA instead of full fine-tuning.
+* How you would update the model with new company documentation.
+* How you would ensure code security and prevent data leakage.
+
+---
+
+# 📚 EXTRA PRACTICE
+
+### LeetCode (Microsoft Focus)
+
+| Difficulty | Problem                               |
+| ---------- | ------------------------------------- |
+| Medium     | 494. Target Sum                       |
+| Medium     | 416. Partition Equal Subset Sum       |
+| Hard       | 691. Stickers to Spell Word           |
+| Hard       | 847. Shortest Path Visiting All Nodes |
+| Hard       | 1659. Maximize Grid Happiness         |
+
+---
+
+# 📈 JOURNEY STATUS
+
+**Completed:** **Day 63 / 150 (42%)**
+
+## 🏅 Skills Added Today
+
+* DP on Trees
+* Advanced Digit DP
+* State Compression DP
+* Meet-in-the-Middle
+* LLM Fine-Tuning
+* LoRA & QLoRA
+* PEFT
+* Model Evaluation
+* Enterprise AI Customization
+
+## 🔜 Tomorrow (Day 64)
+
+You will learn:
+
+* **Microsoft Hard DSA – Advanced Graph Theory**
+* Maximum Flow (Ford–Fulkerson & Edmonds–Karp)
+* Bipartite Matching
+* Network Flow
+* Min-Cut
+* Strongly Connected Components (Advanced)
+* **AI Engineering:** Reinforcement Learning from Human Feedback (RLHF), Direct Preference Optimization (DPO), reward models, preference datasets, and aligning LLMs for production use.
