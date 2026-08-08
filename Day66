@@ -1,0 +1,638 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 65 / 150
+
+## **Phase 4 – Microsoft Interview Excellence**
+
+### **Theme: Advanced Data Structures III + AI Coding Agents & Autonomous Software Engineering**
+
+> **Today's Goal:** Learn advanced data structures that appear in Microsoft and Google interviews and understand how modern AI coding agents (like GitHub Copilot, Cursor, Claude Code, and OpenAI Codex-style agents) plan, write, test, debug, and improve code autonomously.
+
+---
+
+# 🎯 TODAY'S GOALS
+
+## 📚 Microsoft DSA
+
+* ✅ Advanced Trie
+* ✅ Compressed Trie (Radix Tree)
+* ✅ Suffix Array
+* ✅ Heavy-Light Decomposition (Implementation)
+* ✅ Persistent Data Structures
+* ✅ Mo's Algorithm (Offline Queries)
+* ✅ Microsoft Hard Data Structure Problems
+
+## 🤖 AI Engineering
+
+* ✅ AI Coding Agents
+* ✅ Planning & Task Decomposition
+* ✅ Code Execution Sandboxes
+* ✅ Automated Debugging
+* ✅ Autonomous Pull Request Generation
+* ✅ Self-Improving AI Agents
+
+## 💻 Mini Project
+
+* ✅ Enterprise AI Software Engineer
+
+---
+
+# ⏰ TODAY'S SCHEDULE
+
+| Time        | Activity                  | Goal                     |
+| ----------- | ------------------------- | ------------------------ |
+| 7:00–8:30   | Trie & Suffix Array       | String Data Structures   |
+| 8:30–10:00  | Heavy-Light Decomposition | Tree Queries             |
+| 10:30–12:00 | Mo's Algorithm            | Offline Query Processing |
+| 1:00–2:30   | Microsoft DSA Problems    | Interview Practice       |
+| 3:00–4:30   | AI Coding Agents          | Architecture             |
+| 5:00–6:30   | Debugging Agents          | Autonomous AI            |
+| 7:00–8:30   | Mini Project              | System Design            |
+| 8:30–10:00  | Revision + GitHub         | Portfolio                |
+
+---
+
+# 📚 PART 1 — ADVANCED TRIE
+
+## What is a Trie?
+
+A **Trie (Prefix Tree)** is a tree-like data structure used to store strings efficiently by sharing common prefixes.
+
+Example:
+
+```text
+          Root
+        /      \
+       c        d
+      /          \
+     a            o
+    /              \
+   t                g
+```
+
+Words stored:
+
+* cat
+* dog
+
+---
+
+## Why Use a Trie?
+
+Searching each word in a list:
+
+```
+Time = O(n × m)
+```
+
+Searching in a Trie:
+
+```
+Time = O(m)
+```
+
+Where:
+
+* **n** = number of words
+* **m** = length of the search word
+
+---
+
+## Applications
+
+* Search autocomplete
+* Spell checker
+* Dictionary
+* IP routing
+* Search engines
+
+---
+
+## Complexity
+
+| Operation | Complexity |
+| --------- | ---------- |
+| Insert    | O(m)       |
+| Search    | O(m)       |
+| Delete    | O(m)       |
+
+---
+
+# 📚 PART 2 — COMPRESSED TRIE (RADIX TREE)
+
+A normal Trie stores one character per edge.
+
+A Radix Tree compresses chains of single-child nodes.
+
+Instead of:
+
+```
+a
+|
+p
+|
+p
+|
+l
+|
+e
+```
+
+It stores:
+
+```
+apple
+```
+
+### Benefits
+
+* Less memory
+* Faster traversal
+* Better cache locality
+
+---
+
+# 📚 PART 3 — SUFFIX ARRAY
+
+A **Suffix Array** stores all suffixes of a string in sorted order.
+
+Example:
+
+```
+String = banana
+```
+
+Suffixes:
+
+```
+banana
+anana
+nana
+ana
+na
+a
+```
+
+Sorted:
+
+```
+a
+ana
+anana
+banana
+na
+nana
+```
+
+---
+
+## Applications
+
+* Fast substring search
+* Pattern matching
+* Genome analysis
+* Text indexing
+
+---
+
+# 📚 PART 4 — HEAVY-LIGHT DECOMPOSITION (IMPLEMENTATION)
+
+Yesterday you learned the concept.
+
+Today focus on implementation.
+
+### Steps
+
+1. Compute subtree sizes.
+2. Identify heavy child.
+3. Decompose into heavy paths.
+4. Build Segment Tree over heavy paths.
+5. Answer path queries.
+
+Applications:
+
+* Sum on path
+* Maximum on path
+* Tree updates
+
+---
+
+# 📚 PART 5 — MO'S ALGORITHM
+
+Mo's Algorithm answers many range queries efficiently.
+
+Instead of recalculating every query:
+
+1. Sort queries.
+2. Move left/right pointers gradually.
+3. Update answers incrementally.
+
+### Complexity
+
+Approximately:
+
+```
+O((N + Q)√N)
+```
+
+Where:
+
+* **N** = array size
+* **Q** = number of queries
+
+Applications:
+
+* Frequency queries
+* Distinct elements
+* XOR queries
+
+---
+
+# 🤖 PART 6 — AI ENGINEERING
+
+# WHAT IS AN AI CODING AGENT?
+
+An AI Coding Agent doesn't just generate code.
+
+It can:
+
+* Understand requirements
+* Plan tasks
+* Modify existing code
+* Execute code
+* Run tests
+* Debug failures
+* Generate documentation
+* Open Pull Requests
+
+---
+
+## AI AGENT PIPELINE
+
+```text
+Developer Request
+        │
+Requirement Analyzer
+        │
+Planner
+        │
+───────────────
+│      │      │
+▼      ▼      ▼
+Coder Tester Reviewer
+Agent  Agent   Agent
+        │
+        ▼
+Execution Sandbox
+        │
+        ▼
+GitHub Pull Request
+```
+
+---
+
+# PLANNING AGENT
+
+Responsibilities:
+
+* Break large tasks into smaller tasks.
+* Identify dependencies.
+* Prioritize execution.
+
+---
+
+# CODING AGENT
+
+Responsibilities:
+
+* Generate code.
+* Modify files.
+* Follow coding standards.
+* Reuse project components.
+
+---
+
+# EXECUTION SANDBOX
+
+Why?
+
+Running AI-generated code directly on production machines is dangerous.
+
+Instead:
+
+```
+Docker Container
+
+↓
+
+Run Code
+
+↓
+
+Collect Logs
+
+↓
+
+Destroy Container
+```
+
+Benefits:
+
+* Security
+* Isolation
+* Reproducibility
+
+---
+
+# DEBUGGING AGENT
+
+Workflow:
+
+```
+Run Tests
+
+↓
+
+Collect Error Logs
+
+↓
+
+Identify Root Cause
+
+↓
+
+Modify Code
+
+↓
+
+Re-run Tests
+```
+
+This loop continues until tests pass or the agent reaches a stopping condition.
+
+---
+
+# REVIEW AGENT
+
+Checks:
+
+* Correctness
+* Performance
+* Security
+* Style
+* Documentation
+
+---
+
+# AUTONOMOUS PULL REQUEST
+
+The AI can automatically:
+
+* Create a branch.
+* Commit changes.
+* Write a PR description.
+* Assign reviewers.
+* Link related issues.
+
+---
+
+# SELF-IMPROVING AGENTS
+
+Future coding agents will:
+
+* Learn from previous bugs.
+* Adapt to project coding style.
+* Remember developer preferences.
+* Improve planning accuracy over time.
+
+---
+
+# 💻 PART 7 — MINI PROJECT
+
+# ENTERPRISE AI SOFTWARE ENGINEER
+
+## Features
+
+* Requirement analysis
+* Multi-agent planning
+* Code generation
+* Test generation
+* Automated debugging
+* Documentation
+* GitHub integration
+* Pull Request creation
+* Long-term memory
+* Evaluation dashboard
+
+---
+
+## Suggested Tech Stack
+
+### Backend
+
+* Python
+* FastAPI
+
+### AI
+
+* LangGraph
+* MCP
+* OpenAI API / Azure OpenAI
+* Vector Database (FAISS/ChromaDB)
+
+### Infrastructure
+
+* Docker
+* Kubernetes
+* Redis
+* PostgreSQL
+
+### DevOps
+
+* GitHub Actions
+* Azure DevOps
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. Trie vs HashMap?
+
+**Answer:** A Trie supports efficient prefix searches and autocomplete, while a HashMap is optimized for exact key lookups.
+
+---
+
+### Q2. Why use a Suffix Array?
+
+**Answer:** It enables efficient substring searching and text indexing while using less memory than a suffix tree.
+
+---
+
+### Q3. What problem does Mo's Algorithm solve?
+
+**Answer:** It efficiently processes multiple offline range queries by minimizing pointer movement.
+
+---
+
+### Q4. Why should AI-generated code run in a sandbox?
+
+**Answer:** To isolate execution, prevent malicious or faulty code from affecting production systems, and safely capture logs and test results.
+
+---
+
+### Q5. What is an autonomous coding agent?
+
+**Answer:** An AI system that can plan, generate, execute, test, debug, review, and submit code with minimal human intervention.
+
+---
+
+# 📝 PRACTICE QUESTIONS
+
+## Theory
+
+1. Explain Trie vs Radix Tree.
+2. Compare Suffix Array and Suffix Tree.
+3. Explain Heavy-Light Decomposition.
+4. What are the advantages of Mo's Algorithm?
+5. Describe the architecture of an AI coding agent.
+
+---
+
+## Coding
+
+1. Implement a Trie.
+2. Solve "Implement Trie (Prefix Tree)".
+3. Build a Radix Tree.
+4. Solve one Mo's Algorithm problem.
+5. Build a simple coding agent that:
+
+   * accepts a task,
+   * generates code,
+   * runs unit tests,
+   * reports results.
+
+---
+
+# 🔄 REVISION TASK
+
+Revise:
+
+* ✅ Network Flow
+* ✅ RLHF & DPO
+* ✅ Agentic RAG
+* ✅ Segment Trees
+* ✅ Binary Search on Answer
+
+---
+
+# 📊 PROGRESS TRACKER
+
+| Topic                      | Status |
+| -------------------------- | ------ |
+| Trie                       | ✅      |
+| Radix Tree                 | ✅      |
+| Suffix Array               | ✅      |
+| Heavy-Light Decomposition  | ✅      |
+| Persistent Data Structures | ✅      |
+| Mo's Algorithm             | ✅      |
+| AI Coding Agents           | ✅      |
+| Execution Sandboxes        | ✅      |
+| Automated Debugging        | ✅      |
+| Mini Project               | ⬜      |
+
+---
+
+# 🎯 TODAY'S DELIVERABLES
+
+* ✅ Implement a Trie.
+* ✅ Explain how a Radix Tree saves memory.
+* ✅ Understand the implementation steps of Heavy-Light Decomposition.
+* ✅ Design a secure execution sandbox for AI-generated code.
+* ✅ Push today's work to GitHub:
+
+```text
+Microsoft-Day-65
+```
+
+---
+
+# 🏆 MICROSOFT INTERVIEW CHALLENGE
+
+Design an **Enterprise AI Software Engineer** capable of assisting **100,000 developers**.
+
+Your architecture should include:
+
+1. Requirement Analysis Agent
+2. Task Planning Agent
+3. Code Generation Agent
+4. Secure Docker Sandbox
+5. Automated Testing Agent
+6. Debugging Agent
+7. Review Agent
+8. GitHub Pull Request Generator
+9. Long-Term Memory
+10. Monitoring & Evaluation Dashboard
+
+Explain:
+
+* How multiple agents coordinate work.
+* How unsafe code execution is prevented.
+* How bugs are automatically detected and fixed.
+* How developer feedback improves future code generation.
+* How the system scales during peak usage.
+
+---
+
+# 📚 EXTRA PRACTICE (Microsoft-Focused)
+
+| Difficulty | Problem                                         |
+| ---------- | ----------------------------------------------- |
+| Medium     | 208. Implement Trie (Prefix Tree)               |
+| Medium     | 211. Design Add and Search Words Data Structure |
+| Medium     | 677. Map Sum Pairs                              |
+| Hard       | 212. Word Search II                             |
+| Hard       | 336. Palindrome Pairs                           |
+
+---
+
+# 📈 JOURNEY STATUS
+
+**Completed:** **Day 65 / 150 (43.3%)**
+
+## 🏅 Skills Added Today
+
+* Advanced Trie & Radix Tree
+* Suffix Arrays
+* Heavy-Light Decomposition implementation
+* Mo's Algorithm
+* AI Coding Agent architecture
+* Secure execution sandboxes
+* Autonomous debugging and PR generation
+
+---
+
+# 🔜 Tomorrow (Day 66)
+
+You will learn:
+
+## 📚 Microsoft DSA
+
+* Computational Geometry (Advanced)
+* Convex Hull Optimization
+* Sweep Line Algorithms
+* KD Trees
+* Range Trees
+* Spatial Indexing
+
+## 🤖 AI Engineering
+
+* **Production AI Platforms**
+* Kubernetes for AI
+* Model Serving with KServe
+* vLLM
+* Ray Serve
+* AI Autoscaling
+* GPU Scheduling
+* Production Monitoring & Cost Optimization
+
+This marks your transition from an **interview-ready engineer** to an engineer capable of designing and operating **production-scale AI systems**, a skill increasingly expected for modern Software Engineering roles.
