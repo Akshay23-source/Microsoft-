@@ -1,0 +1,943 @@
+🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+📅 DAY 69 / 150
+
+Phase 4 — Microsoft Interview Excellence
+
+🎯 Advanced Graph Algorithms + Multi-Agent AI Systems
+
+> Today's objective: Master minimum spanning trees and advanced graph traversal patterns, then learn how production AI systems coordinate multiple specialized agents safely and reliably.
+
+
+
+
+---
+
+🎯 TODAY'S GOALS
+
+📚 DSA
+
+Minimum Spanning Tree
+
+Kruskal's Algorithm
+
+Prim's Algorithm
+
+Borůvka's Algorithm
+
+MST with DSU optimization
+
+Eulerian Path & Circuit
+
+Hamiltonian Path
+
+Graph problem selection
+
+
+🤖 AI Engineering
+
+Multi-Agent Architectures
+
+Planner/Executor
+
+Agent Orchestration
+
+Agent Memory
+
+Reflection
+
+Self-Correction
+
+Agent Evaluation
+
+Multi-Agent Failure Modes
+
+
+
+---
+
+PART 1 — MINIMUM SPANNING TREE
+
+Given a connected, weighted, undirected graph, a Minimum Spanning Tree (MST) connects every vertex with:
+
+No cycles
+
+Exactly V - 1 edges
+
+Minimum possible total edge weight
+
+
+Example:
+
+A -----2----- B
+ \           /
+  5         3
+   \       /
+      C
+
+An MST chooses the cheapest edges needed to connect everything.
+
+Applications
+
+Network design
+
+Telecom infrastructure
+
+Electrical grids
+
+Road planning
+
+Cluster analysis
+
+
+
+---
+
+PART 2 — KRUSKAL'S ALGORITHM
+
+Kruskal is an edge-based MST algorithm.
+
+Process
+
+All Edges
+   ↓
+Sort by Weight
+   ↓
+Take Cheapest Edge
+   ↓
+Would it create a cycle?
+   ↓
+ NO → Add
+ YES → Skip
+
+Cycle detection is performed using Disjoint Set Union (DSU).
+
+Complexity
+
+Sorting dominates:
+
+O(E log E)
+
+With efficient DSU operations, cycle checks are almost constant amortized time.
+
+
+---
+
+PART 3 — PRIM'S ALGORITHM
+
+Prim grows the MST from a starting vertex.
+
+Start Node
+    ↓
+Cheapest outgoing edge
+    ↓
+Add new vertex
+    ↓
+Cheapest outgoing edge
+    ↓
+Repeat
+
+Usually implemented with a min-heap.
+
+With adjacency lists and a binary heap:
+
+O(E log V)
+
+
+---
+
+🧠 KRUSKAL vs PRIM
+
+	Kruskal	Prim
+
+Strategy	Edge-based	Vertex-based
+Main structure	DSU	Min Heap
+Sort edges	Yes	No
+Good for	Sparse graphs	Dense/connected graphs
+Cycle detection	DSU	Visited set
+
+
+Interview shortcut
+
+If the problem naturally gives you a list of weighted edges, think:
+
+> Kruskal + DSU
+
+
+
+If you're exploring from a starting vertex:
+
+> Prim + Min Heap
+
+
+
+
+---
+
+PART 4 — BORŮVKA'S ALGORITHM
+
+Borůvka repeatedly connects every current component to its cheapest outgoing edge.
+
+Components
+    ↓
+Cheapest edge for each component
+    ↓
+Merge components
+    ↓
+Repeat
+
+Each round significantly reduces the number of components.
+
+Why learn it?
+
+It demonstrates an important MST concept:
+
+> The cheapest edge leaving a component is safe to add to an MST.
+
+
+
+It is particularly interesting in parallel/distributed MST algorithms.
+
+
+---
+
+PART 5 — EULERIAN PATH
+
+An Eulerian Path visits every edge exactly once.
+
+An Eulerian Circuit starts and ends at the same vertex.
+
+Undirected graph conditions
+
+Eulerian Circuit
+
+Every vertex has even degree.
+
+Eulerian Path
+
+Exactly 0 or 2 vertices have odd degree, assuming the relevant graph is connected.
+
+
+---
+
+🧠 DON'T CONFUSE THESE
+
+Eulerian
+
+Every EDGE once
+
+Hamiltonian
+
+Every VERTEX once
+
+This distinction is a classic interview trap.
+
+
+---
+
+PART 6 — HAMILTONIAN PATH
+
+A Hamiltonian Path visits every vertex exactly once.
+
+Unlike MST and Eulerian problems, finding a Hamiltonian path in a general graph is computationally difficult.
+
+For small N, you may use:
+
+Backtracking
+
+Bitmask DP
+
+
+Example state:
+
+dp[mask][v]
+
+Meaning:
+
+> Can we visit the set of vertices represented by mask and finish at vertex v?
+
+
+
+
+---
+
+🧠 GRAPH ALGORITHM DECISION FRAMEWORK
+
+When you see a graph question:
+
+Need minimum cost to connect everything?
+             ↓
+             MST
+          /       \
+     Kruskal      Prim
+
+Need shortest path?
+             ↓
+       Check weights
+       /    |     \
+    BFS   0/1 BFS  Dijkstra
+
+Need visit every EDGE?
+             ↓
+       Eulerian
+
+Need visit every VERTEX?
+             ↓
+      Hamiltonian
+
+Need connectivity?
+             ↓
+        DSU / DFS
+
+
+---
+
+🤖 PART 7 — MULTI-AGENT AI
+
+A single AI agent can become overloaded when a task requires many capabilities.
+
+Instead:
+
+User
+                     │
+                     ▼
+                   Planner
+                /    |     \
+               /     |      \
+              ▼      ▼       ▼
+           Research  Code   Data
+            Agent    Agent  Agent
+              \       |      /
+               \      |     /
+                ▼     ▼    ▼
+                  Executor
+                     │
+                     ▼
+                  Reviewer
+                     │
+                     ▼
+                  Response
+
+Each agent specializes in a particular task.
+
+
+---
+
+PART 8 — PLANNER / EXECUTOR ARCHITECTURE
+
+Planner
+
+Determines:
+
+What needs to be done
+
+Which agents are required
+
+Task dependencies
+
+Execution order
+
+
+Executor
+
+Actually performs the tasks.
+
+Example:
+
+> Build a customer analytics report.
+
+
+
+Planner:
+
+1. Retrieve sales data
+2. Clean data
+3. Analyze trends
+4. Generate charts
+5. Review findings
+6. Produce report
+
+
+---
+
+PART 9 — AGENT ORCHESTRATION
+
+Agents need coordination.
+
+Common patterns:
+
+Sequential
+
+A → B → C → D
+
+Parallel
+
+┌→ A ─┐
+Input ─┼→ B ─┼→ Aggregator
+       └→ C ─┘
+
+Hierarchical
+
+Manager Agent
+   ├── Research Agent
+   ├── Coding Agent
+   └── Testing Agent
+
+Choose the architecture based on task dependencies and latency requirements.
+
+
+---
+
+PART 10 — AGENT MEMORY
+
+Agents may need several forms of memory.
+
+Short-Term Memory
+
+Current conversation/context.
+
+Long-Term Memory
+
+Persistent information stored externally.
+
+Episodic Memory
+
+Previous experiences or completed tasks.
+
+Semantic Memory
+
+Facts and knowledge.
+
+A production system should avoid blindly storing everything.
+
+Memory needs:
+
+Access controls
+
+Relevance filtering
+
+Retention policies
+
+Data deletion mechanisms
+
+
+
+---
+
+PART 11 — REFLECTION
+
+A reflection loop lets an agent critique its own work.
+
+Generate
+   ↓
+Evaluate
+   ↓
+Identify Problems
+   ↓
+Improve
+   ↓
+Evaluate Again
+
+Example:
+
+A coding agent writes code.
+
+Reviewer Agent finds:
+
+> Missing error handling.
+
+
+
+Coder Agent modifies it.
+
+Tests run again.
+
+
+---
+
+PART 12 — SELF-CORRECTION
+
+Self-correction should be evidence-based.
+
+Bad approach:
+
+Generate
+ ↓
+"Looks good!"
+ ↓
+Done
+
+Better:
+
+Generate
+ ↓
+Run Tests
+ ↓
+Inspect Errors
+ ↓
+Modify
+ ↓
+Run Tests Again
+
+For coding agents, actual execution results are much stronger evidence than the model simply judging its own answer.
+
+
+---
+
+PART 13 — AGENT EVALUATION
+
+Don't evaluate only the final answer.
+
+Measure:
+
+Task
+
+Completion rate
+
+Correctness
+
+Success rate
+
+
+Efficiency
+
+Number of tool calls
+
+Execution time
+
+Token usage
+
+Cost
+
+
+Reliability
+
+Failure rate
+
+Retry count
+
+Infinite-loop frequency
+
+
+Safety
+
+Unauthorized tool calls
+
+Data leakage
+
+Policy violations
+
+
+
+---
+
+🚨 PART 14 — MULTI-AGENT FAILURE MODES
+
+More agents do not automatically mean a better system.
+
+Common problems:
+
+1. Infinite loops
+
+Agent A → Agent B → Agent A → ...
+
+2. Conflicting decisions
+
+Two agents produce incompatible outputs.
+
+3. Tool explosion
+
+Agents make unnecessary tool calls.
+
+4. Context explosion
+
+Every agent receives every previous message.
+
+5. Cascading failures
+
+One bad output becomes another agent's input.
+
+6. Permission escalation
+
+An agent obtains capabilities it shouldn't have.
+
+
+---
+
+🛡️ SAFE MULTI-AGENT DESIGN
+
+Use:
+
+Explicit agent roles
+
+Tool allowlists
+
+Maximum iteration limits
+
+Timeouts
+
+Budget limits
+
+Schema validation
+
+Human approval for sensitive actions
+
+Full tracing
+
+Sandboxed execution
+
+
+
+---
+
+💻 PART 15 — MINI PROJECT
+
+🤖 MULTI-AGENT SOFTWARE ENGINEERING SYSTEM
+
+Build an AI system with:
+
+Planner Agent
+
+Breaks requirements into tasks.
+
+Research Agent
+
+Searches documentation.
+
+Coding Agent
+
+Writes code.
+
+Testing Agent
+
+Runs tests.
+
+Security Agent
+
+Checks vulnerabilities.
+
+Reviewer Agent
+
+Reviews the final changes.
+
+Architecture:
+
+Developer
+                       │
+                       ▼
+                    Planner
+                       │
+          ┌────────────┼────────────┐
+          ▼            ▼            ▼
+      Research       Coding      Security
+        Agent         Agent        Agent
+          │            │            │
+          └────────────┼────────────┘
+                       ▼
+                    Testing
+                       │
+                       ▼
+                    Reviewer
+                       │
+                       ▼
+                  Human Approval
+                       │
+                       ▼
+                     GitHub
+
+
+---
+
+🧰 SUGGESTED STACK
+
+AI
+
+Python
+
+LangGraph
+
+LLM API
+
+
+Backend
+
+FastAPI
+
+
+Storage
+
+PostgreSQL
+
+Redis
+
+Vector Database
+
+
+Execution
+
+Docker Sandbox
+
+
+DevOps
+
+GitHub Actions
+
+Kubernetes
+
+
+Observability
+
+OpenTelemetry
+
+Prometheus
+
+Grafana
+
+
+
+---
+
+🎤 MICROSOFT INTERVIEW QUESTIONS
+
+Q1. Kruskal vs Prim?
+
+Kruskal processes globally sorted edges and uses DSU to prevent cycles. Prim grows an MST from a starting vertex using the cheapest outgoing edge.
+
+Q2. What is the difference between Eulerian and Hamiltonian paths?
+
+Eulerian paths visit every edge exactly once. Hamiltonian paths visit every vertex exactly once.
+
+Q3. Why is DSU useful in Kruskal?
+
+It efficiently determines whether two vertices already belong to the same connected component, allowing Kruskal to avoid cycles.
+
+Q4. Why use multiple AI agents?
+
+Specialized agents can divide complex tasks into manageable components, but orchestration, permissions, and failure handling become critical.
+
+Q5. Why isn't self-reflection alone reliable?
+
+An LLM can incorrectly judge its own output. External evidence such as tests, tool results, validators, and structured evaluation provides stronger feedback.
+
+
+---
+
+📝 PRACTICE
+
+DSA
+
+1. Implement Kruskal using DSU.
+
+
+2. Implement Prim using a min-heap.
+
+
+3. Determine whether a graph has an Eulerian circuit.
+
+
+4. Solve a Hamiltonian Path problem using bitmask DP.
+
+
+5. Compare MST algorithms for sparse and dense graphs.
+
+
+
+AI
+
+1. Design a three-agent research system.
+
+
+2. Design agent memory.
+
+
+3. Add an execution budget.
+
+
+4. Add tool permissions.
+
+
+5. Build an evaluator for agent trajectories.
+
+
+
+
+---
+
+🏆 TODAY'S MICROSOFT CHALLENGE
+
+Design a Multi-Agent AI Software Engineer
+
+The system receives:
+
+> "Fix all failing tests in this repository and create a pull request."
+
+
+
+Design the complete workflow:
+
+Developer
+   ↓
+Planner
+   ↓
+Repository Analyzer
+   ↓
+Coder
+   ↓
+Sandbox
+   ↓
+Tests
+   ↓
+Debugger
+   ↓
+Security Review
+   ↓
+Code Review
+   ↓
+Human Approval
+   ↓
+Pull Request
+
+You must explain:
+
+How agents communicate.
+
+How task state is stored.
+
+How agents are prevented from looping forever.
+
+How code execution is isolated.
+
+How secrets are protected.
+
+How failed changes are rolled back.
+
+When human approval is mandatory.
+
+How you measure agent success.
+
+
+
+---
+
+📊 DAY 69 TRACKER
+
+Topic	Status
+
+Kruskal	✅
+Prim	✅
+Borůvka	✅
+DSU + MST	✅
+Eulerian Path	✅
+Hamiltonian Path	✅
+Multi-Agent Architecture	✅
+Planner/Executor	✅
+Agent Memory	✅
+Reflection	✅
+Self-Correction	✅
+Agent Evaluation	✅
+Multi-Agent Safety	✅
+Mini Project	⬜
+
+
+
+---
+
+🎯 TODAY'S DELIVERABLES
+
+DSA
+
+[ ] Implement Kruskal + DSU
+
+[ ] Implement Prim + Min Heap
+
+[ ] Solve one Eulerian-path problem
+
+
+AI
+
+[ ] Design a multi-agent architecture
+
+[ ] Define agent permissions
+
+[ ] Define agent evaluation metrics
+
+[ ] Add timeout + iteration limits
+
+
+GitHub
+
+Microsoft-Day-69
+
+
+---
+
+📈 JOURNEY STATUS
+
+DAY 69 / 150 → 46% COMPLETE 🎯
+
+You've now covered:
+
+DSA:
+Arrays → Graphs → DP → Advanced Trees → Advanced Strings → Advanced Graph Algorithms
+
+AI Engineering:
+RAG → Agents → Fine-Tuning → Alignment → Production AI → Observability → AI Security → Multi-Agent Systems
+
+
+---
+
+🔜 DAY 70 — MAJOR MILESTONE
+
+Tomorrow is your Day 70 Comprehensive Interview Assessment.
+
+It will combine:
+
+💻 Coding
+
+3 Microsoft-style problems
+
+Easy → Medium → Hard
+
+Strict interview timing
+
+
+🧠 Core CS
+
+OS
+
+DBMS
+
+Computer Networks
+
+OOP
+
+System Design
+
+
+🤖 AI Engineering
+
+RAG
+
+Agents
+
+Fine-tuning
+
+AI Security
+
+AI Infrastructure
+
+Observability
+
+
+🎤 Interview
+
+Technical explanation
+
+Project discussion
+
+Behavioral questions
+
+Microsoft-style follow-ups
+
+
+Day 70 will measure how much of the first 69 days you can actually execute—not just recognize.
