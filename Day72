@@ -1,0 +1,1017 @@
+🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+📅 DAY 71 / 150
+
+Phase 5 — Interview Acceleration
+
+🎯 Advanced Dynamic Programming + LLM/Agent Evaluation
+
+Day 70 tested your overall knowledge. Today we return to learning, but with much more emphasis on interview-level problem solving and production AI evaluation.
+
+
+---
+
+🎯 TODAY'S TARGETS
+
+💻 DSA
+
+Bitmask DP
+
+State Compression
+
+Interval DP
+
+Digit DP
+
+DP optimization patterns
+
+Microsoft Hard-level DP thinking
+
+
+🤖 AI Engineering
+
+Why LLM evaluation is difficult
+
+LLM-as-a-Judge
+
+RAG evaluation
+
+Agent evaluation
+
+Offline vs Online evaluation
+
+Evaluation pipelines
+
+AI quality metrics
+
+
+
+---
+
+🧠 PART 1 — BITMASK DP
+
+Bitmask DP is useful when the number of entities is small, but the number of possible combinations is large.
+
+Suppose you have 4 cities:
+
+A B C D
+
+Represent visited cities using bits:
+
+0000 → none
+0001 → A
+0011 → A,B
+1011 → A,B,D
+1111 → all
+
+For N objects, there are:
+
+2^N
+
+possible subsets.
+
+
+---
+
+🔥 CLASSIC PROBLEM — TRAVELING SALESMAN
+
+You need to:
+
+> Start at a city, visit every city exactly once, and minimize total travel cost.
+
+
+
+A useful DP state:
+
+dp[mask][i]
+
+means:
+
+> Minimum cost to visit all cities represented by mask and finish at city i.
+
+
+
+Transition:
+
+dp[newMask][j]
+=
+min(
+    dp[mask][i] + cost[i][j]
+)
+
+Complexity
+
+Typical bitmask DP:
+
+O(2^N × N²)
+
+This is practical for relatively small N, not millions of cities.
+
+
+---
+
+🧠 KEY INTERVIEW PATTERN
+
+Whenever you see:
+
+> "Visit each item exactly once"
+
+
+
+think:
+
+Bitmask DP
+
+especially when:
+
+N ≤ ~20
+
+The exact practical limit depends on the transition and implementation.
+
+
+---
+
+PART 2 — STATE COMPRESSION
+
+Sometimes DP stores too much information.
+
+Example:
+
+dp[i][j][k]
+
+But perhaps only the previous state is required.
+
+Then:
+
+dp[i]
+
+can be compressed into:
+
+previous
+current
+
+Example
+
+For Fibonacci:
+
+dp[i] = dp[i-1] + dp[i-2]
+
+You don't need the entire DP array.
+
+prev2
+prev1
+current
+
+Why?
+
+Reduce:
+
+O(n) memory
+
+to:
+
+O(1)
+
+
+---
+
+PART 3 — INTERVAL DP
+
+Interval DP solves problems involving ranges/subarrays/substrings.
+
+Typical state:
+
+dp[l][r]
+
+meaning:
+
+> Optimal answer for the interval from l to r.
+
+
+
+
+---
+
+Example — Matrix Chain Multiplication
+
+Suppose:
+
+A × B × C × D
+
+Different parenthesizations have different costs.
+
+You can split an interval:
+
+[l ........ r]
+      ↓
+   choose k
+   /     \
+[l,k]   [k+1,r]
+
+Transition:
+
+dp[l][r]
+=
+min(
+    dp[l][k]
+    +
+    dp[k+1][r]
+    +
+    mergeCost
+)
+
+Complexity
+
+Classic Matrix Chain Multiplication:
+
+O(n³)
+
+
+---
+
+🔥 INTERVAL DP CLUES
+
+Look for:
+
+Subarray
+
+Substring
+
+Merge
+
+Partition
+
+Parenthesization
+
+Remove objects from an interval
+
+
+Think:
+
+dp[l][r]
+
+
+---
+
+PART 4 — DIGIT DP
+
+Digit DP solves counting problems over numbers represented by digits.
+
+Example:
+
+> How many numbers from 1 to 1,000,000 have no repeated digits?
+
+
+
+Brute force:
+
+Check every number
+
+is inefficient for very large ranges.
+
+Instead, process the number digit-by-digit.
+
+
+---
+
+🧠 BASIC DIGIT DP STATE
+
+A common structure:
+
+dp[position][tight][started][state]
+
+position
+
+Which digit are we processing?
+
+tight
+
+Are we still restricted by the upper bound?
+
+started
+
+Have we started constructing the actual number?
+
+state
+
+Information relevant to the problem.
+
+For example:
+
+usedDigits
+
+
+---
+
+🔥 IMPORTANT
+
+Digit DP is usually used for:
+
+> Counting numbers satisfying a property within a huge numeric range.
+
+
+
+Examples:
+
+Digit sum
+
+Number of occurrences of a digit
+
+No repeated digits
+
+Numbers divisible by K
+
+Digit constraints
+
+
+
+---
+
+🧠 DP PATTERN RECOGNITION
+
+Problem clue	Technique
+
+Visit subset	Bitmask DP
+Range [l,r]	Interval DP
+Huge number digit constraints	Digit DP
+Repeated states	Memoization
+Only previous layer needed	State compression
+Optimize partition	Partition DP
+
+
+
+---
+
+🤖 PART 5 — WHY LLM EVALUATION IS HARD
+
+Traditional software:
+
+Input → Expected Output
+
+Example:
+
+2 + 2 → 4
+
+LLMs are different.
+
+A question can have multiple valid answers.
+
+For example:
+
+> "Explain cloud computing."
+
+
+
+These answers can both be correct but worded differently.
+
+Therefore:
+
+Exact string matching
+
+is often insufficient.
+
+
+---
+
+📊 PART 6 — LLM EVALUATION DIMENSIONS
+
+Evaluate several dimensions.
+
+1. Correctness
+
+Is the answer factually correct?
+
+2. Relevance
+
+Does it actually answer the question?
+
+3. Groundedness
+
+For RAG:
+
+> Is the answer supported by retrieved information?
+
+
+
+4. Completeness
+
+Did it cover important information?
+
+5. Safety
+
+Does it violate safety or security requirements?
+
+6. Style
+
+Does it follow the expected format?
+
+
+---
+
+PART 7 — LLM-AS-A-JUDGE
+
+An LLM can evaluate another LLM's response.
+
+Architecture:
+
+User Question
+     │
+     ├──────────────► Model A
+     │                    │
+     │                    ▼
+     │                 Answer
+     │                    │
+     └────────────────────┤
+                          ▼
+                     Judge Model
+                          │
+                          ▼
+                   Evaluation Score
+
+The judge can evaluate:
+
+Correctness
+
+Relevance
+
+Groundedness
+
+Style
+
+
+
+---
+
+⚠️ PROBLEM WITH LLM-AS-A-JUDGE
+
+The judge itself can make mistakes.
+
+It may have:
+
+Bias
+
+Position bias
+
+Verbosity bias
+
+Preference for certain writing styles
+
+Difficulty evaluating specialized facts
+
+
+Therefore:
+
+> Never blindly trust one LLM judge.
+
+
+
+Use multiple evaluation strategies.
+
+
+---
+
+PART 8 — RAG EVALUATION
+
+A RAG system has multiple failure points.
+
+Question
+   ↓
+Retriever
+   ↓
+Documents
+   ↓
+Context
+   ↓
+LLM
+   ↓
+Answer
+
+So evaluate both:
+
+Retrieval
+
+Did we retrieve the right documents?
+
+Generation
+
+Did the model correctly use those documents?
+
+
+---
+
+🔍 RETRIEVAL METRICS
+
+Precision
+
+How many retrieved documents are relevant?
+
+Recall
+
+How many relevant documents were successfully retrieved?
+
+Hit Rate
+
+Did at least one useful document appear?
+
+
+---
+
+🧠 RAG FAILURE EXAMPLE
+
+User asks:
+
+> "What is our company's leave policy?"
+
+
+
+Retriever returns:
+
+Document 1 → Travel Policy
+Document 2 → Parking Policy
+Document 3 → Leave Policy
+
+Retrieval quality is poor because irrelevant documents dominate the results.
+
+Even if the LLM generates a beautiful response, the underlying pipeline is weak.
+
+
+---
+
+PART 9 — AGENT EVALUATION
+
+For agents, don't evaluate only the final answer.
+
+Evaluate the trajectory.
+
+Example:
+
+User
+ ↓
+Planner
+ ↓
+Search
+ ↓
+Tool Call
+ ↓
+Code
+ ↓
+Test
+ ↓
+Fix
+ ↓
+Final Answer
+
+Measure:
+
+Task success
+
+Tool selection
+
+Number of unnecessary calls
+
+Error recovery
+
+Execution time
+
+Cost
+
+Safety violations
+
+
+
+---
+
+🔥 AGENT SUCCESS RATE
+
+Suppose:
+
+100 tasks
+
+Agent successfully completes:
+
+82
+
+Then:
+
+Success Rate = 82%
+
+But that's not enough.
+
+Suppose the successful tasks required:
+
+20 tool calls each
+
+Another agent achieves:
+
+80% success
+
+with only:
+
+5 tool calls
+
+The second agent may be preferable depending on your cost and latency requirements.
+
+
+---
+
+PART 10 — OFFLINE VS ONLINE EVALUATION
+
+Offline Evaluation
+
+Test before deployment.
+
+Dataset
+   ↓
+Model
+   ↓
+Evaluation
+   ↓
+Score
+
+Useful for:
+
+Regression testing
+
+Model comparison
+
+Prompt comparison
+
+
+
+---
+
+Online Evaluation
+
+Evaluate real production traffic.
+
+Real Users
+    ↓
+Production AI
+    ↓
+Telemetry
+    ↓
+Evaluation
+
+Useful for detecting:
+
+Distribution changes
+
+New failure patterns
+
+Real-world latency
+
+Unexpected user behavior
+
+
+
+---
+
+🏗️ PART 11 — AI EVALUATION PIPELINE
+
+Dataset
+                    │
+                    ▼
+               Test Cases
+                    │
+                    ▼
+               AI System
+                    │
+          ┌─────────┼─────────┐
+          ▼         ▼         ▼
+      Correctness  Safety   Grounding
+          │         │         │
+          └─────────┼─────────┘
+                    ▼
+                 Scoring
+                    │
+                    ▼
+              Evaluation DB
+                    │
+                    ▼
+                Dashboard
+                    │
+                    ▼
+             Model/Prompt Decision
+
+
+---
+
+📈 PART 12 — REGRESSION TESTING
+
+Suppose:
+
+Model v1 → 91% quality
+
+You change the prompt.
+
+Model v2 → 84%
+
+A regression has occurred.
+
+Your evaluation pipeline should detect this before the new version reaches everyone.
+
+
+---
+
+🧪 EVALUATION DATASET
+
+Build a dataset containing:
+
+Question
+Expected behavior
+Reference answer
+Relevant documents
+Safety requirements
+
+Example:
+
+Question:
+"What is our refund policy?"
+
+Expected:
+Answer must mention the 30-day window.
+
+Relevant document:
+refund_policy_v3.pdf
+
+
+---
+
+💻 PART 13 — MINI PROJECT
+
+🧪 AI EVALUATION PLATFORM
+
+Build a system where you can compare:
+
+Prompt v1 + Model A
+            VS
+Prompt v2 + Model A
+            VS
+Prompt v2 + Model B
+
+Evaluate:
+
+Correctness
+
+Groundedness
+
+Relevance
+
+Latency
+
+Cost
+
+Safety
+
+
+Dashboard
+
+┌─────────────────────────────┐
+│       AI EVALUATION         │
+├─────────────────────────────┤
+│ Model A       91.2%         │
+│ Model B       93.8%         │
+│                             │
+│ Groundedness   95%          │
+│ Safety         99%          │
+│ Avg Latency    1.7 sec      │
+│ Cost/Request   $0.004       │
+└─────────────────────────────┘
+
+
+---
+
+🎤 MICROSOFT INTERVIEW QUESTIONS
+
+Q1. When would you use bitmask DP?
+
+When the problem involves subsets of a relatively small set of elements and the state can be represented using a bitmask.
+
+Q2. What is interval DP?
+
+A DP technique where the state represents an interval [l,r] and transitions split or combine that interval.
+
+Q3. Why can't exact-match evaluation be used for every LLM task?
+
+Because many tasks have multiple valid outputs that can differ in wording while preserving correctness.
+
+Q4. Why evaluate retrieval separately in RAG?
+
+Because a poor retrieval result can cause a poor final answer even when the LLM itself is functioning correctly.
+
+Q5. Why use both offline and online evaluation?
+
+Offline evaluation catches regressions before deployment, while online evaluation reveals behavior on real production traffic and changing data distributions.
+
+
+---
+
+🧠 TODAY'S INTERVIEW CHALLENGE
+
+Scenario
+
+You deploy a new RAG model.
+
+Before deployment:
+
+Correctness: 92%
+Groundedness: 94%
+Safety: 99%
+
+After deployment:
+
+Correctness: 82%
+Groundedness: 76%
+Safety: 99%
+
+Diagnose the problem.
+
+Don't immediately blame the LLM.
+
+Investigate:
+
+Prompt
+  ↓
+Embedding Model
+  ↓
+Retriever
+  ↓
+Reranker
+  ↓
+Retrieved Context
+  ↓
+LLM
+  ↓
+Output
+
+Your first suspicion should be the retrieval/context pipeline, because both correctness and groundedness dropped significantly while safety remained stable.
+
+
+---
+
+📝 TODAY'S PRACTICE
+
+DSA
+
+Problem 1
+
+Implement subset DP for a small Traveling Salesman Problem.
+
+Problem 2
+
+Solve a Matrix Chain Multiplication problem using interval DP.
+
+Problem 3
+
+Design a digit DP that counts numbers with a given digit sum.
+
+
+---
+
+AI
+
+Problem 4
+
+Create an evaluation dataset containing 20 RAG questions.
+
+For every question define:
+
+Expected behavior
+
+Reference answer
+
+Relevant documents
+
+Evaluation criteria
+
+
+Problem 5
+
+Compare two prompts using:
+
+Correctness
+Groundedness
+Latency
+Cost
+Safety
+
+
+---
+
+📊 DAY 71 TRACKER
+
+Topic	Status
+
+Bitmask DP	✅
+State Compression	✅
+Interval DP	✅
+Digit DP	✅
+DP Pattern Recognition	✅
+LLM Evaluation	✅
+LLM-as-a-Judge	✅
+RAG Evaluation	✅
+Agent Evaluation	✅
+Offline Evaluation	✅
+Online Evaluation	✅
+Regression Testing	✅
+AI Evaluation Pipeline	✅
+Mini Project	⬜
+
+
+
+---
+
+🎯 TODAY'S DELIVERABLES
+
+💻 DSA
+
+[ ] Implement Bitmask DP
+
+[ ] Solve Matrix Chain Multiplication
+
+[ ] Understand Digit DP state design
+
+
+🤖 AI
+
+[ ] Create a 20-question evaluation dataset
+
+[ ] Define RAG evaluation metrics
+
+[ ] Design an offline evaluation pipeline
+
+[ ] Design an online evaluation pipeline
+
+
+GitHub
+
+Microsoft-Day-71
+
+
+---
+
+📈 JOURNEY STATUS
+
+🏆 DAY 71 / 150 → 47.3% COMPLETE
+
+You've crossed the midpoint of the program.
+
+Current capability stack
+
+AI ENGINEER
+                    │
+        ┌───────────┴───────────┐
+        │                       │
+ Software Engineering       AI Engineering
+        │                       │
+ DSA / Algorithms          ML / DL
+ OS / DBMS                 Transformers
+ Networks                  RAG
+ OOP                       Agents
+ System Design             Fine-Tuning
+ Cloud                     AI Infra
+ Security                  Observability
+                          Evaluation
+
+
+---
+
+🔜 DAY 72
+
+💻 DSA — Advanced DP II
+
+Tree DP
+
+Rerooting DP
+
+DP on DAGs
+
+Longest Path in DAG
+
+Knapsack optimizations
+
+Divide & Conquer DP
+
+Convex Hull Trick
+
+
+🤖 AI Engineering — Evaluation II
+
+Evaluation dataset design
+
+Pairwise evaluation
+
+LLM judges
+
+Human evaluation
+
+Statistical significance
+
+A/B testing
+
+Online experiments
+
+Evaluation-driven development
+
+
+Day 72 will connect algorithmic optimization with how production AI teams systematically improve model quality.
