@@ -1,0 +1,967 @@
+🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+📅 DAY 73 / 150
+
+🔍 Advanced DSA + LLM Observability & Production Debugging
+
+Progress: 73 / 150 → 48.7% 🎯
+
+Today’s theme is:
+
+> Don't just build an AI system — learn how to find exactly why it failed.
+
+
+
+
+---
+
+🎯 TODAY'S LEARNING
+
+💻 DSA
+
+1. Graph DP
+
+
+2. DAG optimization
+
+
+3. Shortest-path optimization
+
+
+4. DP state reduction
+
+
+5. Hard graph/DP interview patterns
+
+
+
+🤖 AI Engineering
+
+1. AI Observability
+
+
+2. Distributed tracing
+
+
+3. Token monitoring
+
+
+4. Latency analysis
+
+
+5. Prompt/version tracking
+
+
+6. Failure tracing
+
+
+7. Production dashboards
+
+
+8. AI incident debugging
+
+
+
+
+---
+
+🧠 PART 1 — GRAPH DP
+
+Graph DP combines:
+
+Graph
++
+Dynamic Programming
+
+The most important prerequisite is understanding whether the graph has cycles.
+
+DAG
+
+A → B → D
+↓   ↓
+C → E
+
+Because there are no cycles, we can process nodes in topological order.
+
+
+---
+
+🔥 LONGEST PATH IN A DAG
+
+Suppose:
+
+A ──2──→ B ──4──→ D
+│
+└──5──→ C ──1──→ D
+
+Possible paths:
+
+A → B → D = 2 + 4 = 6
+
+A → C → D = 5 + 1 = 6
+
+We can calculate:
+
+dp[A] = 0
+dp[B] = 2
+dp[C] = 5
+dp[D] = 6
+
+For every edge:
+
+u → v
+
+perform relaxation:
+
+dp[v] = max(dp[v], dp[u] + weight)
+
+Complexity
+
+O(V + E)
+
+
+---
+
+🧠 INTERVIEW RULE
+
+Shortest path in general graph
+
+Think:
+
+BFS / 0-1 BFS / Dijkstra / Bellman-Ford
+
+Longest path in DAG
+
+Think:
+
+Topological Sort + DP
+
+Longest path in general graph
+
+⚠️ Much harder — don't blindly apply normal DP because cycles can destroy the dependency ordering.
+
+
+---
+
+PART 2 — DP STATE REDUCTION
+
+A common interview optimization is:
+
+> "Do I really need to store the entire DP table?"
+
+
+
+Example:
+
+dp[i][j]
+
+Suppose row i only depends on row i-1.
+
+Then:
+
+Full table
+O(NM)
+
+can become:
+
+Previous row + Current row
+O(M)
+
+
+---
+
+🔥 EXAMPLE — GRID DP
+
+Suppose:
+
+1  1  1
+1  1  1
+1  1  1
+
+Number of paths to each cell depends only on:
+
+top
+left
+
+So instead of storing everything:
+
+dp[i][j]
+
+we can sometimes maintain:
+
+dp[j]
+
+and update it row by row.
+
+Principle
+
+> If the current state only needs a limited portion of previous states, compress the DP.
+
+
+
+
+---
+
+PART 3 — SHORTEST-PATH OPTIMIZATION
+
+You should now be able to identify the algorithm almost immediately.
+
+SHORTEST PATH
+                       │
+          ┌────────────┼────────────┐
+          ↓            ↓            ↓
+     Unweighted      0/1       Non-negative
+          │            │            │
+         BFS        0-1 BFS     Dijkstra
+                                    │
+                                    ↓
+                              Negative edges
+                                    │
+                                    ↓
+                              Bellman-Ford
+
+All-pairs?
+
+Dense/small graph
+      ↓
+Floyd-Warshall
+
+Sparse graph
+      ↓
+Johnson
+
+
+---
+
+🎤 INTERVIEW TEST
+
+Question:
+
+You have a graph with:
+
+V = 100,000
+
+E = 300,000
+
+all edge weights are positive.
+
+
+What do you choose?
+
+Answer:
+
+Dijkstra + adjacency list + min heap
+
+Approximately:
+
+O((V + E) log V)
+
+
+---
+
+🤖 PART 4 — WHAT IS AI OBSERVABILITY?
+
+Traditional monitoring asks:
+
+> "Is my server alive?"
+
+
+
+AI observability asks:
+
+> "Why did this AI request behave this way?"
+
+
+
+A production AI request may look like:
+
+User
+ ↓
+API
+ ↓
+Prompt processing
+ ↓
+Retriever
+ ↓
+Vector DB
+ ↓
+Reranker
+ ↓
+LLM
+ ↓
+Tool
+ ↓
+LLM
+ ↓
+Response
+
+If the final answer is bad, which component failed?
+
+Observability helps answer that.
+
+
+---
+
+🔍 PART 5 — THE THREE PILLARS
+
+Traditional observability has:
+
+1. Logs
+
+What happened?
+
+2. Metrics
+
+How often/how much?
+
+3. Traces
+
+Where did the request travel?
+
+For AI systems, add:
+
+4. AI-specific signals
+
+Prompt version
+
+Model version
+
+Tokens
+
+Retrieval results
+
+Tool calls
+
+Evaluation scores
+
+Safety events
+
+
+
+---
+
+📊 PART 6 — AI METRICS
+
+Track:
+
+Latency
+
+Total request = 3.2 sec
+
+Break it down:
+
+API           100 ms
+Retrieval     300 ms
+Reranking     200 ms
+LLM           2400 ms
+Tool          200 ms
+--------------------
+Total         3200 ms
+
+Now you know:
+
+> The LLM is the major latency bottleneck.
+
+
+
+
+---
+
+💰 PART 7 — TOKEN & COST MONITORING
+
+Suppose one request uses:
+
+Input  = 4,000 tokens
+Output = 1,000 tokens
+
+Track this per request.
+
+Then aggregate:
+
+User
+ ↓
+Request
+ ↓
+Model
+ ↓
+Input tokens
+Output tokens
+Cost
+
+You can discover:
+
+> "Our RAG system is sending too much retrieved context."
+
+
+
+That could increase both:
+
+Latency
+
+Cost
+
+
+
+---
+
+🔥 PART 8 — DISTRIBUTED TRACING
+
+Imagine:
+
+Request ID: ABC123
+
+Every component receives the same trace context.
+
+ABC123
+ │
+ ├── API
+ │
+ ├── Retriever
+ │     ├── Embedding
+ │     └── Vector DB
+ │
+ ├── Reranker
+ │
+ ├── LLM
+ │
+ └── Tool
+
+Now you can inspect the entire request.
+
+
+---
+
+🧠 WHY TRACE IDs MATTER
+
+Without tracing:
+
+"User received a bad answer."
+
+With tracing:
+
+Request ABC123
+ ↓
+Retriever returned wrong document
+ ↓
+Reranker ranked it first
+ ↓
+LLM trusted retrieved context
+ ↓
+Incorrect answer
+
+Now you know where to investigate.
+
+
+---
+
+PART 9 — PROMPT VERSIONING
+
+Never silently change production prompts.
+
+Instead:
+
+Prompt v1.3
+Prompt v1.4
+Prompt v1.5
+
+Store:
+
+Prompt ID
+
+Version
+
+Model
+
+Parameters
+
+Date
+
+Evaluation score
+
+
+Then if quality suddenly drops:
+
+> "What changed?"
+
+
+
+You can trace it.
+
+
+---
+
+PART 10 — MODEL VERSIONING
+
+Also track:
+
+Model
+Version
+Temperature
+Max tokens
+System prompt
+Tools
+Retriever version
+Embedding model
+
+Because changing the LLM isn't the only thing that can change behavior.
+
+
+---
+
+🚨 PART 11 — AI INCIDENT DEBUGGING
+
+Imagine users report:
+
+> "The chatbot started hallucinating this morning."
+
+
+
+Don't immediately change the prompt.
+
+Use a systematic process.
+
+Incident
+   ↓
+Collect examples
+   ↓
+Find affected requests
+   ↓
+Compare before/after
+   ↓
+Inspect traces
+   ↓
+Identify changed component
+   ↓
+Reproduce
+   ↓
+Fix
+   ↓
+Evaluate
+   ↓
+Deploy
+   ↓
+Monitor
+
+
+---
+
+🔎 PART 12 — DEBUGGING A RAG FAILURE
+
+Suppose:
+
+Yesterday:
+Groundedness = 94%
+
+Today:
+Groundedness = 71%
+
+Investigate in this order:
+
+1. Prompt
+
+Did it change?
+
+2. Model
+
+Was the model updated?
+
+3. Embeddings
+
+Did the embedding model change?
+
+4. Vector DB
+
+Did the index change?
+
+5. Retrieval
+
+Are relevant documents still being retrieved?
+
+6. Reranking
+
+Did ranking quality change?
+
+7. Context
+
+Is too much/too little context being sent?
+
+8. Generation
+
+Is the model ignoring good context?
+
+
+---
+
+🏗️ PART 13 — PRODUCTION AI OBSERVABILITY
+
+USER
+                           │
+                           ▼
+                      API Gateway
+                           │
+                     Trace ID
+                           │
+                           ▼
+                    AI Orchestrator
+                     /     |      \
+                    /      |       \
+                   ▼       ▼        ▼
+              Retriever   LLM      Tools
+                   │       │        │
+                   └───────┼────────┘
+                           ▼
+                       Response
+                           │
+                           ▼
+                    Evaluation Layer
+                           │
+                           ▼
+                   Observability
+                 /       |        \
+                ▼        ▼         ▼
+             Logs     Metrics    Traces
+                           │
+                           ▼
+                       Dashboard
+                           │
+                           ▼
+                         Alerts
+
+
+---
+
+📈 PART 14 — WHAT SHOULD TRIGGER AN ALERT?
+
+Examples:
+
+Latency > 5 seconds
+
+Error rate > 2%
+
+Groundedness < 85%
+
+Token cost/request increases 50%
+
+Tool failure rate > 5%
+
+Prompt injection attempts spike
+
+The important concept:
+
+> Monitor business + system + AI quality signals together.
+
+
+
+
+---
+
+🧪 PART 15 — GOLDEN DATASET
+
+Keep a small set of highly important questions.
+
+Example:
+
+Golden Dataset
+────────────────────────
+Q1 → expected answer
+Q2 → expected answer
+Q3 → expected answer
+...
+Q100
+
+Every time you change:
+
+Prompt
+
+Model
+
+RAG
+
+Tools
+
+Embeddings
+
+
+run the golden dataset.
+
+This becomes your regression safety net.
+
+
+---
+
+🔥 PRODUCTION WORKFLOW
+
+Code Change
+     ↓
+Unit Tests
+     ↓
+AI Evaluation
+     ↓
+Golden Dataset
+     ↓
+Security Tests
+     ↓
+Canary Deployment
+     ↓
+Production Monitoring
+     ↓
+A/B Evaluation
+
+
+---
+
+💻 TODAY'S MINI PROJECT
+
+🔍 Build an AI Observability Dashboard
+
+Track:
+
+Requests
+Success Rate
+Error Rate
+Latency
+Input Tokens
+Output Tokens
+Cost
+Model
+Prompt Version
+Retrieval Quality
+Groundedness
+Tool Failures
+Safety Events
+
+Example dashboard:
+
+┌────────────────────────────────────┐
+│       AI SYSTEM HEALTH             │
+├────────────────────────────────────┤
+│ Requests             125,430       │
+│ Success Rate           98.7%       │
+│ Avg Latency             1.8 sec    │
+│ Error Rate              1.3%       │
+│                                    │
+│ Groundedness            94.2%      │
+│ Safety                  99.6%      │
+│                                    │
+│ Avg Input Tokens        2,430      │
+│ Avg Output Tokens         620      │
+│ Cost / Request          $0.018     │
+└────────────────────────────────────┘
+
+
+---
+
+🎤 MICROSOFT INTERVIEW QUESTIONS
+
+Q1. What is observability?
+
+The ability to understand the internal state and behavior of a system from its external outputs such as logs, metrics, and traces.
+
+Q2. Why is distributed tracing useful for AI?
+
+Because a single AI request can pass through many services, models, retrieval systems, and tools. Tracing connects those operations into one request journey.
+
+Q3. How would you debug sudden RAG quality degradation?
+
+Compare affected requests against a known-good baseline, inspect retrieval and reranking results, trace model/prompt/embedding changes, reproduce the failure, and evaluate fixes before deployment.
+
+Q4. Why version prompts?
+
+So changes can be reproduced, evaluated, rolled back, and correlated with changes in production quality.
+
+Q5. What AI metrics would you monitor?
+
+At minimum:
+
+Correctness/quality
+
+Groundedness
+
+Safety
+
+Latency
+
+Token usage
+
+Cost
+
+Tool failures
+
+Retrieval quality
+
+
+
+---
+
+🧠 TODAY'S HARD INTERVIEW SCENARIO
+
+Your production AI assistant suddenly changes:
+
+BEFORE     AFTER
+────────────────────────────────────────────
+Correctness               93%        81%
+Groundedness              95%        74%
+Latency                  1.7s       1.8s
+Safety                    99%        99%
+Cost                    $0.02      $0.02
+
+What does this tell you?
+
+Latency and cost are stable.
+
+Safety is stable.
+
+But:
+
+Correctness ↓
+Groundedness ↓↓↓
+
+Strong hypothesis:
+
+Investigate the retrieval/context pipeline first.
+
+Possible causes:
+
+Embedding change
+      ↓
+Vector retrieval degradation
+      ↓
+Wrong context
+      ↓
+Poor grounding
+      ↓
+Poor answer
+
+This is exactly the type of reasoning expected from an AI engineer.
+
+
+---
+
+📝 TODAY'S PRACTICE
+
+💻 DSA
+
+[ ] Solve Longest Path in DAG
+
+[ ] Solve one Tree DP
+
+[ ] Implement a DP state-compression problem
+
+[ ] Solve one hard graph problem
+
+[ ] Explain your algorithm without looking at notes
+
+
+🤖 AI
+
+[ ] Design an AI trace schema
+
+[ ] Define 10 production metrics
+
+[ ] Design a failure-debugging workflow
+
+[ ] Create a golden dataset
+
+[ ] Design an AI monitoring dashboard
+
+
+
+---
+
+📊 DAY 73 TRACKER
+
+Topic	Status
+
+Graph DP	✅
+DAG Optimization	✅
+DP State Reduction	✅
+Shortest Path Selection	✅
+AI Observability	✅
+Logs	✅
+Metrics	✅
+Distributed Tracing	✅
+Token Monitoring	✅
+Cost Monitoring	✅
+Prompt Versioning	✅
+Model Versioning	✅
+AI Incident Debugging	✅
+Golden Dataset	✅
+Observability Dashboard	⬜
+
+
+
+---
+
+🏆 YOUR PROGRESS
+
+DAY 73 / 150 → 48.7% COMPLETE
+
+You're almost at the halfway point.
+
+Your AI engineering mindset should now be:
+
+BUILD
+                   ↓
+                MEASURE
+                   ↓
+               EVALUATE
+                   ↓
+                TRACE
+                   ↓
+                DEBUG
+                   ↓
+               OPTIMIZE
+                   ↓
+                SECURE
+                   ↓
+                DEPLOY
+                   ↓
+                MONITOR
+                   ↺
+
+That loop is the difference between knowing AI concepts and being able to engineer production AI systems.
+
+
+---
+
+🔜 DAY 74
+
+💻 DSA
+
+Advanced Graphs + Optimization
+
+SCC
+
+Kosaraju
+
+Tarjan
+
+Bridges
+
+Articulation Points
+
+Advanced graph decomposition
+
+
+🤖 AI Engineering
+
+LLM Infrastructure
+
+Batching
+
+Streaming
+
+KV cache
+
+Quantization
+
+Model serving
+
+GPU utilization
+
+Throughput vs latency
+
+Cost optimization
+
+
+Day 74 moves into the infrastructure side of AI: how large-scale LLM systems actually become fast and affordable.
