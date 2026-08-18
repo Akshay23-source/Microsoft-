@@ -1,0 +1,1090 @@
+🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+📅 DAY 74 / 150
+
+Advanced Graphs + LLM Infrastructure & Performance
+
+Progress: 74 / 150 → 49.3% 🎯
+
+Today is a major transition:
+
+> DSA: Learn how to decompose difficult graphs.
+AI: Learn how LLM systems become fast, scalable, and cost-efficient.
+
+
+
+
+---
+
+🎯 TODAY'S TARGETS
+
+💻 DSA
+
+Strongly Connected Components
+
+Kosaraju's Algorithm
+
+Tarjan's Algorithm
+
+Bridges
+
+Articulation Points
+
+Graph decomposition
+
+Advanced graph interview patterns
+
+
+🤖 AI Infrastructure
+
+Model serving
+
+Batching
+
+Continuous batching
+
+Streaming
+
+KV Cache
+
+Quantization
+
+GPU utilization
+
+Throughput vs latency
+
+AI cost optimization
+
+
+
+---
+
+🧠 PART 1 — STRONGLY CONNECTED COMPONENTS
+
+A Strongly Connected Component (SCC) is a maximal group of vertices in a directed graph where every vertex can reach every other vertex.
+
+Example:
+
+A → B
+↑   ↓
+C ← D
+
+If every node can eventually reach every other node:
+
+{A, B, C, D}
+
+is an SCC.
+
+
+---
+
+🔥 WHY SCCs MATTER
+
+SCCs can simplify a complicated directed graph.
+
+Imagine:
+
+A → B → C
+↑   ↓   ↓
+D ← E ← F
+
+Instead of reasoning about every individual node, compress each SCC into one component.
+
+You get a condensation graph:
+
+[SCC 1] → [SCC 2] → [SCC 3]
+
+Important property:
+
+> The condensation graph of SCCs is always a DAG.
+
+
+
+That connects directly with the DAG DP you learned yesterday.
+
+
+---
+
+PART 2 — KOSARAJU'S ALGORITHM
+
+Kosaraju finds SCCs using two DFS passes.
+
+Step 1
+
+Run DFS on the original graph.
+
+Record vertices according to their finishing times.
+
+DFS
+ ↓
+Finishing Order
+
+Step 2
+
+Reverse every edge.
+
+A → B
+
+becomes:
+
+A ← B
+
+Step 3
+
+Process vertices in decreasing finishing order on the reversed graph.
+
+Each DFS now discovers one SCC.
+
+Original Graph
+      ↓
+DFS
+      ↓
+Finish Order
+      ↓
+Reverse Graph
+      ↓
+DFS in Reverse Finish Order
+      ↓
+SCCs
+
+Complexity
+
+O(V + E)
+
+
+---
+
+🧠 INTERVIEW EXPLANATION
+
+If the interviewer asks:
+
+> "Why do we reverse the graph?"
+
+
+
+A useful intuition is:
+
+The first DFS identifies an ordering that separates SCC regions by their finishing times. Reversing the edges lets the second DFS isolate those regions cleanly when processed in that order.
+
+
+---
+
+PART 3 — TARJAN'S ALGORITHM
+
+Tarjan finds SCCs using one DFS.
+
+It maintains:
+
+discovery time
+low-link value
+stack
+
+Key idea
+
+For every node:
+
+disc[u]
+
+= when we first discover u.
+
+And:
+
+low[u]
+
+= the earliest discovery time reachable from u through the DFS structure and back edges.
+
+
+---
+
+🔥 TARJAN INTUITION
+
+Imagine:
+
+A → B → C
+↑       ↓
+└───────┘
+
+There is a cycle.
+
+During DFS, low-link values tell us:
+
+> "How far back can this node reach?"
+
+
+
+When:
+
+low[u] == disc[u]
+
+u acts as the root of an SCC.
+
+Pop nodes from the stack until u.
+
+That group forms one SCC.
+
+Complexity
+
+O(V + E)
+
+
+---
+
+🧠 KOSARAJU vs TARJAN
+
+	Kosaraju	Tarjan
+
+DFS passes	2	1
+Reverse graph	Yes	No
+Stack	Usually finish ordering	Active DFS stack
+Complexity	O(V+E)	O(V+E)
+Implementation	Often easier	More subtle
+
+
+For interviews:
+
+> Know both, but be especially comfortable explaining Kosaraju first.
+
+
+
+
+---
+
+PART 4 — BRIDGES
+
+A bridge is an edge whose removal increases the number of connected components.
+
+Example:
+
+A —— B —— C
+     |
+     D
+
+If B—C is removed:
+
+A —— B     C
+     |
+     D
+
+The graph becomes disconnected.
+
+Therefore:
+
+B—C = Bridge
+
+
+---
+
+🧠 BRIDGE INTUITION
+
+During DFS, maintain:
+
+disc[u]
+low[u]
+
+For a DFS tree edge:
+
+u → v
+
+if:
+
+low[v] > disc[u]
+
+then:
+
+> u-v is a bridge.
+
+
+
+Why?
+
+Because v's subtree cannot reach u or any ancestor of u through another route.
+
+Complexity
+
+O(V + E)
+
+
+---
+
+PART 5 — ARTICULATION POINTS
+
+An articulation point is a vertex whose removal increases the number of connected components.
+
+Example:
+
+A —— B —— C
+     |
+     D
+
+Remove B:
+
+A     C
+     |
+     D
+
+The graph becomes disconnected.
+
+So:
+
+B = Articulation Point
+
+
+---
+
+🔥 KEY DIFFERENCE
+
+Bridge
+
+EDGE removal
+
+Articulation Point
+
+VERTEX removal
+
+Both can be found efficiently using DFS + low-link concepts.
+
+
+---
+
+🧠 MASTER GRAPH MAP
+
+GRAPH
+                      │
+          ┌───────────┴───────────┐
+          │                       │
+      Directed               Undirected
+          │                       │
+          ▼                       ▼
+        SCCs              Connectivity
+       /    \                 /     \
+Kosaraju   Tarjan        Bridges   Articulation
+
+This is a very useful mental map for interviews.
+
+
+---
+
+🤖 PART 6 — LLM INFRASTRUCTURE
+
+Now let's move into production AI.
+
+A model may be highly accurate, but if:
+
+Latency = 20 seconds
+Cost = ₹10/request
+
+it may be unusable.
+
+AI engineering therefore requires:
+
+> Performance engineering.
+
+
+
+
+---
+
+⚡ PART 7 — MODEL SERVING
+
+Training:
+
+Dataset
+   ↓
+GPU Cluster
+   ↓
+Model Weights
+
+Serving:
+
+User
+ ↓
+API
+ ↓
+Inference Server
+ ↓
+GPU
+ ↓
+Model
+ ↓
+Response
+
+The serving layer must optimize:
+
+GPU utilization
+
+Memory
+
+Latency
+
+Throughput
+
+Concurrency
+
+Cost
+
+
+
+---
+
+PART 8 — BATCHING
+
+Suppose four users send requests:
+
+R1
+R2
+R3
+R4
+
+Instead of processing each independently:
+
+GPU
+ ↑
+R1
+
+GPU
+ ↑
+R2
+
+GPU
+ ↑
+R3
+
+GPU
+ ↑
+R4
+
+you can batch them:
+
+R1
+        R2
+        R3
+        R4
+         │
+         ▼
+       BATCH
+         │
+         ▼
+        GPU
+
+This can improve GPU utilization.
+
+
+---
+
+⚠️ THE TRADE-OFF
+
+Large batches can increase throughput.
+
+But waiting to form a batch can increase latency.
+
+Therefore:
+
+Bigger batch
+   ↓
+Higher throughput
+   ↓
+Potentially higher latency
+
+Production systems tune this carefully.
+
+
+---
+
+PART 9 — CONTINUOUS BATCHING
+
+Traditional batching may wait for a fixed group.
+
+LLM generation is different because requests generate tokens over time.
+
+Continuous batching dynamically adds/removes requests as sequences progress.
+
+Conceptually:
+
+Time →
+──────────────────────────>
+
+Request A █████████
+Request B    ███████
+Request C      ██████████
+Request D          ██████
+
+The inference server keeps the GPU busy instead of waiting for an entire batch to finish.
+
+
+---
+
+🔥 WHY THIS MATTERS
+
+LLM generation is often expensive because each request produces many sequential tokens.
+
+Efficient scheduling can significantly improve:
+
+GPU utilization
+
+Throughput
+
+Cost per request
+
+
+
+---
+
+PART 10 — STREAMING
+
+Without streaming:
+
+User
+ ↓
+Wait 5 seconds
+ ↓
+Entire response
+
+With streaming:
+
+User
+ ↓
+Token
+ ↓
+Token
+ ↓
+Token
+ ↓
+Token
+ ↓
+...
+
+The user sees the answer begin immediately.
+
+
+---
+
+🧠 IMPORTANT DISTINCTION
+
+Streaming does not necessarily make the model generate faster.
+
+It improves:
+
+> Time to First Token (TTFT) from the user's perspective.
+
+
+
+
+---
+
+PART 11 — LATENCY METRICS
+
+Two important metrics:
+
+TTFT
+
+Time To First Token
+
+Request → first generated token
+
+TPOT
+
+Time Per Output Token
+
+Average time to generate each additional token
+
+You can think:
+
+Total latency
+≈
+TTFT
++
+(token generation time)
+
+
+---
+
+PART 12 — KV CACHE
+
+This is one of the most important LLM inference concepts.
+
+Transformers repeatedly process attention information during generation.
+
+The model can cache previously computed Key and Value tensors.
+
+Previous tokens
+      ↓
+   KV Cache
+      ↓
+New token
+      ↓
+Attention
+
+Instead of recomputing everything from scratch for every new token.
+
+
+---
+
+🔥 WHY KV CACHE MATTERS
+
+Without effective caching:
+
+Repeated computation
+        ↓
+Higher latency
+
+With KV caching:
+
+Reuse previous attention state
+        ↓
+Faster generation
+
+But there is a trade-off:
+
+> KV cache consumes GPU memory.
+
+
+
+For many simultaneous users, KV-cache memory can become a major bottleneck.
+
+
+---
+
+PART 13 — QUANTIZATION
+
+Suppose model weights are stored in:
+
+FP32
+
+Each number uses approximately:
+
+32 bits
+
+Quantization can represent weights using fewer bits:
+
+FP16
+INT8
+INT4
+
+Conceptually:
+
+FP32
+ ↓
+FP16
+ ↓
+INT8
+ ↓
+INT4
+
+Lower precision can reduce:
+
+Memory usage
+
+Bandwidth requirements
+
+Inference cost
+
+
+
+---
+
+⚠️ TRADE-OFF
+
+More aggressive quantization can reduce model quality.
+
+So the engineering problem becomes:
+
+Quality
+   ↕
+Memory
+   ↕
+Latency
+   ↕
+Cost
+
+You want the best point for your application.
+
+
+---
+
+PART 14 — GPU UTILIZATION
+
+Suppose your GPU is only:
+
+30% utilized
+
+but users are experiencing high latency.
+
+Don't immediately buy more GPUs.
+
+Investigate:
+
+Batch size
+
+CPU preprocessing
+
+Data transfer
+
+Memory bottlenecks
+
+Scheduling
+
+KV cache
+
+Model loading
+
+Network latency
+
+
+
+---
+
+🧠 PERFORMANCE PIPELINE
+
+Request
+   ↓
+API
+   ↓
+Preprocessing
+   ↓
+Queue
+   ↓
+Batching
+   ↓
+GPU
+   ↓
+LLM
+   ↓
+Streaming
+   ↓
+User
+
+You need to measure every stage.
+
+
+---
+
+💰 PART 15 — COST OPTIMIZATION
+
+Suppose:
+
+100,000 requests/day
+
+and each request costs:
+
+$0.02
+
+Daily cost:
+
+$2,000
+
+Reducing cost to:
+
+$0.01/request
+
+cuts the daily inference cost approximately in half.
+
+Possible strategies:
+
+1. Smaller model
+
+Use a smaller model for simple tasks.
+
+2. Quantization
+
+Reduce memory and compute requirements.
+
+3. Caching
+
+Don't regenerate identical answers unnecessarily.
+
+4. Prompt optimization
+
+Reduce unnecessary input tokens.
+
+5. Routing
+
+Simple request → Small model
+Complex request → Large model
+
+
+---
+
+🏗️ PART 16 — PRODUCTION LLM ARCHITECTURE
+
+USERS
+                           │
+                           ▼
+                     API Gateway
+                           │
+                           ▼
+                    Load Balancer
+                           │
+                           ▼
+                  Inference Router
+                  /              \
+                 /                \
+        Small Model              Large Model
+             │                       │
+             └──────────┬────────────┘
+                        ▼
+                  Inference Server
+                        │
+                   Batch Scheduler
+                        │
+                        ▼
+                       GPU
+                        │
+                 ┌──────┴──────┐
+                 │             │
+              KV Cache     Model Weights
+                 │             │
+                 └──────┬──────┘
+                        ▼
+                    Streaming
+                        │
+                        ▼
+                       User
+
+
+---
+
+🎤 MICROSOFT INTERVIEW QUESTIONS
+
+Q1. What is an SCC?
+
+A maximal set of vertices in a directed graph where every vertex can reach every other vertex.
+
+Q2. Kosaraju vs Tarjan?
+
+Both find SCCs in O(V+E). Kosaraju uses two DFS passes and a reversed graph; Tarjan finds SCCs in one DFS using low-link values and a stack.
+
+Q3. What is a bridge?
+
+An edge whose removal increases the number of connected components.
+
+Q4. Why use batching in LLM serving?
+
+To improve hardware utilization and increase inference throughput.
+
+Q5. What is KV caching?
+
+Caching previously computed attention Key/Value tensors during autoregressive generation so they can be reused for subsequent tokens.
+
+Q6. What is quantization?
+
+Reducing numerical precision used to represent model parameters/activations to reduce memory and computation, usually with some quality trade-off.
+
+Q7. What is TTFT?
+
+Time from receiving a request until the first generated token is produced.
+
+
+---
+
+🧪 TODAY'S SYSTEM DESIGN CHALLENGE
+
+Design an LLM API serving 1 million requests/day
+
+Requirements:
+
+1M requests/day
+< 2 sec perceived latency
+High availability
+Streaming responses
+Cost efficient
+
+Your architecture should contain:
+
+API Gateway
+      ↓
+Load Balancer
+      ↓
+Request Router
+      ↓
+Model Selection
+      ↓
+Batch Scheduler
+      ↓
+Inference GPU Cluster
+      ↓
+KV Cache
+      ↓
+Streaming
+      ↓
+User
+
+Interview follow-ups
+
+Be ready to explain:
+
+How do you scale GPUs?
+
+How do you handle traffic spikes?
+
+How do you reduce cost?
+
+What happens if a GPU fails?
+
+How do you prevent one huge request from blocking others?
+
+How do you monitor TTFT?
+
+How do you manage KV-cache memory?
+
+When would you use quantization?
+
+How would you route simple vs complex requests?
+
+
+
+---
+
+💻 TODAY'S MINI PROJECT
+
+LLM Inference Performance Lab
+
+Create a small experiment comparing:
+
+Model
+ ↓
+FP16 vs Quantized
+ ↓
+Batch size
+ ↓
+Latency
+ ↓
+Throughput
+ ↓
+Memory
+ ↓
+Cost
+
+Create a table:
+
+Configuration	TTFT	Throughput	Memory	Quality
+
+FP16	—	—	—	—
+INT8	—	—	—	—
+INT4	—	—	—	—
+
+
+The goal isn't merely to find the fastest configuration.
+
+The goal is to understand the quality ↔ latency ↔ memory ↔ cost trade-off.
+
+
+---
+
+📝 TODAY'S PRACTICE
+
+💻 DSA
+
+[ ] Implement Kosaraju
+
+[ ] Understand Tarjan
+
+[ ] Solve one bridge problem
+
+[ ] Solve one articulation-point problem
+
+[ ] Explain SCCs without notes
+
+
+🤖 AI Infrastructure
+
+[ ] Explain batching
+
+[ ] Explain continuous batching
+
+[ ] Explain KV cache
+
+[ ] Explain quantization
+
+[ ] Understand TTFT vs throughput
+
+[ ] Design an LLM serving architecture
+
+
+
+---
+
+📊 DAY 74 TRACKER
+
+Topic	Status
+
+SCC	✅
+Kosaraju	✅
+Tarjan	✅
+Bridges	✅
+Articulation Points	✅
+Graph Decomposition	✅
+Model Serving	✅
+Batching	✅
+Continuous Batching	✅
+Streaming	✅
+KV Cache	✅
+Quantization	✅
+GPU Utilization	✅
+TTFT / TPOT	✅
+Cost Optimization	✅
+Performance Lab	⬜
+
+
+
+---
+
+🏆 PROGRESS
+
+DAY 74 / 150 → 49.3% COMPLETE
+
+You're one day away from the halfway point.
+
+Your current engineering loop:
+
+┌────────── BUILD ──────────┐
+          │                           ↓
+       DESIGN ←────── EVALUATE ←──── TEST
+          │                           │
+          ↓                           ↓
+       SECURE                      OBSERVE
+          │                           │
+          └──────── OPTIMIZE ─────────┘
+
+You're moving beyond basic interview preparation toward production-level AI engineering.
+
+
+---
+
+🔜 DAY 75 — 🏆 50% MILESTONE
+
+Tomorrow will be a major checkpoint:
+
+💻 DSA
+
+Advanced Graph + Mixed Hard Problems
+
+🤖 AI
+
+LLM Production Architecture
+
+Model routing
+
+MoE concepts
+
+Distributed inference
+
+GPU memory
+
+Autoscaling
+
+Fault tolerance
+
+Caching
+
+Cost architecture
+
+
+🎤 INTERVIEW
+
+Day 75 Technical Assessment
+
+You'll have to connect:
+
+DSA + Core CS + System Design + AI + Cloud + Security
+
+into one interview-ready engineering mindset.
