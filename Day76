@@ -1,0 +1,992 @@
+🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+🏆 DAY 75 / 150 — 50% MILESTONE
+
+Progress: 75 / 150 → 50% COMPLETE 🎯
+
+🔥 Halfway completed!
+
+Today is not just another learning day. We’ll consolidate what you've learned so far and move into production-grade AI system architecture + advanced DSA problem solving.
+
+
+---
+
+🎯 TODAY'S MISSION
+
+💻 DSA
+
+1. Advanced graph revision
+
+
+2. Mixed hard graph patterns
+
+
+3. SCC → DAG transformation
+
+
+4. Graph + DP combination
+
+
+5. Interview problem-solving framework
+
+
+
+🤖 AI Engineering
+
+1. LLM production architecture
+
+
+2. Model routing
+
+
+3. Mixture of Experts
+
+
+4. Distributed inference
+
+
+5. GPU memory management
+
+
+6. Autoscaling
+
+
+7. Fault tolerance
+
+
+8. Caching
+
+
+9. Cost architecture
+
+
+
+🎤 Interview
+
+SWE + AI system design checkpoint
+
+
+---
+
+🧠 PART 1 — SCC → DAG
+
+You learned SCCs yesterday.
+
+Now combine them with DAGs.
+
+Suppose:
+
+A → B → C
+↑   ↓   ↓
+D ← E ← F
+
+Imagine:
+
+{A,B,D,E} = SCC 1
+{C,F}     = SCC 2
+
+Instead of keeping every node:
+
+A B C D E F
+
+compress the SCCs:
+
+[SCC 1] ─────→ [SCC 2]
+
+The resulting graph is always a:
+
+DAG
+
+This technique is called SCC condensation.
+
+
+---
+
+🔥 WHY IS THIS POWERFUL?
+
+A complicated cyclic graph:
+
+Cycles
+ ↓
+SCC detection
+ ↓
+Compress SCCs
+ ↓
+DAG
+ ↓
+Topological ordering
+ ↓
+DP
+
+This gives you a powerful combination:
+
+> SCC + Topological Sort + DP
+
+
+
+This appears in advanced graph problems.
+
+
+---
+
+PART 2 — GRAPH + DP
+
+Suppose each SCC has a value.
+
+After compression:
+
+S1
+     /  \
+    ↓    ↓
+   S2 → S3
+         ↓
+        S4
+
+Now calculate the maximum value path:
+
+dp[S1] = value[S1]
+
+dp[S2] = max(dp[S2],
+             dp[S1] + value[S2])
+
+dp[S3] = max(dp[S3],
+             dp[S1] + value[S3],
+             dp[S2] + value[S3])
+
+The original graph may contain cycles.
+
+But after SCC compression:
+
+Graph → DAG
+
+so ordinary DAG DP becomes possible.
+
+
+---
+
+🧠 ADVANCED GRAPH PATTERN
+
+When you see:
+
+> "Directed graph + cycles + maximum/minimum path/value"
+
+
+
+Think:
+
+Directed Graph
+                ↓
+              SCC
+                ↓
+        Condensation DAG
+                ↓
+         Topological Sort
+                ↓
+               DP
+
+🔥 Memorize this pattern.
+
+
+---
+
+PART 3 — INTERVIEW PROBLEM-SOLVING FRAMEWORK
+
+For difficult DSA questions, don't immediately start coding.
+
+Use:
+
+1. Understand
+       ↓
+2. Identify pattern
+       ↓
+3. Define state/data structure
+       ↓
+4. Derive algorithm
+       ↓
+5. Prove correctness
+       ↓
+6. Analyze complexity
+       ↓
+7. Code
+       ↓
+8. Test edge cases
+
+
+---
+
+🎯 EXAMPLE
+
+Question:
+
+> Find the maximum path value in a directed graph where cycles may exist.
+
+
+
+Don't immediately think:
+
+DFS
+
+Ask:
+
+Q1 — Does the graph contain cycles?
+
+Yes.
+
+Q2 — Can I use ordinary DAG DP?
+
+No.
+
+Q3 — Can cycles be grouped?
+
+Yes → SCC.
+
+Q4 — What happens after grouping?
+
+Graph becomes DAG.
+
+Q5 — What next?
+
+Topological ordering + DP.
+
+That's algorithmic thinking.
+
+
+---
+
+🤖 PART 4 — PRODUCTION LLM ARCHITECTURE
+
+Now let's design a real AI platform.
+
+A naive architecture:
+
+User
+ ↓
+LLM
+ ↓
+Response
+
+A production system looks more like:
+
+USERS
+                           │
+                           ▼
+                    API Gateway
+                           │
+                           ▼
+                    Load Balancer
+                           │
+                           ▼
+                    AI Router
+                     /      \
+                    /        \
+                   ▼          ▼
+             Small Model   Large Model
+                   │          │
+                   └────┬─────┘
+                        ▼
+                  Inference Layer
+                        │
+               ┌────────┼────────┐
+               ▼        ▼        ▼
+             GPU 1    GPU 2    GPU 3
+               │        │        │
+               └────────┼────────┘
+                        ▼
+                     Cache
+                        │
+                        ▼
+                    Response
+
+But we can make it much smarter.
+
+
+---
+
+PART 5 — MODEL ROUTING
+
+Not every question needs the largest model.
+
+Example:
+
+"Convert 10 km to miles."
+
+Does this need an expensive reasoning model?
+
+❌ No.
+
+But:
+
+"Analyze this distributed systems architecture and identify bottlenecks."
+
+might require a stronger model.
+
+So:
+
+Request
+                    ↓
+                AI Router
+               /         \
+              ↓           ↓
+        Simple Query   Complex Query
+              ↓           ↓
+         Small Model   Large Model
+
+This is model routing.
+
+
+---
+
+💰 WHY MODEL ROUTING MATTERS
+
+Suppose:
+
+Small model = $0.001/request
+Large model = $0.020/request
+
+If 80% of requests are simple, routing them to the small model can dramatically reduce cost.
+
+This is a classic production optimization:
+
+> Use the cheapest model that can reliably solve the task.
+
+
+
+
+---
+
+PART 6 — MIXTURE OF EXPERTS
+
+A Mixture of Experts (MoE) model contains multiple expert networks.
+
+Conceptually:
+
+Input
+                      │
+                      ▼
+                   Router
+                 /   |   \
+                ↓    ↓    ↓
+             Expert Expert Expert
+                \    |    /
+                 \   |   /
+                    ↓
+                  Output
+
+The router decides which experts should process a token.
+
+The key advantage:
+
+> The model can have many parameters while activating only a subset for each token.
+
+
+
+This can improve computational efficiency compared with activating every parameter for every token.
+
+
+---
+
+🧠 DON'T CONFUSE
+
+Model routing
+
+Chooses between models:
+
+Request → Model A / Model B
+
+MoE routing
+
+Chooses experts inside one model:
+
+Token → Expert 1 / Expert 2 / Expert 3
+
+Very important distinction.
+
+
+---
+
+PART 7 — DISTRIBUTED INFERENCE
+
+A large model may not fit on one GPU.
+
+Suppose:
+
+Model
+ ↓
+Too large for GPU 1
+
+We can distribute it.
+
+Tensor Parallelism
+
+Split computation across GPUs:
+
+Model
+          /    |    \
+         ↓     ↓     ↓
+       GPU1   GPU2   GPU3
+
+Pipeline Parallelism
+
+Split model layers:
+
+Input
+ ↓
+GPU1 → Layers 1-10
+ ↓
+GPU2 → Layers 11-20
+ ↓
+GPU3 → Layers 21-30
+ ↓
+Output
+
+
+---
+
+🧠 SIMPLE DIFFERENCE
+
+Technique	Main idea
+
+Tensor Parallelism	Split operations/tensors
+Pipeline Parallelism	Split layers
+Data Parallelism	Replicate model across GPUs and split requests
+
+
+
+---
+
+PART 8 — GPU MEMORY
+
+LLM inference memory is not just:
+
+Model weights
+
+You also need memory for:
+
+Weights
++
+KV Cache
++
+Activations
++
+Runtime overhead
+
+Conceptually:
+
+GPU Memory
+┌───────────────────────┐
+│ Model Weights         │
+├───────────────────────┤
+│ KV Cache              │
+├───────────────────────┤
+│ Activations            │
+├───────────────────────┤
+│ Runtime / Buffers      │
+└───────────────────────┘
+
+For high-concurrency LLM serving, KV cache can become a major memory consumer.
+
+
+---
+
+PART 9 — AUTOSCALING
+
+Suppose normal traffic:
+
+100 requests/sec
+
+Suddenly:
+
+10,000 requests/sec
+
+A fixed GPU cluster may become overloaded.
+
+Autoscaling can increase capacity:
+
+Normal:
+GPU GPU
+
+Spike:
+GPU GPU GPU GPU GPU GPU GPU
+
+When traffic decreases:
+
+GPU GPU
+
+This saves money.
+
+
+---
+
+⚠️ AUTOSCALING ISN'T INSTANT
+
+Starting GPUs takes time.
+
+Therefore production systems may need:
+
+Predictive scaling
+
+Queue-based scaling
+
+Warm instances
+
+Capacity buffers
+
+
+
+---
+
+PART 10 — FAULT TOLERANCE
+
+Imagine:
+
+GPU 2 💥
+
+The system should not completely fail.
+
+Use:
+
+Load Balancer
+      │
+ ┌────┼────┐
+ ▼    ▼    ▼
+GPU1 GPU2 GPU3
+      ❌
+
+Traffic can be redirected:
+
+GPU2 ❌
+  ↓
+GPU1 / GPU3
+
+For critical systems, you need:
+
+> No single point of failure.
+
+
+
+
+---
+
+PART 11 — CACHING
+
+Suppose 10,000 users ask:
+
+"What is 2 + 2?"
+
+Why run an expensive LLM 10,000 times?
+
+Potentially:
+
+Request
+ ↓
+Cache
+ ↓
+Hit → Return answer
+
+If not:
+
+Cache Miss
+ ↓
+LLM
+ ↓
+Store result
+ ↓
+Return
+
+
+---
+
+🔥 TYPES OF CACHING
+
+Exact-match cache
+
+Same request → same cached response
+
+Semantic cache
+
+Similar questions may reuse an existing response when appropriate.
+
+Example:
+
+"What is cloud computing?"
+
+and
+
+"Explain cloud computing."
+
+may be semantically similar.
+
+But semantic caching needs careful validation because similar questions aren't always equivalent.
+
+
+---
+
+PART 12 — COST ARCHITECTURE
+
+Production AI cost comes from several areas:
+
+AI COST
+                    │
+       ┌────────────┼────────────┐
+       ▼            ▼            ▼
+    Compute       Storage      Network
+       │
+       ▼
+     GPUs
+       │
+       ▼
+   Inference
+
+Additional costs:
+
+Embeddings
+
+Vector database
+
+Logging
+
+Monitoring
+
+Data transfer
+
+Storage
+
+
+
+---
+
+💡 COST OPTIMIZATION LADDER
+
+Start with:
+
+1. Remove unnecessary requests
+          ↓
+2. Cache
+          ↓
+3. Reduce prompt/context
+          ↓
+4. Route to smaller models
+          ↓
+5. Batch requests
+          ↓
+6. Quantize models
+          ↓
+7. Optimize GPU utilization
+          ↓
+8. Autoscale
+
+Don't immediately jump to buying more hardware.
+
+
+---
+
+🏗️ PART 13 — COMPLETE PRODUCTION AI ARCHITECTURE
+
+USERS
+                           │
+                           ▼
+                    ┌─────────────┐
+                    │ API Gateway │
+                    └──────┬──────┘
+                           ▼
+                    ┌─────────────┐
+                    │Load Balancer│
+                    └──────┬──────┘
+                           ▼
+                    ┌─────────────┐
+                    │ AI Router   │
+                    └──────┬──────┘
+                           │
+              ┌────────────┼────────────┐
+              ▼            ▼            ▼
+           Cache       Small Model   Large Model
+              │            │            │
+              └────────────┼────────────┘
+                           ▼
+                  Inference Scheduler
+                           │
+                  ┌────────┼────────┐
+                  ▼        ▼        ▼
+                GPU 1    GPU 2    GPU 3
+                  │        │        │
+                  └────────┼────────┘
+                           ▼
+                       KV Cache
+                           │
+                           ▼
+                       Streaming
+                           │
+                           ▼
+                         USER
+
+              ┌─────────────────────────┐
+              │ Observability           │
+              │ Logs / Metrics / Traces │
+              └─────────────────────────┘
+
+
+---
+
+🎤 PART 14 — SYSTEM DESIGN INTERVIEW
+
+Question:
+
+> Design a ChatGPT-like system for 1 million daily users.
+
+
+
+Start with:
+
+Requirements
+
+Ask:
+
+How many requests/sec?
+
+Average input tokens?
+
+Average output tokens?
+
+Required latency?
+
+Availability?
+
+Cost target?
+
+Streaming required?
+
+Model quality requirement?
+
+
+Then design:
+
+Client
+ ↓
+API Gateway
+ ↓
+Load Balancer
+ ↓
+Router
+ ↓
+Cache / RAG
+ ↓
+Inference Cluster
+ ↓
+GPU
+ ↓
+Streaming
+ ↓
+Client
+
+Then discuss:
+
+Scaling
+Caching
+Fault tolerance
+Observability
+Security
+Cost
+
+That's the structure interviewers want.
+
+
+---
+
+🧪 DAY 75 CHALLENGE
+
+🔥 SYSTEM DESIGN
+
+Design:
+
+> An AI coding assistant serving 1 million users.
+
+
+
+Requirements:
+
+1M users
+High concurrency
+Streaming responses
+<2 sec perceived latency
+99.9% availability
+Cost efficient
+
+Your design must answer:
+
+1️⃣ How do you route requests?
+
+Simple → Small model
+Complex → Large model
+
+2️⃣ How do you reduce latency?
+
+Think:
+
+Streaming
+Caching
+Batching
+GPU optimization
+
+3️⃣ How do you scale?
+
+Load balancer
++
+Autoscaling
++
+GPU cluster
+
+4️⃣ How do you handle failures?
+
+Redundant inference servers
++
+Health checks
++
+Automatic failover
+
+5️⃣ How do you control cost?
+
+Caching
++
+Model routing
++
+Quantization
++
+Autoscaling
+
+6️⃣ How do you monitor it?
+
+Logs
+Metrics
+Traces
+AI quality evaluation
+Cost
+Latency
+Safety
+
+
+---
+
+🧠 DAY 75 INTERVIEW CHECKPOINT
+
+Try answering these without looking above:
+
+DSA
+
+Q1. Why does SCC condensation produce a DAG?
+
+Q2. How would you solve maximum path value in a cyclic directed graph?
+
+Q3. Difference between bridge and articulation point?
+
+Q4. Kosaraju vs Tarjan?
+
+AI
+
+Q5. Difference between model routing and MoE routing?
+
+Q6. Tensor parallelism vs pipeline parallelism?
+
+Q7. Why is KV cache important?
+
+Q8. What is TTFT?
+
+Q9. How would you reduce LLM inference cost?
+
+Q10. How would you design a highly available LLM serving system?
+
+
+---
+
+📊 DAY 75 TRACKER
+
+Area	Status
+
+SCC Condensation	✅
+Graph + DP	✅
+Advanced Graph Reasoning	✅
+Model Routing	✅
+MoE	✅
+Distributed Inference	✅
+Tensor Parallelism	✅
+Pipeline Parallelism	✅
+GPU Memory	✅
+Autoscaling	✅
+Fault Tolerance	✅
+AI Caching	✅
+Cost Architecture	✅
+Production Architecture	✅
+System Design Challenge	⬜
+
+
+
+---
+
+🏆 50% MILESTONE
+
+🎉 75 / 150 DAYS COMPLETE
+
+████████████████████░░░░░░░░░░░░░░░░░░  50%
+
+You've crossed the halfway point.
+
+Your journey so far:
+
+FOUNDATIONS
+     ↓
+CORE CS
+     ↓
+DSA
+     ↓
+AI/ML
+     ↓
+LLM ENGINEERING
+     ↓
+EVALUATION
+     ↓
+OBSERVABILITY
+     ↓
+INFERENCE
+     ↓
+PRODUCTION ARCHITECTURE
+
+The second half will focus increasingly on:
+
+Advanced SWE + AI systems + cloud + security + system design + interview execution + real projects.
+
+🔜 DAY 76
+
+💻 DSA
+
+Advanced Dynamic Programming
+
+Bitmask DP
+
+Interval DP
+
+Digit DP
+
+State compression
+
+Optimization patterns
+
+
+🤖 AI Engineering
+
+RAG at Production Scale
+
+Chunking strategies
+
+Hybrid search
+
+Reranking
+
+Query rewriting
+
+Retrieval evaluation
+
+Multi-stage retrieval
+
+RAG failure modes
+
+
+Next milestone: Day 100 — 2/3 of the way through the program.
