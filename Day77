@@ -1,0 +1,1084 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 76 / 150
+
+## 🔎 Production RAG at Scale + Advanced DP
+
+**Progress: 76 / 150 → 50.7% COMPLETE** 🎯
+
+Yesterday you crossed the **50% milestone**. From today, we focus more heavily on **production-level implementation, optimization, and interview problem solving**.
+
+---
+
+# 🎯 TODAY'S TARGETS
+
+### 💻 DSA
+
+* Bitmask DP
+* Interval DP
+* Digit DP
+* DP state compression
+* DP pattern recognition
+
+### 🤖 AI Engineering
+
+* Production RAG architecture
+* Chunking
+* Embeddings
+* Hybrid search
+* Reranking
+* Query rewriting
+* Multi-stage retrieval
+* Retrieval evaluation
+* RAG failure modes
+
+---
+
+# 🧠 PART 1 — BITMASK DP
+
+Bitmask DP is useful when you need to keep track of a **subset of a small number of elements**.
+
+Suppose there are 4 cities:
+
+```text
+A B C D
+```
+
+Represent visited cities using bits:
+
+```text
+0000 → none
+0001 → A
+0011 → A,B
+1011 → A,B,D
+1111 → all
+```
+
+For `N` elements:
+
+```text
+2^N
+```
+
+different subsets are possible.
+
+---
+
+# 🔥 CLASSIC: TSP
+
+You need to visit every city exactly once with minimum cost.
+
+State:
+
+```text
+dp[mask][i]
+```
+
+means:
+
+> Minimum cost to visit the cities represented by `mask` and finish at city `i`.
+
+Transition:
+
+```text
+dp[newMask][j]
+=
+min(
+    dp[mask][i] + cost[i][j]
+)
+```
+
+Typical complexity:
+
+```text
+O(2^N × N²)
+```
+
+### Interview clue
+
+If you see:
+
+> "Visit a small set of items exactly once."
+
+Think:
+
+**Bitmask DP.**
+
+---
+
+# PART 2 — INTERVAL DP
+
+Use interval DP when the state represents a range:
+
+```text
+dp[l][r]
+```
+
+meaning:
+
+> Best answer for elements from `l` to `r`.
+
+Typical structure:
+
+```text
+[l────────────r]
+       ↓
+   choose k
+    /     \
+[l,k]   [k+1,r]
+```
+
+---
+
+# 🔥 MATRIX CHAIN MULTIPLICATION
+
+For:
+
+```text
+A × B × C × D
+```
+
+different parenthesizations have different computational costs.
+
+We try every possible split:
+
+```text
+dp[l][r]
+=
+min over k
+(
+ dp[l][k]
+ +
+ dp[k+1][r]
+ +
+ cost
+)
+```
+
+Classic complexity:
+
+```text
+O(N³)
+```
+
+### Interview clues
+
+Words like:
+
+* Partition
+* Merge
+* Parenthesize
+* Subarray
+* Range
+* Split
+
+should make you think:
+
+**Interval DP.**
+
+---
+
+# PART 3 — DIGIT DP
+
+Digit DP is used when you need to count numbers satisfying some property over a **large numeric range**.
+
+Example:
+
+> How many numbers from `1` to `10^18` have digit sum equal to 50?
+
+Checking every number is impossible.
+
+Instead, process digits.
+
+Typical state:
+
+```text
+dp[position][tight][state]
+```
+
+Sometimes you also need:
+
+```text
+started
+```
+
+---
+
+# 🧠 WHAT DOES `TIGHT` MEAN?
+
+Suppose the upper bound is:
+
+```text
+527
+```
+
+If you've constructed:
+
+```text
+4__
+```
+
+you're still below the bound.
+
+But if you've constructed:
+
+```text
+5__
+```
+
+your next digit cannot exceed the corresponding digit in `527`.
+
+That's the idea behind:
+
+```text
+tight = true
+```
+
+---
+
+# PART 4 — DP STATE COMPRESSION
+
+Suppose:
+
+```text
+dp[i]
+```
+
+only depends on:
+
+```text
+dp[i-1]
+```
+
+Then storing the entire array is unnecessary.
+
+Instead:
+
+```text
+previous
+current
+```
+
+can reduce memory from:
+
+```text
+O(N)
+```
+
+to:
+
+```text
+O(1)
+```
+
+### Interview question
+
+> "Can you optimize the space complexity?"
+
+Always inspect the dependency graph of your DP states.
+
+---
+
+# 🧠 DP PATTERN RECOGNITION
+
+| Clue                       | Technique         |
+| -------------------------- | ----------------- |
+| Subset                     | Bitmask DP        |
+| Visit each item once       | Bitmask DP        |
+| Range `[l,r]`              | Interval DP       |
+| Partition an interval      | Interval DP       |
+| Huge number + digits       | Digit DP          |
+| Only previous state needed | State compression |
+| DAG                        | Topological DP    |
+| Tree                       | Tree DP           |
+
+---
+
+# 🤖 PART 5 — PRODUCTION RAG
+
+You already know basic RAG:
+
+```text
+User
+ ↓
+Retrieve Documents
+ ↓
+LLM
+ ↓
+Answer
+```
+
+Production RAG is considerably more sophisticated.
+
+A better architecture:
+
+```text
+User
+ ↓
+Query Processing
+ ↓
+Query Rewriting
+ ↓
+Hybrid Retrieval
+ ↓
+Reranking
+ ↓
+Context Filtering
+ ↓
+Prompt Construction
+ ↓
+LLM
+ ↓
+Grounded Answer
+```
+
+---
+
+# 📚 PART 6 — CHUNKING
+
+Before retrieval, documents usually need to be split into chunks.
+
+Bad chunking:
+
+```text
+Document
+ ↓
+Every 1000 characters
+```
+
+This may split concepts in the middle.
+
+Example:
+
+```text
+"Employees are entitled to
+         ↓
+30 days of annual leave..."
+```
+
+The important information becomes separated.
+
+---
+
+# 🧠 BETTER CHUNKING
+
+Possible strategies:
+
+### Fixed-size
+
+Split according to token/character count.
+
+### Sentence-based
+
+Split at sentence boundaries.
+
+### Paragraph-based
+
+Preserve natural paragraphs.
+
+### Semantic chunking
+
+Group text based on meaning.
+
+### Structure-aware
+
+Use:
+
+```text
+Document
+ ├── Chapter
+ │    ├── Section
+ │    └── Subsection
+```
+
+This is often useful for technical documentation.
+
+---
+
+# 🔥 CHUNK SIZE TRADE-OFF
+
+### Too small
+
+```text
+Lost context
+```
+
+### Too large
+
+```text
+More irrelevant information
++
+Higher token cost
+```
+
+So:
+
+> **Chunk size should be optimized experimentally for the data and retrieval task.**
+
+---
+
+# PART 7 — EMBEDDINGS
+
+An embedding converts text into a vector representation.
+
+Example:
+
+```text
+"How do I reset my password?"
+              ↓
+       Embedding Model
+              ↓
+[0.13, -0.52, 0.81, ...]
+```
+
+Semantically similar text should have nearby vectors.
+
+Example:
+
+```text
+"How can I change my password?"
+```
+
+should be close to:
+
+```text
+"How do I reset my password?"
+```
+
+---
+
+# PART 8 — VECTOR SEARCH
+
+Suppose your vector database contains:
+
+```text
+D1 → password reset
+D2 → employee leave
+D3 → network security
+D4 → payroll
+```
+
+Query:
+
+```text
+"How do I change my password?"
+```
+
+The vector search should return:
+
+```text
+D1
+```
+
+with high similarity.
+
+---
+
+# 🔥 BUT VECTOR SEARCH ISN'T PERFECT
+
+Consider:
+
+> "Error code XJ-4821"
+
+A keyword search may be excellent because the exact identifier matters.
+
+Semantic search may not always be ideal.
+
+This leads to:
+
+# PART 9 — HYBRID SEARCH
+
+Combine:
+
+```text
+Vector Search
++
+Keyword Search
+```
+
+Conceptually:
+
+```text
+                 Query
+                   │
+            ┌──────┴──────┐
+            ▼             ▼
+      Vector Search   Keyword Search
+            │             │
+            └──────┬──────┘
+                   ▼
+              Merge Results
+                   │
+                   ▼
+                Reranker
+```
+
+---
+
+# 🧠 WHEN HYBRID SEARCH HELPS
+
+Particularly useful for:
+
+* Product IDs
+* Error codes
+* Names
+* Legal terms
+* Technical identifiers
+* Exact phrases
+
+Semantic search captures **meaning**.
+
+Keyword search captures **exact matching**.
+
+Together they can be stronger.
+
+---
+
+# PART 10 — RERANKING
+
+Initial retrieval might return:
+
+```text
+D1
+D2
+D3
+D4
+D5
+```
+
+A reranker examines the query and candidate documents more carefully.
+
+```text
+Query
+ ↓
+Retriever
+ ↓
+Top 20 documents
+ ↓
+Reranker
+ ↓
+Top 5
+ ↓
+LLM
+```
+
+---
+
+# 🔥 WHY RERANK?
+
+The first-stage retriever is optimized for:
+
+> **Speed**
+
+The reranker can perform more expensive analysis for:
+
+> **Precision**
+
+So the architecture becomes:
+
+```text
+Fast retrieval
+      ↓
+Candidate set
+      ↓
+Expensive reranking
+      ↓
+High-quality context
+```
+
+---
+
+# PART 11 — QUERY REWRITING
+
+User queries are not always retrieval-friendly.
+
+User:
+
+> "What happens if I take leave after joining?"
+
+A query rewriting model might transform it into:
+
+```text
+"Employee leave eligibility after joining date"
+```
+
+Then retrieval happens using the improved query.
+
+---
+
+# 🧠 MULTI-QUERY RETRIEVAL
+
+One query can be transformed into several perspectives:
+
+```text
+Original
+   ↓
+ ┌──────┬──────┬──────┐
+ ▼      ▼      ▼      ▼
+Q1     Q2     Q3     Q4
+ └──────┴──────┴──────┘
+          ↓
+      Retrieval
+          ↓
+    Merge Results
+```
+
+This can improve recall, but it also increases:
+
+* Latency
+* Token usage
+* Retrieval cost
+
+Again:
+
+> **Optimization is about trade-offs.**
+
+---
+
+# PART 12 — MULTI-STAGE RAG
+
+A production pipeline can look like:
+
+```text
+                 USER
+                   │
+                   ▼
+             Query Rewriter
+                   │
+                   ▼
+            ┌──────────────┐
+            │ Hybrid Search│
+            └──────┬───────┘
+                   │
+              Top 50 Docs
+                   │
+                   ▼
+                Reranker
+                   │
+                Top 10
+                   │
+                   ▼
+             Context Filter
+                   │
+                Top 5
+                   │
+                   ▼
+                  LLM
+                   │
+                   ▼
+             Cited Answer
+```
+
+This is much closer to a real enterprise RAG system.
+
+---
+
+# 📊 PART 13 — RETRIEVAL EVALUATION
+
+You learned evaluation earlier.
+
+Now apply it specifically to RAG.
+
+Measure:
+
+### Recall
+
+Did we retrieve the information we needed?
+
+### Precision
+
+How much of what we retrieved was actually useful?
+
+### Hit Rate
+
+Did the relevant document appear in the retrieved set?
+
+---
+
+# 🤖 GENERATION EVALUATION
+
+After retrieval, evaluate the answer:
+
+### Groundedness
+
+Is the answer supported by retrieved context?
+
+### Correctness
+
+Is the answer actually correct?
+
+### Relevance
+
+Does it answer the user's question?
+
+### Citation quality
+
+Do citations actually support the claims?
+
+---
+
+# 🚨 PART 14 — RAG FAILURE MODES
+
+## Failure 1 — Bad Chunking
+
+Relevant information gets split.
+
+```text
+Document
+ ↓
+Bad chunks
+ ↓
+Poor retrieval
+```
+
+---
+
+## Failure 2 — Wrong Retrieval
+
+Relevant document isn't retrieved.
+
+```text
+Question
+ ↓
+Retriever
+ ↓
+Wrong documents
+ ↓
+LLM
+ ↓
+Wrong answer
+```
+
+---
+
+## Failure 3 — Context Overload
+
+Too many documents are inserted.
+
+```text
+10 relevant documents
++
+40 irrelevant documents
+```
+
+The model may struggle to focus on the useful information.
+
+---
+
+## Failure 4 — Stale Data
+
+Your vector database contains an old policy.
+
+```text
+Current policy → 2026
+Database → 2024
+```
+
+The model can produce a perfectly grounded answer that is still wrong for today's reality.
+
+---
+
+## Failure 5 — Prompt Injection
+
+A retrieved document contains malicious instructions.
+
+The system must treat retrieved content as **untrusted data**.
+
+---
+
+# 🔐 PART 15 — SECURE RAG
+
+Production RAG should include:
+
+```text
+Authentication
+      ↓
+Authorization
+      ↓
+Document Access Control
+      ↓
+Retrieval
+      ↓
+Prompt Injection Defense
+      ↓
+LLM
+      ↓
+Output Filtering
+```
+
+### Important:
+
+A user should never retrieve documents simply because they're semantically similar.
+
+They must also have permission to access them.
+
+---
+
+# 🏗️ PART 16 — ENTERPRISE RAG ARCHITECTURE
+
+```text
+                         USER
+                           │
+                           ▼
+                    API Gateway
+                           │
+                    Authentication
+                           │
+                    Authorization
+                           │
+                           ▼
+                    Query Rewriter
+                           │
+                    ┌──────┴──────┐
+                    ▼             ▼
+               Vector Search   Keyword Search
+                    │             │
+                    └──────┬──────┘
+                           ▼
+                       Reranker
+                           │
+                    Access Control
+                           │
+                     Top Documents
+                           │
+                   Context Filtering
+                           │
+                     Prompt Builder
+                           │
+                           ▼
+                          LLM
+                           │
+                    Output Guardrail
+                           │
+                           ▼
+                       Citations
+                           │
+                           ▼
+                          USER
+```
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. Why use hybrid search?
+
+Because vector search captures semantic similarity while keyword search handles exact terms, identifiers, and phrases effectively.
+
+### Q2. Why use a reranker?
+
+A fast retriever generates candidates efficiently, while a more expensive reranker improves the precision of the final context.
+
+### Q3. What happens if retrieval fails?
+
+The LLM may generate an unsupported or hallucinated answer. A robust system should detect insufficient evidence and respond appropriately rather than confidently inventing information.
+
+### Q4. Why is chunking important?
+
+Poor chunking can separate related information or introduce excessive irrelevant context, reducing retrieval quality.
+
+### Q5. Why should access control happen during retrieval?
+
+Because retrieving unauthorized documents is itself a security failure, even if the LLM never exposes them in the final answer.
+
+---
+
+# 🧪 TODAY'S SYSTEM DESIGN CHALLENGE
+
+## Design an Enterprise RAG Assistant
+
+Requirements:
+
+```text
+10 million documents
+1 million users
+Multiple departments
+Different access permissions
+High accuracy
+Low latency
+Source citations
+```
+
+You need to explain:
+
+### Storage
+
+Where do original documents live?
+
+### Indexing
+
+How are documents converted into searchable chunks?
+
+### Retrieval
+
+Would you use:
+
+```text
+Vector?
+Keyword?
+Hybrid?
+```
+
+### Ranking
+
+Would you use a reranker?
+
+### Security
+
+How do you prevent users from retrieving confidential documents?
+
+### Freshness
+
+How do updated documents propagate to the index?
+
+### Evaluation
+
+How do you know retrieval quality hasn't degraded?
+
+### Scaling
+
+How do you handle millions of queries?
+
+---
+
+# 💻 TODAY'S MINI PROJECT
+
+## 🔎 Build a Production-Style RAG Pipeline
+
+```text
+rag-system/
+│
+├── ingestion/
+│   ├── loader.py
+│   ├── chunker.py
+│   └── embedder.py
+│
+├── retrieval/
+│   ├── vector_search.py
+│   ├── keyword_search.py
+│   └── hybrid_search.py
+│
+├── ranking/
+│   └── reranker.py
+│
+├── generation/
+│   └── llm.py
+│
+├── evaluation/
+│   ├── retrieval.py
+│   └── generation.py
+│
+├── security/
+│   └── access_control.py
+│
+└── app.py
+```
+
+Pipeline:
+
+```text
+Documents
+ ↓
+Chunk
+ ↓
+Embed
+ ↓
+Index
+ ↓
+Hybrid Search
+ ↓
+Rerank
+ ↓
+Access Control
+ ↓
+LLM
+ ↓
+Citations
+ ↓
+Evaluation
+```
+
+---
+
+# 📝 TODAY'S PRACTICE
+
+### 💻 DSA
+
+* [ ] Implement a bitmask DP problem
+* [ ] Solve Matrix Chain Multiplication
+* [ ] Understand Digit DP
+* [ ] Practice DP state compression
+
+### 🤖 RAG
+
+* [ ] Compare fixed vs semantic chunking
+* [ ] Understand hybrid search
+* [ ] Design a reranking stage
+* [ ] Design query rewriting
+* [ ] Define retrieval metrics
+* [ ] Add document-level authorization
+
+---
+
+# 📊 DAY 76 TRACKER
+
+| Topic                 | Status |
+| --------------------- | :----: |
+| Bitmask DP            |    ✅   |
+| Interval DP           |    ✅   |
+| Digit DP              |    ✅   |
+| DP State Compression  |    ✅   |
+| Production RAG        |    ✅   |
+| Chunking              |    ✅   |
+| Embeddings            |    ✅   |
+| Vector Search         |    ✅   |
+| Hybrid Search         |    ✅   |
+| Reranking             |    ✅   |
+| Query Rewriting       |    ✅   |
+| Multi-Stage Retrieval |    ✅   |
+| Retrieval Evaluation  |    ✅   |
+| RAG Security          |    ✅   |
+| RAG Mini Project      |    ⬜   |
+
+---
+
+# 🏆 PROGRESS
+
+## **DAY 76 / 150 → 50.7% COMPLETE**
+
+```text
+████████████████████░░░░░░░░░░░░░░░░░░  50.7%
+```
+
+Your focus is now moving toward:
+
+> **Advanced problem solving + production AI architecture + engineering trade-offs.**
+
+---
+
+# 🔜 DAY 77
+
+### 💻 DSA
+
+**Advanced DP & Graph Problems**
+
+* Tree DP
+* Rerooting
+* DP on DAG
+* Advanced shortest paths
+* Hard mixed problems
+
+### 🤖 AI Engineering
+
+**RAG 2.0**
+
+* Knowledge graphs
+* Graph RAG
+* Agentic RAG
+* Adaptive retrieval
+* Corrective RAG
+* Self-RAG
+* RAG vs fine-tuning
+* Choosing the right architecture
+
+**Day 77 will answer a critical real-world question: *When should you use ordinary RAG, Graph RAG, Agentic RAG, or fine-tuning?***
