@@ -1,0 +1,1185 @@
+🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+📅 DAY 77 / 150
+
+🧠 Advanced DP + Advanced RAG Architecture
+
+Progress: 77 / 150 → 51.3% COMPLETE 🎯
+
+Yesterday you learned production RAG fundamentals. Today we answer a much more important engineering question:
+
+> When should I improve retrieval, change the prompt, use a larger model, use RAG, or fine-tune the model?
+
+
+
+
+---
+
+🎯 TODAY'S TARGETS
+
+💻 DSA
+
+Tree DP
+
+Rerooting DP
+
+Knapsack variants
+
+Divide & Conquer DP
+
+Convex Hull Trick
+
+DP optimization recognition
+
+
+🤖 AI Engineering
+
+Graph RAG
+
+Knowledge Graphs
+
+Parent-Child Retrieval
+
+Contextual Retrieval
+
+Adaptive Retrieval
+
+Agentic RAG
+
+RAG vs Fine-Tuning
+
+Choosing the right architecture
+
+
+
+---
+
+🧠 PART 1 — TREE DP
+
+A tree naturally breaks into smaller subtrees.
+
+Example:
+
+1
+       / \
+      2   3
+     / \
+    4   5
+
+For each node, calculate information from its children.
+
+A common pattern:
+
+DFS(node)
+    ↓
+Solve left subtree
+    ↓
+Solve right subtree
+    ↓
+Combine results
+    ↓
+Return result for node
+
+
+---
+
+🔥 TREE DP STATE DESIGN
+
+Suppose:
+
+> Find the maximum independent set of a tree.
+
+
+
+You cannot select two directly connected nodes.
+
+For every node:
+
+dp[node][0] = best answer when node isn't selected
+dp[node][1] = best answer when node is selected
+
+If selected:
+
+dp[node][1]
+=
+value[node]
++
+Σ dp[child][0]
+
+If not selected:
+
+dp[node][0]
+=
+Σ max(dp[child][0], dp[child][1])
+
+Key lesson
+
+The state represents the decision that affects your children's allowed choices.
+
+
+---
+
+PART 2 — REROOTING DP
+
+Suppose the problem asks:
+
+> Calculate the answer for every node as the root.
+
+
+
+Naively:
+
+Root at 1 → DFS
+Root at 2 → DFS
+Root at 3 → DFS
+...
+
+can become:
+
+O(N²)
+
+Rerooting DP can often solve it in:
+
+O(N)
+
+using two passes.
+
+Pass 1
+
+Children → Root
+
+Calculate subtree information.
+
+Pass 2
+
+Root → Children
+
+Calculate what each child inherits from the rest of the tree.
+
+
+---
+
+🌳 REROOTING INTUITION
+
+Imagine calculating:
+
+> Sum of distances from every node to every other node.
+
+
+
+First calculate:
+
+subtree_size[node]
+subtree_distance[node]
+
+Then when moving the root from u to child v, you can update the answer without recalculating the entire tree.
+
+The central idea is:
+
+> Reuse the answer you already calculated for the previous root.
+
+
+
+
+---
+
+PART 3 — KNAPSACK VARIANTS
+
+0/1 Knapsack
+
+Each item can be used:
+
+0 or 1 time
+
+Capacity loop:
+
+W → weight
+
+Unbounded Knapsack
+
+Each item can be used unlimited times.
+
+Capacity usually moves:
+
+weight → W
+
+Bounded Knapsack
+
+Each item has a limited quantity.
+
+Example:
+
+Item A → maximum 3 copies
+Item B → maximum 5 copies
+
+
+---
+
+🧠 INTERVIEW TRICK
+
+If the question says:
+
+> "Each item can be selected at most once."
+
+
+
+Think:
+
+0/1 Knapsack
+
+If:
+
+> "You can use an item unlimited times."
+
+
+
+Think:
+
+Unbounded Knapsack
+
+If:
+
+> "You can use an item at most K times."
+
+
+
+Think:
+
+Bounded Knapsack
+
+
+---
+
+PART 4 — DIVIDE & CONQUER DP
+
+Consider:
+
+dp[i][j] =
+min over k (
+    dp[i-1][k] + cost(k,j)
+)
+
+A naive solution checks every possible k.
+
+That can become expensive.
+
+Divide & Conquer optimization exploits special properties of the transition to reduce the search space for the optimal split.
+
+Typical situation
+
+You have:
+
+N positions
+K groups
+
+and want to partition the positions optimally.
+
+Instead of:
+
+O(KN²)
+
+certain problems can be optimized significantly.
+
+
+---
+
+⚠️ IMPORTANT
+
+Don't memorize Divide & Conquer DP as a magic optimization.
+
+First identify:
+
+1. The DP recurrence.
+
+
+2. The cost function.
+
+
+3. Whether the optimal split has the required monotonicity/property.
+
+
+
+Only then apply the optimization.
+
+
+---
+
+PART 5 — CONVEX HULL TRICK
+
+Suppose your transition looks like:
+
+dp[i] = min_j (m[j] * x[i] + b[j])
+
+Every previous state represents a line:
+
+y = mx + b
+
+You need the minimum value at x[i].
+
+Instead of checking every line:
+
+O(N²)
+
+the Convex Hull Trick maintains only useful lines.
+
+Conceptually:
+
+Lines
+ ↓
+Remove lines that can never be optimal
+ ↓
+Query best line
+
+This is an advanced optimization technique.
+
+
+---
+
+🧠 DP OPTIMIZATION DECISION TREE
+
+DP
+                  │
+       ┌──────────┼──────────┐
+       ↓          ↓          ↓
+    Tree DP    Interval    Subset
+       │          │          │
+   Rerooting   Split k     Bitmask
+       │
+       └──────────┬──────────┘
+                  ↓
+           Expensive DP?
+                  │
+             ┌────┴────┐
+             ↓         ↓
+       D&C DP       CHT
+
+
+---
+
+🤖 PART 6 — GRAPH RAG
+
+Traditional RAG:
+
+Question
+   ↓
+Vector Search
+   ↓
+Documents
+   ↓
+LLM
+
+But some information isn't just a collection of independent documents.
+
+It has relationships.
+
+Example:
+
+Akshay
+   │
+   ├── works on → CloudCart
+   │
+   ├── uses → Supabase
+   │
+   └── built with → React
+
+This relationship structure can be represented as a knowledge graph.
+
+
+---
+
+🕸️ PART 7 — KNOWLEDGE GRAPH
+
+A knowledge graph consists of:
+
+Entities + Relationships
+
+Example:
+
+React
+          ↑
+          │ uses
+          │
+      CloudCart
+       /      \
+      /        \
+ uses          uses
+  ↓              ↓
+Supabase       Node.js
+
+Instead of asking:
+
+> "Which document is semantically similar?"
+
+
+
+you can ask:
+
+> "What entities and relationships are connected to this question?"
+
+
+
+
+---
+
+🔥 GRAPH RAG
+
+A Graph RAG pipeline can look like:
+
+User Question
+      ↓
+Entity Extraction
+      ↓
+Graph Search
+      ↓
+Related Entities
+      ↓
+Supporting Documents
+      ↓
+Context Construction
+      ↓
+LLM
+
+This can be useful for:
+
+Enterprise knowledge
+
+Research
+
+Complex relationships
+
+Organizational data
+
+Multi-hop questions
+
+
+
+---
+
+PART 8 — MULTI-HOP QUESTION
+
+Consider:
+
+> "Which technology is used by the project managed by the person who created X?"
+
+
+
+A normal vector search may struggle.
+
+The reasoning path is:
+
+X
+ ↓
+Creator
+ ↓
+Project
+ ↓
+Manager
+ ↓
+Technology
+
+A knowledge graph can explicitly represent these relationships.
+
+This is a major reason to consider Graph RAG.
+
+
+---
+
+PART 9 — PARENT-CHILD RETRIEVAL
+
+Here's a common RAG problem.
+
+Small chunks are good for precise retrieval:
+
+Document
+ ↓
+Small chunks
+
+But small chunks may lack context.
+
+Solution:
+
+Large Parent
+       │
+ ┌─────┼─────┐
+ ↓     ↓     ↓
+Child Child Child
+
+Search the child chunks.
+
+Return the parent context.
+
+
+---
+
+🧠 WHY?
+
+Suppose:
+
+Child:
+"The refund period is 30 days."
+
+Great retrieval.
+
+But the parent might contain:
+
+Refund Policy
+Eligibility
+Exceptions
+International Orders
+Processing Time
+
+The LLM gets more useful context without searching huge chunks directly.
+
+
+---
+
+PART 10 — CONTEXTUAL RETRIEVAL
+
+Consider a chunk:
+
+> "This is available only after 30 days."
+
+
+
+By itself, that's ambiguous.
+
+30 days of what?
+
+Contextual retrieval adds relevant document context to the chunk before embedding/indexing it.
+
+Conceptually:
+
+Original chunk
+      +
+Document context
+      ↓
+Context-enriched chunk
+      ↓
+Embedding
+      ↓
+Vector DB
+
+This helps preserve meaning when chunks are viewed independently.
+
+
+---
+
+PART 11 — ADAPTIVE RETRIEVAL
+
+Not every question requires the same retrieval strategy.
+
+Simple question
+
+"What is the leave policy?"
+
+One retrieval step may be enough.
+
+Complex question
+
+"Compare the leave policy across departments
+and explain exceptions."
+
+You may need:
+
+Query rewriting
+
+Multiple retrievals
+
+Reranking
+
+Additional searches
+
+More context
+
+
+Therefore:
+
+Easy Query → Simple Retrieval
+
+Complex Query → Advanced Retrieval Pipeline
+
+This is adaptive retrieval.
+
+
+---
+
+PART 12 — AGENTIC RAG
+
+Traditional RAG:
+
+Query
+ ↓
+Retrieve
+ ↓
+Generate
+
+Agentic RAG:
+
+User
+                  ↓
+                Agent
+              /   |   \
+             ↓    ↓    ↓
+        Search  DB   API
+             \    |   /
+              ↓   ↓  ↓
+             Evidence
+                 ↓
+              Evaluate
+                 ↓
+           Need more info?
+             /       \
+           YES        NO
+            ↓          ↓
+         Search       Answer
+         Again
+
+The agent decides:
+
+Whether retrieval is needed
+
+Which source to use
+
+Whether the evidence is sufficient
+
+Whether another search is necessary
+
+
+
+---
+
+🔥 AGENTIC RAG VS NORMAL RAG
+
+Traditional RAG	Agentic RAG
+
+Fixed pipeline	Dynamic workflow
+Usually one retrieval	Can retrieve repeatedly
+Less adaptive	More adaptive
+Simpler	More complex
+Easier to control	More failure modes
+
+
+
+---
+
+PART 13 — RAG VS FINE-TUNING
+
+This is one of the most important AI interview questions.
+
+Use RAG when:
+
+You need the model to access:
+
+Private documents
+
+Frequently changing information
+
+External knowledge
+
+Company policies
+
+Product documentation
+
+
+Use Fine-Tuning when:
+
+You want to change:
+
+Behavior
+
+Style
+
+Output format
+
+Task specialization
+
+Instruction following
+
+
+
+---
+
+🧠 SIMPLE MEMORY TRICK
+
+RAG
+
+> Give the model knowledge at inference time.
+
+
+
+Fine-tuning
+
+> Change the model's behavior through additional training.
+
+
+
+
+---
+
+🔥 EXAMPLE
+
+Suppose you build a company assistant.
+
+Company policies change every month.
+
+Would you fine-tune every month?
+
+❌ Usually a poor choice.
+
+Use:
+
+Company Documents
+       ↓
+RAG
+       ↓
+LLM
+
+
+---
+
+PART 14 — WHEN TO USE BOTH
+
+Sometimes:
+
+Fine-Tuning
++
+RAG
+
+makes sense.
+
+Example:
+
+Fine-tuning teaches the model:
+
+> "Always answer in our company's structured support format."
+
+
+
+RAG supplies:
+
+> "Today's actual product information."
+
+
+
+So:
+
+Fine-Tuning → Behavior
+RAG → Knowledge
+
+
+---
+
+🧠 THE 5-WAY DECISION FRAMEWORK
+
+When your AI system isn't performing well:
+
+Problem
+                       │
+          ┌────────────┼────────────┐
+          ↓            ↓            ↓
+      Retrieval      Behavior     Reasoning
+          │            │            │
+          ↓            ↓            ↓
+       Improve       Prompt /     Better
+       RAG           Fine-tune    Model
+
+More specifically:
+
+Bad documents retrieved?
+
+→ Improve retrieval.
+
+Good documents but poor response?
+
+→ Improve prompt/context/model.
+
+Model doesn't follow a specialized format?
+
+→ Consider fine-tuning.
+
+Simple task but expensive model?
+
+→ Model routing.
+
+Complex multi-step task?
+
+→ Agentic workflow.
+
+
+---
+
+🚨 PART 15 — RAG FAILURE DIAGNOSIS
+
+Suppose your metrics are:
+
+Retrieval Recall      60%
+Groundedness          90%
+Correctness           88%
+
+Main problem?
+
+Retrieval.
+
+
+---
+
+Another system:
+
+Retrieval Recall      95%
+Groundedness          70%
+Correctness           68%
+
+Now retrieval is good.
+
+Investigate:
+
+Context construction
+
+Prompt
+
+Model behavior
+
+Conflicting documents
+
+Generation
+
+
+
+---
+
+Another:
+
+Retrieval Recall      95%
+Groundedness          94%
+Correctness           93%
+
+But:
+
+Latency = 8 seconds
+Cost = very high
+
+Quality isn't your main problem.
+
+You need:
+
+Caching
+
+Smaller model
+
+Routing
+
+Better retrieval efficiency
+
+Batching
+
+Context reduction
+
+
+
+---
+
+🏗️ PART 16 — ADVANCED RAG ARCHITECTURE
+
+USER
+                           │
+                           ▼
+                    Intent Detection
+                           │
+                           ▼
+                    Query Rewriting
+                           │
+               ┌───────────┴───────────┐
+               ▼                       ▼
+         Vector Search            Graph Search
+               │                       │
+               ▼                       ▼
+         Keyword Search         Knowledge Graph
+               │                       │
+               └───────────┬───────────┘
+                           ▼
+                    Candidate Pool
+                           │
+                           ▼
+                       Reranker
+                           │
+                           ▼
+                  Parent Context
+                           │
+                           ▼
+                   Context Compression
+                           │
+                           ▼
+                         LLM
+                           │
+                           ▼
+                   Grounding Check
+                           │
+                           ▼
+                       Citation
+                           │
+                           ▼
+                         USER
+
+This is a production-style architecture, not something you should automatically build for every application. Complexity should be justified by the problem.
+
+
+---
+
+🎤 MICROSOFT INTERVIEW QUESTIONS
+
+Q1. RAG vs fine-tuning?
+
+RAG supplies external knowledge during inference, while fine-tuning changes model behavior through additional training.
+
+Q2. When would you use Graph RAG?
+
+When the problem depends heavily on relationships between entities or requires multi-hop reasoning over connected information.
+
+Q3. Why use parent-child retrieval?
+
+Small child chunks improve retrieval precision, while returning their larger parent context preserves surrounding meaning.
+
+Q4. What is Agentic RAG?
+
+A RAG architecture where an agent dynamically decides how, when, and where to retrieve information and can perform multiple retrieval steps.
+
+Q5. What should you change if retrieval recall is poor?
+
+Investigate chunking, embeddings, search strategy, query rewriting, hybrid search, and reranking before simply switching to a larger LLM.
+
+
+---
+
+🧪 TODAY'S HARD INTERVIEW SCENARIO
+
+Your company has this problem:
+
+> Employees ask questions about company policies. Policies change frequently. Some questions require connecting information across several departments. The assistant currently hallucinates 15% of the time.
+
+
+
+Design the solution.
+
+A strong answer might be:
+
+Documents
+   ↓
+Contextual Chunking
+   ↓
+Embeddings
+   ↓
+Hybrid Search
+   ↓
+Knowledge Graph
+   ↓
+Reranking
+   ↓
+Parent Context
+   ↓
+LLM
+   ↓
+Grounding Verification
+   ↓
+Citations
+
+For multi-step questions:
+
+Agentic Retrieval
+
+For rapidly changing policies:
+
+RAG rather than relying solely on fine-tuning
+
+And evaluate:
+
+Recall
+Groundedness
+Correctness
+Citation accuracy
+Latency
+Safety
+
+
+---
+
+💻 TODAY'S MINI PROJECT
+
+🔎 Upgrade Your RAG Prototype
+
+Yesterday's basic pipeline:
+
+Query
+ ↓
+Vector Search
+ ↓
+LLM
+
+Upgrade it to:
+
+Query
+ ↓
+Query Rewriter
+ ↓
+Hybrid Search
+ ↓
+Reranker
+ ↓
+Parent Context
+ ↓
+LLM
+ ↓
+Grounding Check
+ ↓
+Citations
+
+Advanced extension
+
+Add:
+
+Graph Retrieval
+
+for relationship-heavy questions.
+
+
+---
+
+📝 TODAY'S PRACTICE
+
+💻 DSA
+
+[ ] Solve one Tree DP problem
+
+[ ] Solve one Rerooting DP problem
+
+[ ] Solve one Knapsack variant
+
+[ ] Understand Divide & Conquer DP
+
+[ ] Understand Convex Hull Trick
+
+[ ] Identify the correct DP pattern before coding
+
+
+🤖 AI
+
+[ ] Explain Graph RAG
+
+[ ] Design a knowledge graph
+
+[ ] Implement/understand parent-child retrieval
+
+[ ] Understand contextual retrieval
+
+[ ] Design adaptive retrieval
+
+[ ] Compare Agentic RAG vs traditional RAG
+
+[ ] Explain RAG vs fine-tuning
+
+[ ] Diagnose a RAG failure from metrics
+
+
+
+---
+
+📊 DAY 77 TRACKER
+
+Topic	Status
+
+Tree DP	✅
+Rerooting DP	✅
+Knapsack Variants	✅
+Divide & Conquer DP	✅
+Convex Hull Trick	✅
+Graph RAG	✅
+Knowledge Graphs	✅
+Parent-Child Retrieval	✅
+Contextual Retrieval	✅
+Adaptive Retrieval	✅
+Agentic RAG	✅
+RAG vs Fine-Tuning	✅
+RAG Diagnosis	✅
+Advanced RAG Architecture	✅
+Mini Project Upgrade	⬜
+
+
+
+---
+
+🏆 PROGRESS
+
+DAY 77 / 150 → 51.3% COMPLETE
+
+Your AI engineering decision framework is becoming:
+
+AI PROBLEM
+                     │
+        ┌────────────┼────────────┐
+        ↓            ↓            ↓
+   Knowledge      Behavior      Reasoning
+        │            │            │
+       RAG       Prompt/Tune     Model
+        │
+   ┌────┴─────┐
+   ↓          ↓
+Vector      Graph
+Search      RAG
+   │          │
+   └────┬─────┘
+        ↓
+    Reranking
+        ↓
+    Grounding
+        ↓
+     Evaluate
+
+The key engineering mindset:
+
+> Don't add complexity because it's impressive. Add it because the failure mode or requirement justifies it.
+
+
+
+
+---
+
+🔜 DAY 78
+
+💻 DSA
+
+Advanced Problem-Solving & Optimization
+
+Greedy vs DP
+
+Exchange arguments
+
+Advanced graph problems
+
+DP optimization selection
+
+Hard interview patterns
+
+
+🤖 AI Engineering
+
+AI Agents — Production Architecture
+
+Agent state machines
+
+Tool calling
+
+Planning
+
+Memory
+
+Human-in-the-loop
+
+Agent permissions
+
+Agent evaluation
+
+Multi-agent orchestration
+
+Agent failure recovery
+
+
+Next major milestone: Day 100 → 66.7% COMPLETE.
