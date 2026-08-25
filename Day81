@@ -1,0 +1,1168 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 80 / 150
+
+## 🌊 Network Flow + Agent Memory & Self-Correction
+
+**Progress: 80 / 150 → 53.3% COMPLETE** 🎯
+
+Yesterday you learned **ReAct, Plan-and-Execute, supervisors, multi-agent systems, and agent evaluation**.
+
+Today we move into two powerful areas:
+
+> 💻 **Network Flow — a major advanced graph pattern**
+> 🤖 **Agent memory, reflection, self-correction, and reliable multi-agent systems**
+
+---
+
+# 🎯 TODAY'S TARGETS
+
+### 💻 DSA
+
+* Network Flow
+* Maximum Flow
+* Residual Graph
+* Ford-Fulkerson
+* Edmonds-Karp
+* Min-Cut
+* Bipartite Matching
+
+### 🤖 AI Engineering
+
+* Agent memory architecture
+* Working vs long-term memory
+* Episodic memory
+* Semantic memory
+* Reflection
+* Self-correction
+* Agent-to-agent communication
+* Production multi-agent design
+
+---
+
+# 🧠 PART 1 — WHAT IS NETWORK FLOW?
+
+Imagine a network:
+
+```text
+Source
+  │
+  ▼
+ A ─────→ B
+ │         │
+ ▼         ▼
+ C ─────→ D
+           │
+           ▼
+         Sink
+```
+
+Each edge has a **capacity**.
+
+Example:
+
+```text
+A ──5──→ B
+```
+
+means:
+
+> At most 5 units of flow can pass through that edge.
+
+The classic problem:
+
+> **What is the maximum amount of flow that can travel from source to sink?**
+
+---
+
+# 🔥 MAX FLOW
+
+Suppose:
+
+```text
+        10
+   S ───────→ A
+   │           │
+  5│           │10
+   ↓           ↓
+   B ───────→ T
+        10
+```
+
+Potentially:
+
+```text
+S → A → T
+```
+
+can carry:
+
+```text
+min(10,10) = 10
+```
+
+And:
+
+```text
+S → B → T
+```
+
+can carry:
+
+```text
+min(5,10) = 5
+```
+
+So maximum flow is:
+
+```text
+10 + 5 = 15
+```
+
+---
+
+# 🧠 THE BOTTLENECK RULE
+
+For a path:
+
+```text
+S → A → B → T
+```
+
+with capacities:
+
+```text
+10, 7, 4
+```
+
+maximum flow along that path is:
+
+```text
+min(10,7,4) = 4
+```
+
+The smallest capacity is the **bottleneck**.
+
+---
+
+# PART 2 — RESIDUAL GRAPH
+
+This is the most important concept in max flow.
+
+Suppose:
+
+```text
+A ──10──→ B
+```
+
+and we send:
+
+```text
+6 units
+```
+
+Remaining forward capacity:
+
+```text
+A ──4──→ B
+```
+
+But we also create a reverse edge:
+
+```text
+B ──6──→ A
+```
+
+So:
+
+```text
+Before:
+A ─────10────→ B
+
+After:
+A ──4────→ B
+B ──6────→ A
+```
+
+The reverse edge means:
+
+> We can cancel/re-route up to 6 units of previously sent flow.
+
+---
+
+# 🔥 WHY REVERSE EDGES MATTER
+
+Suppose your first choice was:
+
+```text
+S → A → B → T
+```
+
+Later you discover a better routing through:
+
+```text
+S → C → B → A → T
+```
+
+The residual graph allows previous decisions to be effectively undone.
+
+This is why max-flow algorithms aren't simply:
+
+> "Keep choosing any path."
+
+They continuously adjust the current flow.
+
+---
+
+# PART 3 — FORD-FULKERSON
+
+Basic idea:
+
+```text
+Start flow = 0
+
+while an augmenting path exists:
+    find path S → T
+    find bottleneck
+    increase flow
+    update residual graph
+```
+
+Conceptually:
+
+```text
+          Find path
+              ↓
+          Bottleneck
+              ↓
+        Add flow
+              ↓
+      Update residual
+              ↓
+        Find another
+```
+
+---
+
+# PART 4 — EDMONDS-KARP
+
+Edmonds-Karp is a specific implementation of Ford-Fulkerson.
+
+It uses:
+
+> **BFS to find the augmenting path.**
+
+Therefore:
+
+```text
+Ford-Fulkerson
+     ↓
+Augmenting path can vary
+
+Edmonds-Karp
+     ↓
+BFS chooses shortest augmenting path
+```
+
+For integer capacities, Edmonds-Karp has a polynomial complexity bound:
+
+```text
+O(VE²)
+```
+
+---
+
+# 🧠 INTERVIEW DIFFERENCE
+
+If asked:
+
+> "What is Ford-Fulkerson?"
+
+Say:
+
+> A max-flow framework that repeatedly finds augmenting paths in the residual graph and increases the flow along them.
+
+If asked:
+
+> "What is Edmonds-Karp?"
+
+Say:
+
+> Ford-Fulkerson where BFS is used to find augmenting paths.
+
+---
+
+# PART 5 — MAX-FLOW MIN-CUT THEOREM
+
+This is one of the most beautiful results in graph algorithms.
+
+> **Maximum flow from source to sink equals the capacity of the minimum cut separating them.**
+
+Imagine:
+
+```text
+SOURCE
+  │
+  │
+ ═╪══  ← Cut
+  │
+  │
+SINK
+```
+
+The cut separates:
+
+```text
+Source side | Sink side
+```
+
+The capacity of the cut is the sum of capacities crossing from one side to the other.
+
+At optimum:
+
+```text
+Maximum Flow
+     =
+Minimum Cut Capacity
+```
+
+---
+
+# 🔥 WHY THIS MATTERS
+
+Sometimes the question isn't:
+
+> "How much can we send?"
+
+Instead:
+
+> **"What's the smallest capacity that separates these two groups?"**
+
+That's a min-cut problem.
+
+---
+
+# PART 6 — BIPARTITE MATCHING
+
+This is a classic application of max flow.
+
+Suppose:
+
+```text
+Students          Projects
+
+S1 ─────────────→ P1
+ │
+ └──────────────→ P2
+
+S2 ─────────────→ P2
+ │
+ └──────────────→ P3
+
+S3 ─────────────→ P1
+```
+
+Goal:
+
+> Assign maximum number of students to projects.
+
+Convert to flow:
+
+```text
+Source
+  │
+  ▼
+Students
+  │
+  ▼
+Projects
+  │
+  ▼
+Sink
+```
+
+Every edge gets capacity:
+
+```text
+1
+```
+
+Then:
+
+```text
+Maximum Matching
+=
+Maximum Flow
+```
+
+---
+
+# 🧠 RECOGNITION TRICK
+
+If the question says:
+
+> "Assign each person to at most one compatible job."
+
+Think:
+
+```text
+Bipartite Matching
+        ↓
+Maximum Flow
+```
+
+Other examples:
+
+* Students → courses
+* Workers → jobs
+* Doctors → shifts
+* Machines → tasks
+* Applicants → positions
+
+---
+
+# 🎯 GRAPH PATTERN MAP
+
+```text
+                    GRAPH
+                      │
+        ┌─────────────┼─────────────┐
+        ↓             ↓             ↓
+     Shortest       Connectivity   Flow
+        │             │             │
+   BFS/Dijkstra     DFS/SCC       Max Flow
+                                   │
+                              ┌────┴────┐
+                              ↓         ↓
+                           Min Cut   Matching
+```
+
+---
+
+# 🤖 PART 7 — AGENT MEMORY
+
+Yesterday we introduced memory.
+
+Today let's go deeper.
+
+An agent can have multiple types of memory.
+
+```text
+                 AGENT MEMORY
+                      │
+        ┌─────────────┼─────────────┐
+        ↓             ↓             ↓
+     Working       Episodic       Semantic
+      Memory        Memory         Memory
+        │             │             │
+     Current       Past events    Knowledge
+      task
+```
+
+---
+
+# PART 8 — WORKING MEMORY
+
+Working memory contains information needed **right now**.
+
+Example:
+
+```text
+Task:
+Fix authentication bug
+
+Current file:
+auth.py
+
+Current error:
+Session token invalid
+
+Next action:
+Inspect token validation
+```
+
+This is temporary.
+
+Once the task finishes, much of it can be discarded.
+
+---
+
+# PART 9 — EPISODIC MEMORY
+
+Episodic memory stores **past experiences/events**.
+
+Example:
+
+```text
+Task:
+Fix deployment
+
+Experience:
+Previous deployment failed because
+environment variables were missing.
+```
+
+Future agent:
+
+```text
+New deployment
+      ↓
+Recall previous failure
+      ↓
+Check environment variables first
+```
+
+This makes the agent experience-aware.
+
+---
+
+# PART 10 — SEMANTIC MEMORY
+
+Semantic memory stores facts/knowledge rather than individual events.
+
+Example:
+
+```text
+Supabase uses PostgreSQL.
+
+React is a frontend library.
+
+JWT contains claims.
+```
+
+A vector database can sometimes be used to retrieve relevant semantic memories.
+
+---
+
+# 🧠 EASY MEMORY TRICK
+
+```text
+Working  → What am I doing NOW?
+Episodic → What happened BEFORE?
+Semantic  → What do I KNOW?
+```
+
+---
+
+# PART 11 — MEMORY ARCHITECTURE
+
+A production agent could look like:
+
+```text
+                    Agent
+                      │
+              ┌───────┴────────┐
+              ↓                ↓
+         Working State      Memory
+                                │
+                  ┌─────────────┼─────────────┐
+                  ↓             ↓             ↓
+              Episodic      Semantic      Preferences
+                  │             │             │
+                  └─────────────┼─────────────┘
+                                ↓
+                         Memory Retrieval
+                                │
+                                ▼
+                               LLM
+```
+
+---
+
+# ⚠️ MEMORY RETRIEVAL PROBLEM
+
+Don't inject the entire memory database into every prompt.
+
+Instead:
+
+```text
+Current task
+     ↓
+Memory retrieval
+     ↓
+Relevant memories
+     ↓
+LLM context
+```
+
+This reduces:
+
+* Token usage
+* Latency
+* Noise
+* Conflicting information
+
+---
+
+# PART 12 — REFLECTION
+
+A normal agent:
+
+```text
+Task
+ ↓
+Action
+ ↓
+Result
+ ↓
+Finish
+```
+
+A reflective agent:
+
+```text
+Task
+ ↓
+Action
+ ↓
+Result
+ ↓
+Evaluate
+ ↓
+"What went wrong?"
+ ↓
+Improve
+ ↓
+Try again
+```
+
+This is **reflection**.
+
+---
+
+# 🔥 EXAMPLE
+
+Coding agent:
+
+```text
+Write code
+ ↓
+Run tests
+ ↓
+2 tests fail
+ ↓
+Analyze failures
+ ↓
+Identify incorrect edge case
+ ↓
+Modify code
+ ↓
+Run tests again
+```
+
+The agent uses its own previous outcome to improve the next action.
+
+---
+
+# PART 13 — SELF-CORRECTION
+
+Self-correction can be structured:
+
+```text
+Generate
+   ↓
+Critique
+   ↓
+Identify problems
+   ↓
+Revise
+   ↓
+Validate
+```
+
+Example:
+
+```text
+Draft answer
+ ↓
+Check factual support
+ ↓
+Find unsupported claim
+ ↓
+Rewrite
+ ↓
+Final answer
+```
+
+---
+
+# ⚠️ IMPORTANT LIMITATION
+
+An LLM saying:
+
+> "My previous answer is correct."
+
+is **not reliable validation**.
+
+Better:
+
+```text
+Agent
+ ↓
+Independent verifier
+ ↓
+Tool/test/evidence
+ ↓
+Validation
+```
+
+For example, code should be tested by actually running tests—not merely asking the model whether the code looks correct.
+
+---
+
+# PART 14 — REFLECTION vs VERIFICATION
+
+### Reflection
+
+The agent reasons about its own output.
+
+```text
+"Is my solution good?"
+```
+
+### Verification
+
+An external mechanism checks it.
+
+```text
+Run tests
+Check database
+Compare against expected result
+Validate schema
+```
+
+Production systems should prefer **objective verification whenever possible**.
+
+---
+
+# 🔥 STRONG AGENT LOOP
+
+```text
+             ┌───────────────┐
+             │     TASK      │
+             └───────┬───────┘
+                     ↓
+                  PLAN
+                     ↓
+                  ACTION
+                     ↓
+                   TOOL
+                     ↓
+                OBSERVATION
+                     ↓
+                VERIFICATION
+                     ↓
+              ┌──────┴──────┐
+              ↓             ↓
+            FAIL           PASS
+              ↓             ↓
+          REFLECT         FINISH
+              ↓
+           REPLAN
+              │
+              └────→ ACTION
+```
+
+This is much safer than unrestricted self-reflection.
+
+---
+
+# PART 15 — AGENT-TO-AGENT PROTOCOL
+
+Suppose:
+
+```text
+Research Agent
+       ↓
+Coding Agent
+       ↓
+Testing Agent
+```
+
+Don't simply pass giant natural-language conversations.
+
+Use structured messages:
+
+```text
+{
+    "task_id": "T123",
+    "status": "complete",
+    "artifacts": [
+        "research.md"
+    ],
+    "confidence": 0.91,
+    "next_action": "review"
+}
+```
+
+This makes the system:
+
+* Easier to debug
+* Easier to validate
+* More deterministic
+* Less expensive
+
+---
+
+# PART 16 — MULTI-AGENT FAILURE
+
+Imagine:
+
+```text
+Research Agent
+      ↓
+Wrong information
+      ↓
+Coding Agent trusts it
+      ↓
+Bad implementation
+      ↓
+Testing Agent misses it
+      ↓
+Production failure
+```
+
+Therefore:
+
+> **Agent outputs should not automatically become trusted facts.**
+
+Use:
+
+```text
+Agent A
+ ↓
+Validation
+ ↓
+Agent B
+```
+
+where appropriate.
+
+---
+
+# 🛡️ PART 17 — TRUST BOUNDARIES
+
+Think of every component as having a trust level:
+
+```text
+User Input
+   ↓
+UNTRUSTED
+
+Retrieved Documents
+   ↓
+UNTRUSTED
+
+LLM Output
+   ↓
+UNTRUSTED
+
+Tool Result
+   ↓
+Needs validation
+
+Database
+   ↓
+Trusted according to access controls
+```
+
+Never let the LLM itself define security policy.
+
+Use deterministic controls.
+
+---
+
+# 🏗️ PART 18 — PRODUCTION MULTI-AGENT SYSTEM
+
+```text
+                           USER
+                             │
+                             ▼
+                      API / Auth Layer
+                             │
+                             ▼
+                        SUPERVISOR
+                             │
+             ┌───────────────┼───────────────┐
+             ▼               ▼               ▼
+        Research Agent   Coding Agent   Data Agent
+             │               │               │
+             └───────────────┼───────────────┘
+                             ▼
+                        VERIFICATION
+                             │
+                      ┌──────┴──────┐
+                      ↓             ↓
+                    PASS          FAIL
+                      │             │
+                      ↓             ↓
+                   Reviewer       Recovery
+                      │             │
+                      └──────┬──────┘
+                             ↓
+                           Result
+                             │
+                             ▼
+                           USER
+```
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. What is max flow?
+
+The maximum amount of flow that can be sent from a source to a sink while respecting the capacity constraints of every edge and flow-conservation constraints at intermediate vertices.
+
+### Q2. Why are reverse edges used in residual graphs?
+
+They allow previously sent flow to be reduced or rerouted when a better augmenting path is discovered.
+
+### Q3. What is the max-flow min-cut theorem?
+
+The maximum possible flow from source to sink equals the capacity of the minimum cut separating the source and sink.
+
+### Q4. How can bipartite matching be solved using max flow?
+
+Create a source connected to the left partition, connect compatible left-right vertices, then connect the right partition to the sink, typically using capacity 1 on each edge.
+
+### Q5. Working vs episodic vs semantic memory?
+
+Working memory stores current task state; episodic memory stores past experiences/events; semantic memory stores reusable facts or knowledge.
+
+### Q6. Why is external verification better than pure self-reflection?
+
+Because objective tests, tools, or validators can provide evidence independent of the model's own judgment.
+
+---
+
+# 🧪 TODAY'S HARD SYSTEM-DESIGN CHALLENGE
+
+## 🤖 AI SOFTWARE ENGINEERING TEAM
+
+User:
+
+> "Fix the failing tests, review the security, and prepare the changes for deployment."
+
+Design:
+
+```text
+                         USER
+                           │
+                           ▼
+                      SUPERVISOR
+                           │
+          ┌────────────────┼────────────────┐
+          ↓                ↓                ↓
+       Research          Coding          Security
+        Agent             Agent           Agent
+          │                │                │
+          └────────────────┼────────────────┘
+                           ▼
+                        TESTING
+                           │
+                           ▼
+                      VERIFICATION
+                           │
+                    ┌──────┴──────┐
+                    ↓             ↓
+                  PASS           FAIL
+                    │             │
+                    ↓             ↓
+                 REVIEW         REPLAN
+                    │
+                    ▼
+             HUMAN APPROVAL
+                    │
+                    ▼
+                DEPLOYMENT
+```
+
+### Critical safety rule:
+
+The agent should **not automatically deploy to production** merely because tests pass.
+
+You need appropriate:
+
+```text
+Authorization
++
+Security checks
++
+Human approval
+```
+
+for high-impact actions.
+
+---
+
+# 💻 TODAY'S MINI PROJECT
+
+## 🌟 Upgrade Your Research/Coding Agent
+
+Add:
+
+### 1. Memory
+
+```text
+working_memory
+episodic_memory
+semantic_memory
+```
+
+### 2. Reflection
+
+```text
+result
+ ↓
+critic
+ ↓
+improvement
+```
+
+### 3. Verification
+
+```text
+Agent output
+ ↓
+Automated test/check
+```
+
+### 4. Retry limit
+
+```text
+MAX_ITERATIONS = 3
+```
+
+### 5. Structured state
+
+```text
+{
+    "task": "...",
+    "status": "...",
+    "attempt": 1,
+    "result": "...",
+    "verified": false
+}
+```
+
+---
+
+# 📝 TODAY'S PRACTICE
+
+## 💻 DSA
+
+* [ ] Implement Edmonds-Karp
+* [ ] Draw a residual graph manually
+* [ ] Solve one max-flow problem
+* [ ] Solve one bipartite matching problem
+* [ ] Explain max-flow min-cut
+
+## 🤖 AI
+
+* [ ] Design working memory
+* [ ] Design episodic memory
+* [ ] Design semantic memory
+* [ ] Add reflection
+* [ ] Add external verification
+* [ ] Design multi-agent message schema
+* [ ] Design an agent recovery loop
+
+---
+
+# 📊 DAY 80 TRACKER
+
+| Topic                    | Status |
+| ------------------------ | :----: |
+| Maximum Flow             |    ✅   |
+| Residual Graph           |    ✅   |
+| Ford-Fulkerson           |    ✅   |
+| Edmonds-Karp             |    ✅   |
+| Min-Cut                  |    ✅   |
+| Bipartite Matching       |    ✅   |
+| Working Memory           |    ✅   |
+| Episodic Memory          |    ✅   |
+| Semantic Memory          |    ✅   |
+| Reflection               |    ✅   |
+| Self-Correction          |    ✅   |
+| External Verification    |    ✅   |
+| Agent Communication      |    ✅   |
+| Trust Boundaries         |    ✅   |
+| Multi-Agent Architecture |    ✅   |
+| Mini Project Upgrade     |    ⬜   |
+
+---
+
+# 🏆 PROGRESS
+
+## **DAY 80 / 150 → 53.3% COMPLETE**
+
+You've completed **more than half** of the program.
+
+Your AI architecture is now evolving from:
+
+```text
+LLM
+ ↓
+Prompt
+ ↓
+Answer
+```
+
+into:
+
+```text
+                    AI SYSTEM
+                        │
+              ┌─────────┴─────────┐
+              ↓                   ↓
+            KNOWLEDGE           AGENTS
+              │                   │
+             RAG              Planning
+              │              Tool Calling
+              │               Memory
+              │              Reflection
+              │              Verification
+              └─────────┬─────────┘
+                        ↓
+                   EVALUATION
+                        ↓
+                  OBSERVABILITY
+                        ↓
+                    SECURITY
+                        ↓
+                   PRODUCTION
+```
+
+### 🧠 Today's biggest takeaway
+
+> **A reliable AI agent should not simply "think harder." It should have controlled state, limited permissions, objective verification, bounded retries, and observable failure recovery.**
+
+---
+
+# 🔜 DAY 81
+
+### 💻 DSA
+
+**Advanced Graph Algorithms**
+
+* Network flow problem patterns
+* Matching
+* Min-cut applications
+* Topological + flow combinations
+* Hard graph interview problems
+
+### 🤖 AI Engineering
+
+**Agent Memory & Context Engineering**
+
+* Context windows
+* Memory compression
+* Summarization
+* Retrieval-based memory
+* Memory decay
+* Long-context strategies
+* Context poisoning
+* Personalization architecture
+
+**Next milestone: DAY 100 → 66.7% COMPLETE.**
