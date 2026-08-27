@@ -1,0 +1,1163 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 82 / 150
+
+## 🔤 Advanced Strings + AI Evaluation at Production Scale
+
+**Progress: 82 / 150 → 54.7% COMPLETE** 🎯
+
+Today we're learning an important engineering principle:
+
+> **You cannot improve an AI system reliably if you cannot measure whether it improved.**
+
+So today's two tracks are:
+
+* 💻 **DSA:** Trie + advanced string matching
+* 🤖 **AI:** Evaluation, benchmarks, judges, regression testing, and production quality
+
+---
+
+# 🎯 TODAY'S TARGETS
+
+### 💻 DSA
+
+* Trie
+* Prefix search
+* Word insertion/search
+* Aho-Corasick
+* Multi-pattern matching
+* String algorithm recognition
+
+### 🤖 AI Engineering
+
+* Offline evaluation
+* Online evaluation
+* Golden datasets
+* LLM-as-a-Judge
+* Human evaluation
+* Pairwise evaluation
+* Regression testing
+* Evaluation pipelines
+* Quality vs cost vs latency
+
+---
+
+# 🧠 PART 1 — TRIE
+
+A **Trie** is a tree-like data structure designed for strings.
+
+Suppose we insert:
+
+```text
+cat
+car
+can
+dog
+```
+
+The Trie shares common prefixes:
+
+```text id="trie1"
+             root
+            /    \
+           c      d
+           |      |
+           a      o
+         / | \    |
+        t  r  n   g
+```
+
+Notice:
+
+```text id="trie2"
+cat
+car
+can
+```
+
+all share:
+
+```text
+ca
+```
+
+---
+
+# 🔥 WHY USE A TRIE?
+
+Suppose you have:
+
+```text
+1 million words
+```
+
+and want:
+
+> "Find all words beginning with `app`."
+
+A Trie can efficiently navigate:
+
+```text id="trie3"
+root
+ ↓
+a
+ ↓
+p
+ ↓
+p
+```
+
+Then everything below that node represents words beginning with:
+
+```text
+app...
+```
+
+---
+
+# PART 2 — TRIE OPERATIONS
+
+Typical operations:
+
+### Insert
+
+```text
+insert("apple")
+```
+
+### Search
+
+```text
+search("apple")
+```
+
+### Prefix search
+
+```text
+startsWith("app")
+```
+
+For a word of length `L`, basic traversal is approximately:
+
+```text
+O(L)
+```
+
+ignoring the cost of returning many matching words.
+
+---
+
+# 🧠 TRIE MEMORY TRADE-OFF
+
+Trie is fast for prefix operations.
+
+But:
+
+> **It can consume much more memory than storing strings directly.**
+
+Why?
+
+Because every character may require a node/reference structure.
+
+So:
+
+```text
+Trie
+↑ speed
+↓ memory efficiency
+```
+
+This is a classic engineering trade-off.
+
+---
+
+# PART 3 — TRIE APPLICATIONS
+
+Tries are useful for:
+
+* Autocomplete
+* Spell checking
+* Prefix search
+* Dictionary lookup
+* IP routing concepts
+* Search suggestions
+* Word games
+
+Example:
+
+```text id="autocomplete"
+User types:
+
+"micr"
+
+      ↓
+
+Trie
+
+      ↓
+
+Microsoft
+Microsoft Azure
+Microsoft Teams
+...
+```
+
+---
+
+# 🔥 PART 4 — AHO-CORASICK
+
+Here's the harder problem:
+
+> Search **many patterns simultaneously** inside a large text.
+
+Suppose patterns are:
+
+```text id="patterns"
+he
+she
+his
+hers
+```
+
+Text:
+
+```text id="text"
+ushers
+```
+
+We want to find all matching patterns.
+
+Naively:
+
+```text
+Search "he"
+Search "she"
+Search "his"
+Search "hers"
+```
+
+This repeats work.
+
+Aho-Corasick combines:
+
+```text
+Trie
++
+Failure Links
+```
+
+to efficiently search many patterns.
+
+---
+
+# 🧠 AHO-CORASICK MENTAL MODEL
+
+```text id="aho"
+Patterns
+   ↓
+Build Trie
+   ↓
+Build Failure Links
+   ↓
+Scan Text Once
+   ↓
+Find Multiple Patterns
+```
+
+The **failure link** tells us where to continue when the current path cannot be extended.
+
+It's somewhat analogous to the fallback idea in KMP, but Aho-Corasick generalizes this to multiple patterns.
+
+---
+
+# 🔥 WHY IT MATTERS
+
+Imagine:
+
+```text
+10,000 keywords
++
+1 GB text
+```
+
+Checking each pattern independently can be extremely expensive.
+
+Aho-Corasick allows the patterns to share work.
+
+Applications include:
+
+* Malware signature detection
+* Keyword filtering
+* Content moderation
+* Intrusion detection
+* Search engines
+* Log analysis
+
+---
+
+# 🧠 STRING ALGORITHM MAP
+
+```text id="stringmap"
+                    STRINGS
+                       │
+          ┌────────────┼────────────┐
+          ↓            ↓            ↓
+       Prefix       Pattern       Many
+       Search       Matching     Patterns
+          │            │            │
+        Trie       KMP/Z        Aho-Corasick
+```
+
+### Recognition:
+
+> Prefix problems → **Trie**
+
+> One pattern efficiently in text → **KMP / Z**
+
+> Many patterns simultaneously → **Aho-Corasick**
+
+---
+
+# 🤖 PART 5 — WHY AI EVALUATION MATTERS
+
+Imagine you change your RAG system.
+
+Before:
+
+```text
+Correctness = 86%
+```
+
+After:
+
+```text
+Correctness = 89%
+```
+
+You might say:
+
+> "Great!"
+
+But what if:
+
+```text
+Cost:       +70%
+Latency:    +40%
+Safety:     -10%
+```
+
+Then the change may actually be worse.
+
+Therefore:
+
+> **AI evaluation must measure multiple dimensions.**
+
+---
+
+# 📊 PART 6 — EVALUATION DIMENSIONS
+
+A production AI system may track:
+
+```text id="eval"
+Quality
+Correctness
+Groundedness
+Relevance
+Safety
+Latency
+Cost
+Tool accuracy
+Retrieval quality
+User satisfaction
+```
+
+Think:
+
+```text id="multiobjective"
+              AI QUALITY
+                   │
+       ┌───────────┼───────────┐
+       ↓           ↓           ↓
+    Accuracy     Safety      Cost
+       │           │           │
+       └───────────┼───────────┘
+                   ↓
+                Latency
+```
+
+---
+
+# PART 7 — GOLDEN DATASET
+
+Create a fixed set of important test cases.
+
+Example:
+
+```text id="golden"
+Q1 → Expected behavior
+Q2 → Expected behavior
+Q3 → Expected behavior
+...
+Q500
+```
+
+Every major system change is tested against it.
+
+```text id="goldenflow"
+Code / Prompt / Model Change
+          ↓
+     Golden Dataset
+          ↓
+       Evaluate
+          ↓
+     Compare Results
+```
+
+This is your **AI regression suite**.
+
+---
+
+# 🔥 WHY GOLDEN DATASET?
+
+Without it:
+
+```text id="nogolden"
+Change
+ ↓
+Deploy
+ ↓
+Users discover problems
+```
+
+With it:
+
+```text id="golden2"
+Change
+ ↓
+Evaluation
+ ↓
+Detect regression
+ ↓
+Fix
+ ↓
+Deploy
+```
+
+This is the AI equivalent of software regression testing.
+
+---
+
+# PART 8 — OFFLINE EVALUATION
+
+Offline evaluation happens **before production**.
+
+Example:
+
+```text id="offline"
+New Model
+    ↓
+1000 Test Questions
+    ↓
+Evaluation
+    ↓
+Results
+```
+
+Useful for:
+
+* Model selection
+* Prompt comparison
+* RAG experiments
+* Regression testing
+* CI/CD
+
+---
+
+# PART 9 — ONLINE EVALUATION
+
+Online evaluation happens with real production traffic.
+
+Example:
+
+```text id="online"
+Real Users
+    ↓
+Production Requests
+    ↓
+Sample / Evaluate
+    ↓
+Quality Metrics
+```
+
+Why?
+
+Because your test dataset cannot represent every real user behavior.
+
+---
+
+# 🧠 OFFLINE vs ONLINE
+
+| Offline             | Online                 |
+| ------------------- | ---------------------- |
+| Before deployment   | During production      |
+| Controlled data     | Real users             |
+| Repeatable          | Real-world variability |
+| Good for regression | Good for monitoring    |
+
+You need **both**.
+
+---
+
+# PART 10 — LLM-AS-A-JUDGE
+
+Sometimes manually evaluating thousands of responses is expensive.
+
+An LLM can evaluate another model's output.
+
+Example:
+
+```text id="judge"
+Question
+   +
+Reference
+   +
+Model Answer
+   ↓
+Judge Model
+   ↓
+Score
+```
+
+Possible criteria:
+
+```text
+Correctness: 4/5
+Relevance: 5/5
+Groundedness: 3/5
+```
+
+---
+
+# ⚠️ LLM JUDGES ARE NOT PERFECT
+
+The judge itself can have:
+
+* Bias
+* Inconsistency
+* Preference for certain writing styles
+* Difficulty with specialized facts
+* Sensitivity to answer ordering
+
+Therefore:
+
+> **Don't treat an LLM judge as absolute truth.**
+
+Validate the judge against human assessments and objective checks where possible.
+
+---
+
+# PART 11 — PAIRWISE EVALUATION
+
+Instead of:
+
+> "Is this answer good?"
+
+compare:
+
+```text id="pairwise"
+Answer A
+   VS
+Answer B
+```
+
+Ask:
+
+> Which answer is better?
+
+This is useful when comparing:
+
+* Prompt A vs Prompt B
+* Model A vs Model B
+* RAG version A vs B
+
+---
+
+# 🔥 EXAMPLE
+
+```text id="pair"
+Prompt v1 → Answer A
+Prompt v2 → Answer B
+
+Judge:
+Which is better?
+```
+
+Suppose across 1,000 examples:
+
+```text id="pair-result"
+v1 wins → 380
+v2 wins → 520
+Tie     → 100
+```
+
+v2 appears preferable on this evaluation set.
+
+But you should also check:
+
+* Statistical uncertainty
+* Cost
+* Latency
+* Safety
+* Segment-specific performance
+
+---
+
+# PART 12 — HUMAN EVALUATION
+
+Humans remain important for difficult quality judgments.
+
+Example:
+
+```text id="human"
+AI Answer
+    ↓
+Human Reviewer
+    ↓
+Score
+```
+
+Use human evaluation especially when:
+
+* Quality is subjective
+* Safety matters
+* Domain expertise is needed
+* You need to validate automated evaluators
+
+---
+
+# 🧠 BEST EVALUATION STRATEGY
+
+Don't choose:
+
+```text id="onlyhuman"
+Human ONLY
+```
+
+or:
+
+```text id="onlyllm"
+LLM judge ONLY
+```
+
+Instead:
+
+```text id="hybrid-eval"
+Automated Tests
+      +
+LLM Evaluation
+      +
+Human Evaluation
+```
+
+Each catches different problems.
+
+---
+
+# PART 13 — REGRESSION TESTING
+
+Suppose your AI assistant currently has:
+
+```text id="reg1"
+Correctness = 91%
+```
+
+You modify the prompt.
+
+New:
+
+```text id="reg2"
+Correctness = 92%
+```
+
+Looks good.
+
+But another category changed:
+
+```text id="reg3"
+Security questions:
+96% → 81%
+```
+
+Overall average hid the regression.
+
+Therefore evaluate by **categories**, not only one aggregate score.
+
+---
+
+# 🔥 EVALUATION BY SLICE
+
+Example:
+
+```text id="slices"
+                    Before    After
+
+General              92%       94%
+Technical            90%       93%
+Security             96%       81%  ← ⚠️
+Finance              91%       92%
+```
+
+This tells you:
+
+> The new version improved general performance but harmed security-related behavior.
+
+---
+
+# PART 14 — EVALUATION PIPELINE
+
+A production pipeline:
+
+```text id="pipeline"
+Code Change
+    ↓
+Unit Tests
+    ↓
+Golden Dataset
+    ↓
+RAG Evaluation
+    ↓
+Safety Tests
+    ↓
+LLM Evaluation
+    ↓
+Human Review
+    ↓
+Cost/Latency Check
+    ↓
+Canary
+    ↓
+Production
+```
+
+---
+
+# PART 15 — CANARY DEPLOYMENT
+
+Instead of sending the new model to everyone:
+
+```text id="canary"
+100% users
+```
+
+start with:
+
+```text id="canary2"
+95% → Old
+5%  → New
+```
+
+Then compare:
+
+```text
+Quality
+Latency
+Cost
+Errors
+Safety
+```
+
+If the new system performs well:
+
+```text id="canary3"
+5%
+ ↓
+20%
+ ↓
+50%
+ ↓
+100%
+```
+
+This reduces deployment risk.
+
+---
+
+# 🧠 PART 16 — AI EVALUATION + OBSERVABILITY
+
+You learned observability earlier.
+
+Now combine them.
+
+```text id="eval-observe"
+                PRODUCTION
+                    │
+                    ▼
+                Requests
+                    │
+          ┌─────────┼─────────┐
+          ↓         ↓         ↓
+         Logs     Metrics    Traces
+          │         │         │
+          └─────────┼─────────┘
+                    ↓
+                Evaluation
+                    │
+          ┌─────────┼─────────┐
+          ↓         ↓         ↓
+      Quality     Safety     Cost
+          │         │         │
+          └─────────┼─────────┘
+                    ↓
+                  Alerts
+```
+
+Observability tells you:
+
+> **What happened?**
+
+Evaluation tells you:
+
+> **Was the result good?**
+
+---
+
+# 🔥 PART 17 — QUALITY/COST/LATENCY TRIANGLE
+
+Imagine:
+
+### Model A
+
+```text
+Quality = 95%
+Latency = 2 sec
+Cost = $0.05
+```
+
+### Model B
+
+```text
+Quality = 97%
+Latency = 8 sec
+Cost = $0.30
+```
+
+Which one is better?
+
+There isn't a universal answer.
+
+For a medical research system, B might be justified.
+
+For a high-volume chatbot, A may be preferable.
+
+So define **service-level objectives and business requirements first**.
+
+---
+
+# 🧠 ENGINEERING PRINCIPLE
+
+> **Never optimize a metric in isolation.**
+
+Improving:
+
+```text
+Accuracy
+```
+
+while destroying:
+
+```text
+Cost + latency + safety
+```
+
+is not necessarily an improvement.
+
+---
+
+# 🧪 TODAY'S HARD SCENARIO
+
+Your new RAG system shows:
+
+```text id="scenario"
+                         OLD       NEW
+────────────────────────────────────────
+Recall                    82%       94%
+Groundedness              90%       92%
+Correctness               89%       90%
+Latency                  2.0s      4.8s
+Cost/request            $0.03     $0.09
+Safety                     98%       98%
+```
+
+Should you deploy?
+
+### Not automatically.
+
+Quality improved, but:
+
+```text
+Latency ↑ 140%
+Cost ↑ 200%
+```
+
+You need to ask:
+
+> Does the business requirement justify the additional cost and latency?
+
+Potential optimization:
+
+```text
+New Retrieval
+      ↓
+Reduce candidate count
+      ↓
+Improve reranking
+      ↓
+Reduce context
+      ↓
+Cache repeated queries
+      ↓
+Measure again
+```
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. Why do we need an AI evaluation dataset?
+
+To provide a repeatable benchmark for comparing system changes and detecting regressions before or after deployment.
+
+### Q2. Offline vs online evaluation?
+
+Offline evaluation uses controlled test data before deployment; online evaluation measures behavior using real production traffic.
+
+### Q3. What is LLM-as-a-Judge?
+
+Using an LLM to evaluate another model's outputs against specified criteria. It should be calibrated and supplemented with other evaluation methods.
+
+### Q4. Why use pairwise evaluation?
+
+Comparing two outputs directly can make it easier to detect which model or prompt performs better than assigning absolute scores.
+
+### Q5. Why evaluate by slices?
+
+An overall score can hide failures in specific categories, users, languages, or task types.
+
+### Q6. What is canary deployment?
+
+Gradually exposing a new version to a small portion of traffic before expanding deployment based on observed performance.
+
+---
+
+# 🧠 TODAY'S MEMORY TRICKS
+
+### Trie
+
+> **Prefix → Trie**
+
+### Aho-Corasick
+
+> **Many patterns → One scan**
+
+### Golden Dataset
+
+> **AI regression suite**
+
+### Offline Evaluation
+
+> **Before production**
+
+### Online Evaluation
+
+> **Real traffic**
+
+### LLM Judge
+
+> **Automated evaluator, not absolute truth**
+
+### Canary
+
+> **Small traffic → observe → expand**
+
+---
+
+# 💻 TODAY'S MINI PROJECT
+
+## 🧪 Build an AI Evaluation Pipeline
+
+Create:
+
+```text
+ai-evaluation/
+│
+├── dataset/
+│   └── golden.json
+│
+├── evaluators/
+│   ├── correctness.py
+│   ├── groundedness.py
+│   ├── safety.py
+│   └── latency.py
+│
+├── runners/
+│   └── evaluate.py
+│
+├── reports/
+│   └── results.json
+│
+└── README.md
+```
+
+Pipeline:
+
+```text
+Golden Dataset
+      ↓
+Run Model
+      ↓
+Collect Answers
+      ↓
+Evaluate
+      ↓
+Compare Against Baseline
+      ↓
+Regression Detection
+      ↓
+Generate Report
+```
+
+Example report:
+
+```text id="report"
+                    BASELINE    NEW
+
+Correctness            89%       92% ↑
+Groundedness           91%       94% ↑
+Safety                 98%       98% =
+Latency               2.1s      3.0s ⚠️
+Cost                 $0.03     $0.05 ⚠️
+```
+
+Now you have something you can discuss in an interview as a genuine engineering workflow.
+
+---
+
+# 📝 TODAY'S PRACTICE
+
+## 💻 DSA
+
+* [ ] Implement Trie
+* [ ] Solve one autocomplete problem
+* [ ] Understand Aho-Corasick
+* [ ] Compare Trie vs HashMap
+* [ ] Identify Trie/KMP/Aho-Corasick patterns
+
+## 🤖 AI
+
+* [ ] Create a 20-question golden dataset
+* [ ] Define 5 evaluation metrics
+* [ ] Compare two prompts
+* [ ] Understand LLM-as-a-Judge
+* [ ] Design slice-based evaluation
+* [ ] Design a regression pipeline
+* [ ] Understand canary deployment
+
+---
+
+# 📊 DAY 82 TRACKER
+
+| Topic                  | Status |
+| ---------------------- | :----: |
+| Trie                   |    ✅   |
+| Prefix Search          |    ✅   |
+| Trie Applications      |    ✅   |
+| Aho-Corasick           |    ✅   |
+| Multi-Pattern Matching |    ✅   |
+| Offline Evaluation     |    ✅   |
+| Online Evaluation      |    ✅   |
+| Golden Dataset         |    ✅   |
+| LLM-as-a-Judge         |    ✅   |
+| Human Evaluation       |    ✅   |
+| Pairwise Evaluation    |    ✅   |
+| Regression Testing     |    ✅   |
+| Slice Evaluation       |    ✅   |
+| Canary Deployment      |    ✅   |
+| Quality/Cost/Latency   |    ✅   |
+| Evaluation Pipeline    |    ⬜   |
+
+---
+
+# 🏆 PROGRESS
+
+## **DAY 82 / 150 → 54.7% COMPLETE**
+
+Your production-AI mental model is now:
+
+```text
+                     USER
+                       │
+                       ▼
+                    AGENT
+                       │
+             ┌─────────┼─────────┐
+             ↓         ↓         ↓
+            RAG      MEMORY     TOOLS
+             │         │         │
+             └─────────┼─────────┘
+                       ↓
+                      LLM
+                       ↓
+                  VERIFICATION
+                       ↓
+                   RESPONSE
+                       │
+                       ▼
+                 OBSERVABILITY
+                       │
+                       ▼
+                  EVALUATION
+                       │
+            ┌──────────┼──────────┐
+            ↓          ↓          ↓
+         QUALITY     SAFETY      COST
+            │          │          │
+            └──────────┼──────────┘
+                       ↓
+                  CONTINUOUS
+                 IMPROVEMENT
+```
+
+### 🧠 Today's biggest lesson:
+
+> **"It works" is not an evaluation. "It scores better than the previous version on the metrics that matter, without unacceptable regressions" is engineering.**
+
+---
+
+# 🔜 DAY 83
+
+### 💻 DSA
+
+**Advanced String Algorithms**
+
+* KMP
+* Z Algorithm
+* Rolling Hash
+* Rabin-Karp
+* String matching optimization
+* Pattern recognition
+
+### 🤖 AI Engineering
+
+**LLM Fine-Tuning & Adaptation**
+
+* When to fine-tune
+* SFT
+* LoRA
+* QLoRA
+* PEFT
+* Dataset preparation
+* Instruction tuning
+* Fine-tuning vs RAG
+* Evaluation after fine-tuning
+
+**Next major milestone: DAY 100 → 66.7% COMPLETE.**
