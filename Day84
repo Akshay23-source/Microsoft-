@@ -1,0 +1,1233 @@
+🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+📅 DAY 80 / 150
+
+🌊 Graph Algorithms + Agent Memory & Self-Correction
+
+Progress: 80 / 150 → 53.3% COMPLETE 🎯
+
+🔥 You're now past the halfway mark. Today we add a major DSA topic—Network Flow—and then go deeper into how AI agents remember, reflect, recover, and improve their actions.
+
+
+---
+
+🎯 TODAY'S TARGETS
+
+💻 DSA
+
+Network Flow
+
+Maximum Flow
+
+Residual Graph
+
+Ford–Fulkerson
+
+Edmonds–Karp
+
+Min-Cut
+
+Bipartite Matching
+
+
+🤖 AI Engineering
+
+Agent memory
+
+Short-term vs long-term memory
+
+Episodic memory
+
+Semantic/vector memory
+
+Reflection
+
+Self-correction
+
+Agent-to-agent communication
+
+Production multi-agent architecture
+
+
+
+---
+
+🧠 PART 1 — NETWORK FLOW
+
+Imagine a network of pipes:
+
+Source
+  │
+  ▼
+┌──────┐
+│ 10   │
+└──────┘
+  │
+  ▼
+┌──────┐
+│  5   │
+└──────┘
+  │
+  ▼
+ Sink
+
+Each edge has a capacity.
+
+The question:
+
+> What is the maximum amount of flow that can travel from source to sink?
+
+
+
+
+---
+
+🔥 BASIC RULES
+
+For every edge:
+
+0 ≤ flow ≤ capacity
+
+And for intermediate vertices:
+
+flow in = flow out
+
+Only:
+
+Source
+
+creates flow and:
+
+Sink
+
+consumes flow.
+
+
+---
+
+PART 2 — MAX FLOW
+
+Example:
+
+10
+   S ───────→ A
+   │          │
+  5│         10│
+   ↓          ↓
+   B ───────→ T
+        10
+
+Potential routes:
+
+S → A → T
+S → B → T
+
+The maximum flow is limited by the outgoing capacity from S:
+
+10 + 5 = 15
+
+assuming downstream capacities permit it.
+
+
+---
+
+🧠 RESIDUAL GRAPH
+
+This is the key idea behind max-flow algorithms.
+
+Suppose:
+
+A → B
+capacity = 10
+flow = 6
+
+Remaining capacity:
+
+A → B = 4
+
+But we also create a reverse edge:
+
+B → A = 6
+
+So:
+
+Forward residual capacity
+= capacity - flow
+
+Reverse residual capacity
+= flow
+
+
+---
+
+🔥 WHY REVERSE EDGES?
+
+Because the algorithm may discover later:
+
+> "I made a bad flow decision earlier. I want to undo part of it."
+
+
+
+The reverse edge allows the algorithm to cancel previously assigned flow.
+
+Think:
+
+Forward edge
+   ↓
+Send flow
+
+Reverse edge
+   ↑
+Undo flow
+
+This is one of the most important concepts in network flow.
+
+
+---
+
+PART 3 — FORD–FULKERSON
+
+The basic strategy:
+
+Start with flow = 0
+
+       ↓
+
+Find an augmenting path
+
+       ↓
+
+Send as much additional flow as possible
+
+       ↓
+
+Update residual graph
+
+       ↓
+
+Repeat
+
+       ↓
+
+No augmenting path?
+
+       ↓
+
+Maximum flow found
+
+
+---
+
+🧠 BOTTLENECK
+
+Suppose:
+
+S → A = 10
+A → B = 4
+B → T = 8
+
+The path capacity is:
+
+min(10, 4, 8)
+= 4
+
+So we can send only:
+
+4 units
+
+The smallest-capacity edge is the bottleneck.
+
+
+---
+
+PART 4 — EDMONDS–KARP
+
+Edmonds–Karp is Ford–Fulkerson where the augmenting path is found using:
+
+BFS
+
+Therefore:
+
+Ford-Fulkerson
+      ↓
+Augmenting Path
+      ↓
+Edmonds-Karp
+      ↓
+BFS
+
+For standard Edmonds–Karp:
+
+O(VE²)
+
+This is useful to remember for interviews.
+
+
+---
+
+🔥 MAX FLOW → MIN CUT
+
+One of the most beautiful results in graph theory:
+
+> Maximum Flow = Minimum Cut
+
+
+
+A cut divides the graph into:
+
+Source side | Sink side
+
+The capacity of the cut is the sum of capacities crossing from the source side to the sink side.
+
+At optimum:
+
+Maximum Flow
+      =
+Minimum Cut Capacity
+
+
+---
+
+🧠 INTERVIEW INTUITION
+
+Imagine a highway network.
+
+If the maximum amount of traffic reaching the destination is:
+
+1000 cars/hour
+
+and there is a collection of bottleneck roads whose total capacity is:
+
+1000 cars/hour
+
+then those roads form a minimum cut.
+
+The network cannot transport more than that.
+
+
+---
+
+PART 5 — BIPARTITE MATCHING
+
+Suppose:
+
+Students          Jobs
+
+S1 ─────────────→ J1
+ │
+ └──────────────→ J2
+
+S2 ─────────────→ J2
+ │
+ └──────────────→ J3
+
+S3 ─────────────→ J1
+
+Goal:
+
+> Assign the maximum number of students to jobs.
+
+
+
+This is bipartite matching.
+
+
+---
+
+🔥 REDUCE MATCHING TO MAX FLOW
+
+Create:
+
+Source
+  ↓
+Students
+  ↓
+Jobs
+  ↓
+Sink
+
+Example:
+
+S1 ─── J1
+           /        │
+Source ── S2 ────→ J2 ──→ Sink
+           \
+             S3 ─── J3
+
+Set capacities:
+
+Source → Student = 1
+Student → Job = 1
+Job → Sink = 1
+
+Then:
+
+Maximum Flow
+=
+Maximum Bipartite Matching
+
+🔥 Very useful interview connection.
+
+
+---
+
+🧠 GRAPH ALGORITHM MAP
+
+GRAPH
+                       │
+        ┌──────────────┼──────────────┐
+        ↓              ↓              ↓
+    Shortest         MST           Flow
+       Path            │              │
+        │         Kruskal/Prim       ↓
+        │                        Max Flow
+        │                            │
+        ↓                       ┌────┴────┐
+   BFS/Dijkstra                ↓         ↓
+   Bellman-Ford             Min Cut   Matching
+
+
+---
+
+🤖 PART 6 — AGENT MEMORY
+
+Yesterday you learned agent architecture.
+
+Today:
+
+> How does an agent remember what happened?
+
+
+
+An agent needs different types of memory for different purposes.
+
+
+---
+
+🧠 SHORT-TERM MEMORY
+
+Current conversation/task.
+
+Example:
+
+User:
+Fix login bug.
+
+Agent:
+I found the authentication function.
+
+User:
+What about the database?
+
+Agent:
+I'll inspect the database connection.
+
+The current conversation provides context.
+
+
+---
+
+PART 7 — LONG-TERM MEMORY
+
+Information that should persist across sessions.
+
+Example:
+
+User prefers:
+Python examples
+Compact code
+Beginner-friendly explanations
+
+The important engineering question isn't simply:
+
+> "Can we store it?"
+
+
+
+It's:
+
+> Should we store it?
+
+
+
+
+---
+
+🧠 MEMORY ARCHITECTURE
+
+AGENT MEMORY
+                          │
+          ┌───────────────┼────────────────┐
+          ↓               ↓                ↓
+     Working State   Episodic Memory   Semantic Memory
+          │               │                │
+       Current          Past events      Knowledge
+       task             /episodes        /facts
+
+
+---
+
+PART 8 — EPISODIC MEMORY
+
+Episodic memory stores experiences.
+
+Example:
+
+Task:
+Deploy application
+
+Attempt 1:
+Deployment failed because environment variable was missing.
+
+Attempt 2:
+Added variable → deployment succeeded.
+
+The agent can later use this experience.
+
+
+---
+
+PART 9 — SEMANTIC MEMORY
+
+Semantic memory stores generalized knowledge.
+
+Instead of:
+
+"On August 20, deployment failed."
+
+store:
+
+"Deployment requires DATABASE_URL."
+
+So:
+
+Episodic
+=
+What happened?
+
+Semantic
+=
+What did we learn?
+
+🔥 Excellent interview distinction.
+
+
+---
+
+PART 10 — VECTOR MEMORY
+
+Semantic memories can be embedded:
+
+Memory
+ ↓
+Embedding
+ ↓
+Vector Database
+
+Later:
+
+New situation
+ ↓
+Embedding
+ ↓
+Similarity Search
+ ↓
+Relevant memories
+
+This allows agents to retrieve relevant previous experiences.
+
+
+---
+
+🧠 MEMORY RETRIEVAL
+
+Suppose the agent encounters:
+
+> "Database connection failed during deployment."
+
+
+
+Search memory:
+
+Current problem
+      ↓
+Vector search
+      ↓
+Past deployment failures
+      ↓
+Relevant solution
+
+Then the agent can use that information.
+
+
+---
+
+PART 11 — REFLECTION
+
+Reflection means the agent evaluates its own previous work.
+
+Normal agent:
+
+Task
+ ↓
+Action
+ ↓
+Answer
+
+Reflective agent:
+
+Task
+ ↓
+Action
+ ↓
+Result
+ ↓
+Evaluate
+ ↓
+"What went wrong?"
+ ↓
+Improve
+ ↓
+Retry
+
+
+---
+
+🔥 EXAMPLE
+
+Agent writes code.
+
+Tests:
+
+8 passed
+2 failed
+
+Instead of immediately returning:
+
+> "Done."
+
+
+
+It analyzes:
+
+Failure 1 → wrong input validation
+Failure 2 → missing edge case
+
+Then modifies the solution.
+
+
+---
+
+PART 12 — SELF-CORRECTION
+
+A controlled self-correction loop:
+
+Generate
+   ↓
+Evaluate
+   ↓
+Errors?
+ ┌─┴─┐
+NO  YES
+│    │
+↓    ↓
+Done  Correct
+       │
+       ↓
+     Retry
+
+But there is an important warning:
+
+> Self-correction isn't guaranteed to make an agent better.
+
+
+
+The evaluator must have useful signals.
+
+
+---
+
+⚠️ BAD SELF-CORRECTION
+
+LLM
+ ↓
+LLM says "my answer is correct"
+ ↓
+Done
+
+That's weak because the same model is judging itself without strong external evidence.
+
+
+---
+
+🛡️ BETTER SELF-CORRECTION
+
+Use objective feedback:
+
+Code
+ ↓
+Unit Tests
+ ↓
+Failures
+ ↓
+Agent
+ ↓
+Fix
+
+or:
+
+SQL
+ ↓
+Database
+ ↓
+Execution result
+ ↓
+Agent
+
+or:
+
+Answer
+ ↓
+Trusted evaluator
+ ↓
+Score
+ ↓
+Agent
+
+The principle:
+
+> External evidence is stronger than self-confidence.
+
+
+
+
+---
+
+PART 13 — AGENT EVALUATOR
+
+An evaluator can check:
+
+Correctness
+Safety
+Task completion
+Tool usage
+Cost
+Latency
+
+Architecture:
+
+Agent
+                │
+                ▼
+              Action
+                │
+                ▼
+              Result
+                │
+                ▼
+            Evaluator
+           /         \
+        PASS          FAIL
+         │              │
+         ▼              ▼
+       Finish         Retry
+
+
+---
+
+PART 14 — REFLECTION + MEMORY
+
+Now combine the concepts.
+
+Task
+ ↓
+Agent
+ ↓
+Action
+ ↓
+Observation
+ ↓
+Evaluator
+ ↓
+Failure
+ ↓
+Reflection
+ ↓
+Extract Lesson
+ ↓
+Store Memory
+ ↓
+Retry
+
+Future task:
+
+New Task
+ ↓
+Retrieve relevant memory
+ ↓
+Agent
+ ↓
+Better decision
+
+That's how an agent can improve across tasks.
+
+
+---
+
+🤖 PART 15 — MULTI-AGENT COMMUNICATION
+
+Suppose:
+
+Research Agent
+Coding Agent
+Testing Agent
+Security Agent
+
+They need to communicate.
+
+Don't pass everything.
+
+Use structured messages:
+
+{
+  "task": "authentication_fix",
+  "status": "testing",
+  "tests_failed": 2,
+  "files_changed": 3
+}
+
+This reduces:
+
+Context size
+
+Ambiguity
+
+Token cost
+
+Communication errors
+
+
+
+---
+
+PART 16 — SUPERVISOR + MEMORY
+
+A production architecture could look like:
+
+USER
+                           │
+                           ▼
+                      SUPERVISOR
+                           │
+              ┌────────────┼────────────┐
+              ↓            ↓            ↓
+           Planner      Memory        Policy
+              │            │            │
+              └────────────┼────────────┘
+                           ▼
+                    Specialized Agents
+                   /       |        \
+                  ↓        ↓         ↓
+             Research    Code     Testing
+                  \        |         /
+                   └───────┼────────┘
+                           ▼
+                       Evaluator
+                           │
+                     ┌─────┴─────┐
+                     ↓           ↓
+                  Success      Failure
+                     │           │
+                     ↓           ↓
+                   Done      Reflection
+                                 │
+                                 ↓
+                              Memory
+                                 │
+                                 └──→ Retry
+
+
+---
+
+🔥 PART 17 — AGENT LOOP LIMITS
+
+Never allow:
+
+Agent
+ ↓
+Think
+ ↓
+Act
+ ↓
+Think
+ ↓
+Act
+ ↓
+...
+
+forever.
+
+Set:
+
+max_iterations
+max_tool_calls
+max_cost
+timeout
+
+Example:
+
+max_iterations = 5
+max_tool_calls = 15
+timeout = 120 sec
+
+If exceeded:
+
+Safe termination
+       ↓
+Human / fallback
+
+
+---
+
+🧠 PRODUCTION AGENT SAFETY
+
+Use multiple layers:
+
+User Input
+    ↓
+Authentication
+    ↓
+Authorization
+    ↓
+Agent
+    ↓
+Policy Engine
+    ↓
+Tool
+    ↓
+Validation
+    ↓
+External System
+
+Don't depend on the LLM alone for security.
+
+
+---
+
+🎤 MICROSOFT INTERVIEW QUESTIONS
+
+Q1. What is maximum flow?
+
+The maximum amount of flow that can be sent from a source to a sink while respecting edge capacities and flow conservation.
+
+Q2. Why are reverse edges used in residual graphs?
+
+They allow previously assigned flow to be reduced or rerouted during later augmenting steps.
+
+Q3. What is the Max-Flow Min-Cut theorem?
+
+The maximum possible flow from source to sink equals the capacity of the minimum source-sink cut.
+
+Q4. How is bipartite matching related to max flow?
+
+Create a source-to-left-node layer, left-to-right edges, and right-node-to-sink edges with unit capacities. Maximum flow then equals maximum matching.
+
+Q5. Episodic vs semantic memory?
+
+Episodic memory stores experiences/events; semantic memory stores generalized facts or knowledge derived from them.
+
+Q6. Why is external evaluation useful for agents?
+
+It provides objective feedback that can detect failures more reliably than simply asking the same model whether its own output is correct.
+
+
+---
+
+🧪 TODAY'S HARD SYSTEM-DESIGN CHALLENGE
+
+🤖 Build an AI Software Engineer That Learns From Previous Tasks
+
+Requirements:
+
+1. Read repository
+2. Understand issue
+3. Modify code
+4. Run tests
+5. Fix failures
+6. Remember successful solutions
+7. Avoid repeating previous mistakes
+8. Require approval before production changes
+
+Design:
+
+USER
+                           │
+                           ▼
+                      SUPERVISOR
+                           │
+                           ▼
+                        PLANNER
+                           │
+                           ▼
+                     REPOSITORY
+                       ANALYZER
+                           │
+                           ▼
+                       CODER
+                           │
+                           ▼
+                       SANDBOX
+                           │
+                           ▼
+                        TESTER
+                           │
+                     ┌─────┴─────┐
+                     ↓           ↓
+                   PASS        FAIL
+                     │           │
+                     ↓           ↓
+                 REVIEWER     REFLECT
+                     │           │
+                     ↓           ↓
+                  APPROVAL    MEMORY
+                     │           │
+                     ↓           └──→ CODER
+                  DEPLOY
+
+
+---
+
+🧠 MEMORY DESIGN
+
+Store:
+
+Problem
+Solution
+Files changed
+Tests
+Failure
+Successful fix
+
+Retrieve similar memories before starting future tasks.
+
+This turns your system from:
+
+Stateless Agent
+
+into:
+
+Experience-Aware Agent
+
+
+---
+
+💻 TODAY'S MINI PROJECT
+
+🌊 Project 1 — Max Flow
+
+Implement:
+
+Ford-Fulkerson
+
+Then:
+
+Edmonds-Karp
+
+Test with:
+
+Source → Network → Sink
+
+Verify:
+
+Max Flow
+=
+Min Cut
+
+
+---
+
+🤖 Project 2 — Agent Memory
+
+Build:
+
+memory/
+├── short_term.py
+├── episodic.py
+├── semantic.py
+├── retrieval.py
+└── evaluator.py
+
+Workflow:
+
+Task
+ ↓
+Retrieve memories
+ ↓
+Agent
+ ↓
+Action
+ ↓
+Evaluate
+ ↓
+Store useful experience
+
+
+---
+
+📝 TODAY'S PRACTICE
+
+💻 DSA
+
+[ ] Understand residual graphs
+
+[ ] Implement Ford-Fulkerson
+
+[ ] Understand Edmonds-Karp
+
+[ ] Solve one Max Flow problem
+
+[ ] Solve one Bipartite Matching problem
+
+[ ] Explain Max-Flow Min-Cut
+
+
+🤖 AI
+
+[ ] Design short-term memory
+
+[ ] Design episodic memory
+
+[ ] Design semantic memory
+
+[ ] Explain vector memory
+
+[ ] Build reflection loop
+
+[ ] Design self-correction with external evaluation
+
+[ ] Design multi-agent communication
+
+[ ] Add iteration/cost/tool limits
+
+
+
+---
+
+📊 DAY 80 TRACKER
+
+Topic	Status
+
+Maximum Flow	✅
+Residual Graph	✅
+Ford-Fulkerson	✅
+Edmonds-Karp	✅
+Min-Cut	✅
+Bipartite Matching	✅
+Agent Memory	✅
+Short-Term Memory	✅
+Long-Term Memory	✅
+Episodic Memory	✅
+Semantic Memory	✅
+Vector Memory	✅
+Reflection	✅
+Self-Correction	✅
+Multi-Agent Communication	✅
+Agent Safety Limits	✅
+Mini Projects	⬜
+
+
+
+---
+
+🏆 PROGRESS
+
+DAY 80 / 150 → 53.3% COMPLETE
+
+Your mental model is now becoming:
+
+AI AGENT
+                     │
+             ┌───────┴───────┐
+             ↓               ↓
+          MEMORY           TOOLS
+             │               │
+             ↓               ↓
+        Past Experience     ACTION
+             │               │
+             └───────┬───────┘
+                     ↓
+                   AGENT
+                     ↓
+                 OBSERVE
+                     ↓
+                 EVALUATE
+                     ↓
+                REFLECT
+                     ↓
+                  LEARN
+                     ↓
+                  MEMORY
+                     ↺
+
+And your DSA graph progression:
+
+BFS / DFS
+    ↓
+Shortest Path
+    ↓
+MST
+    ↓
+SCC
+    ↓
+Graph DP
+    ↓
+Network Flow
+    ↓
+Advanced Graph Problems
+
+You're building both algorithmic depth and production AI engineering depth.
+
+
+---
+
+🔜 DAY 81
+
+💻 DSA
+
+Advanced Network Flow + Graph Problems
+
+Flow modeling
+
+Matching
+
+Vertex-disjoint paths
+
+Edge-disjoint paths
+
+Min-cut applications
+
+Advanced graph interview problems
+
+
+🤖 AI Engineering
+
+LLM Agent Memory & Reasoning
+
+Memory consolidation
+
+Reflection patterns
+
+Critic agents
+
+Verifier architectures
+
+Self-consistency
+
+Structured reasoning
+
+Agent evaluation benchmarks
+
+Reliable agent loops
+
+
+Next major milestone: DAY 100 → 66.7% COMPLETE.
