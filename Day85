@@ -1,0 +1,1156 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 85 / 150
+
+## 🧠 Advanced Graph Modeling + Reliable AI Reasoning
+
+**Progress: 85 / 150 → 56.7% COMPLETE** 🎯
+**Remaining: 65 days**
+
+You have officially completed **84 days**. Today we continue from **Day 85**—no repetition of the previous days.
+
+---
+
+# 🎯 TODAY'S MISSION
+
+### 💻 DSA
+
+**Advanced Network Flow Modeling**
+
+You'll learn how to recognize when an ordinary-looking problem is actually a **Max Flow / Min Cut** problem.
+
+### 🤖 AI Engineering
+
+**Reliable Agent Reasoning**
+
+We'll move from:
+
+> "The agent can reason."
+
+to:
+
+> **"The agent can reason, verify its work, detect mistakes, and recover safely."**
+
+---
+
+# 💻 PART 1 — FLOW MODELING
+
+The hardest part of many Max Flow problems isn't implementing BFS.
+
+It's:
+
+> **How do I convert the real-world problem into a flow network?**
+
+---
+
+# 🔥 EXAMPLE — STUDENT → JOB ASSIGNMENT
+
+Suppose:
+
+```text
+Students:
+S1
+S2
+S3
+
+Jobs:
+J1
+J2
+J3
+```
+
+Allowed assignments:
+
+```text
+S1 → J1, J2
+S2 → J2
+S3 → J1, J3
+```
+
+Create:
+
+```text
+Source
+  ↓
+Students
+  ↓
+Jobs
+  ↓
+Sink
+```
+
+With capacities:
+
+```text
+Source → Student = 1
+Student → Job = 1
+Job → Sink = 1
+```
+
+Then:
+
+```text
+Maximum Flow
+      =
+Maximum Matching
+```
+
+---
+
+# 🧠 FLOW MODELING RECIPE
+
+When you see:
+
+> "Assign X to Y"
+
+ask:
+
+```text
+X = left side
+Y = right side
+```
+
+Then:
+
+```text
+Source
+ ↓
+X
+ ↓
+Y
+ ↓
+Sink
+```
+
+This pattern appears in:
+
+* Job assignment
+* Student-course assignment
+* Worker-task allocation
+* Machine scheduling
+* Resource allocation
+
+---
+
+# PART 2 — CAPACITY IS THE CONSTRAINT
+
+Suppose:
+
+```text
+One worker can perform up to 3 jobs.
+```
+
+Then:
+
+```text
+Source → Worker = 3
+```
+
+Not:
+
+```text
+Source → Worker = 1
+```
+
+The capacity represents the **real-world limitation**.
+
+---
+
+# 🔥 EXAMPLE
+
+```text
+Workers        Tasks
+
+W1 ─────────── T1
+ │
+ ├──────────── T2
+ │
+ └──────────── T3
+
+W2 ─────────── T2
+```
+
+If W1 can perform 2 tasks:
+
+```text
+Source → W1 = 2
+```
+
+Each task can be assigned once:
+
+```text
+Task → Sink = 1
+```
+
+Now Max Flow determines the maximum number of assignments.
+
+---
+
+# PART 3 — MIN-CUT MODELING
+
+Max Flow isn't only about moving things.
+
+It can identify:
+
+> **The bottleneck that prevents greater flow.**
+
+Imagine:
+
+```text
+Internet
+   │
+   ▼
+Router A
+   │
+   ▼
+Router B
+   │
+   ▼
+Server
+```
+
+If several connections form a minimum cut, those connections represent the network bottleneck.
+
+So:
+
+```text
+Maximum Flow
+     ↓
+Minimum Cut
+     ↓
+Bottleneck
+```
+
+---
+
+# 🧠 REAL-WORLD APPLICATIONS
+
+Max Flow / Min Cut can model:
+
+### Network capacity
+
+```text
+Traffic → Network → Destination
+```
+
+### Resource allocation
+
+```text
+Workers → Tasks
+```
+
+### Image segmentation
+
+```text
+Pixels → Graph
+```
+
+### Scheduling
+
+```text
+People → Time slots
+```
+
+### Matching
+
+```text
+Students → Courses
+```
+
+The important skill is **modeling**, not memorizing the algorithm.
+
+---
+
+# PART 4 — VERTEX-DISJOINT PATHS
+
+Suppose you want multiple paths from:
+
+```text
+S → T
+```
+
+but no two paths may share an intermediate vertex.
+
+Example:
+
+```text
+       A
+      / \
+S ───    ─── T
+      \ /
+       B
+```
+
+You can transform each vertex:
+
+```text
+v
+```
+
+into:
+
+```text
+v_in → v_out
+```
+
+with capacity:
+
+```text
+1
+```
+
+Then:
+
+```text
+v_in → v_out = 1
+```
+
+means:
+
+> Only one unit of flow can pass through that vertex.
+
+🔥 This is a powerful modeling trick.
+
+---
+
+# 🧠 GENERAL PRINCIPLE
+
+If the problem says:
+
+> **"This resource can only be used K times."**
+
+Represent that restriction with:
+
+```text
+capacity = K
+```
+
+This is one of the most important ways to think about flow networks.
+
+---
+
+# 🤖 PART 5 — RELIABLE AI REASONING
+
+Now let's return to AI agents.
+
+A basic agent:
+
+```text
+Question
+ ↓
+LLM
+ ↓
+Answer
+```
+
+A reliable agent:
+
+```text
+Question
+ ↓
+Plan
+ ↓
+Act
+ ↓
+Observe
+ ↓
+Verify
+ ↓
+Correct
+ ↓
+Answer
+```
+
+The new component is:
+
+# **VERIFICATION**
+
+---
+
+# 🔥 WHY VERIFICATION MATTERS
+
+LLMs can produce confident but incorrect answers.
+
+Example:
+
+```text
+Agent:
+"The database migration succeeded."
+```
+
+But did it actually?
+
+Instead of trusting the statement:
+
+```text
+Agent says SUCCESS
+```
+
+check the external state:
+
+```text
+Database
+ ↓
+Migration status
+ ↓
+Actual result
+```
+
+Then:
+
+```text
+Claim ≠ Evidence
+```
+
+→ Don't accept the claim.
+
+---
+
+# PART 6 — VERIFIER ARCHITECTURE
+
+```text
+                 Agent
+                   │
+                   ▼
+                 Action
+                   │
+                   ▼
+                Result
+                   │
+                   ▼
+               Verifier
+              /        \
+           PASS         FAIL
+            │             │
+            ▼             ▼
+          Continue      Correct
+                          │
+                          ▼
+                         Retry
+```
+
+---
+
+# 🧠 EXTERNAL VS INTERNAL VERIFICATION
+
+### Weak
+
+```text
+LLM
+ ↓
+"Is my answer correct?"
+ ↓
+LLM
+ ↓
+"Yes."
+```
+
+### Stronger
+
+```text
+Agent
+ ↓
+Code
+ ↓
+Unit Tests
+ ↓
+Actual result
+```
+
+Or:
+
+```text
+Agent
+ ↓
+SQL
+ ↓
+Database
+ ↓
+Execution result
+```
+
+Or:
+
+```text
+Agent
+ ↓
+Math answer
+ ↓
+Calculator
+ ↓
+Verification
+```
+
+The key principle:
+
+> **Use the environment as a source of truth whenever possible.**
+
+---
+
+# PART 7 — CRITIC AGENT
+
+A separate model/agent can act as a critic.
+
+```text
+                 Main Agent
+                     │
+                     ▼
+                   Answer
+                     │
+                     ▼
+                 Critic
+                     │
+              ┌──────┴──────┐
+              ↓             ↓
+           Accept         Reject
+                            │
+                            ↓
+                          Revise
+```
+
+This can help, but it introduces additional cost and latency.
+
+And:
+
+> A critic model can also be wrong.
+
+So objective tests are preferable when available.
+
+---
+
+# PART 8 — SELF-CONSISTENCY
+
+Suppose a reasoning task is difficult.
+
+Instead of asking for one reasoning path:
+
+```text
+Question
+ ↓
+One solution
+```
+
+generate multiple candidate solutions:
+
+```text
+              Question
+             /   |   \
+            ↓    ↓    ↓
+         Path A Path B Path C
+            \    |    /
+             \   |   /
+              Compare
+                 ↓
+              Answer
+```
+
+If several independent reasoning paths converge on the same result, confidence may increase.
+
+But:
+
+> Agreement doesn't guarantee correctness.
+
+---
+
+# PART 9 — AGENT REFLECTION
+
+Reflection asks:
+
+> "What went wrong with my previous attempt?"
+
+Example:
+
+```text
+Attempt 1
+ ↓
+Tests fail
+ ↓
+Reflection
+ ↓
+Identify root cause
+ ↓
+Attempt 2
+ ↓
+Tests pass
+```
+
+Store the lesson:
+
+```text
+Problem:
+Authentication test failed.
+
+Cause:
+Session token wasn't refreshed.
+
+Fix:
+Refresh token before retry.
+```
+
+---
+
+# 🧠 REFLECTION ≠ VERIFICATION
+
+Important distinction:
+
+### Verification
+
+Checks:
+
+> **Did it actually work?**
+
+### Reflection
+
+Asks:
+
+> **Why did my previous attempt fail?**
+
+Together:
+
+```text
+Action
+ ↓
+Verification
+ ↓
+Failure
+ ↓
+Reflection
+ ↓
+Correction
+ ↓
+Verification
+```
+
+---
+
+# PART 10 — RELIABLE AGENT LOOP
+
+A robust loop looks like:
+
+```text
+             GOAL
+               ↓
+             PLAN
+               ↓
+             ACT
+               ↓
+           OBSERVE
+               ↓
+           VERIFY
+               │
+        ┌──────┴──────┐
+        ↓             ↓
+      PASS           FAIL
+        │             │
+        ↓             ↓
+      NEXT         REFLECT
+                      │
+                      ↓
+                   CORRECT
+                      │
+                      └────→ ACT
+```
+
+This is a much better mental model than:
+
+```text
+LLM → Tool → Answer
+```
+
+---
+
+# 🛡️ PART 11 — BUDGETED REASONING
+
+Agents shouldn't have unlimited resources.
+
+Set:
+
+```text
+Maximum iterations
+Maximum tool calls
+Maximum tokens
+Maximum cost
+Maximum execution time
+```
+
+Example:
+
+```text
+Iterations ≤ 5
+Tools ≤ 15
+Time ≤ 120 sec
+Cost ≤ $0.50
+```
+
+If the agent exceeds the budget:
+
+```text
+Stop
+ ↓
+Safe fallback
+ ↓
+Human / failure report
+```
+
+---
+
+# PART 12 — CONFIDENCE VS CERTAINTY
+
+An LLM may say:
+
+> "I'm 99% confident."
+
+That isn't necessarily a reliable probability.
+
+Instead, distinguish:
+
+```text
+Model confidence
+```
+
+from:
+
+```text
+Evidence-backed verification
+```
+
+For high-impact actions:
+
+> **Evidence should matter more than the model's confidence statement.**
+
+---
+
+# 🚨 PART 13 — HIGH-RISK ACTIONS
+
+Consider an agent controlling:
+
+```text
+Production database
+```
+
+It proposes:
+
+```sql
+DROP TABLE users;
+```
+
+Even if the LLM thinks it's correct:
+
+```text
+❌ Don't execute directly.
+```
+
+Use:
+
+```text
+Agent
+ ↓
+Policy Engine
+ ↓
+Risk Classification
+ ↓
+Human Approval
+ ↓
+Execution
+```
+
+---
+
+# 🧠 RISK LEVELS
+
+```text
+LOW
+Read documentation
+      ↓
+Automatic
+
+MEDIUM
+Modify development code
+      ↓
+Validation
+
+HIGH
+Production database change
+      ↓
+Human approval
+```
+
+---
+
+# PART 14 — PRODUCTION AGENT ARCHITECTURE
+
+```text
+                         USER
+                           │
+                           ▼
+                    Authentication
+                           │
+                           ▼
+                      Supervisor
+                           │
+                           ▼
+                        Planner
+                           │
+                  ┌────────┼────────┐
+                  ↓        ↓        ↓
+                Memory   Tools    Policy
+                  │        │        │
+                  └────────┼────────┘
+                           ▼
+                          LLM
+                           │
+                           ▼
+                         Action
+                           │
+                           ▼
+                      Tool/System
+                           │
+                           ▼
+                       Observation
+                           │
+                           ▼
+                        Verifier
+                           │
+                    ┌──────┴──────┐
+                    ↓             ↓
+                  PASS           FAIL
+                    │             │
+                    ↓             ↓
+                Continue       Reflect
+                                  │
+                                  ↓
+                               Correct
+                                  │
+                                  └──→ Action
+```
+
+---
+
+# 🔥 PART 15 — THE MOST IMPORTANT DESIGN PRINCIPLE
+
+Don't ask:
+
+> "How intelligent can I make the agent?"
+
+Ask:
+
+> **"How much autonomy can I safely give the agent?"**
+
+There is a huge difference.
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. How can Max Flow model assignment problems?
+
+Represent the source, entities on the left, entities on the right, and sink as layers. Capacities encode assignment constraints. The resulting maximum flow gives the maximum feasible assignments.
+
+### Q2. What is a residual graph?
+
+A graph representing remaining forward capacity and the ability to cancel previously assigned flow through reverse edges.
+
+### Q3. Why is verification important in AI agents?
+
+Because model-generated claims aren't guaranteed to reflect actual system state. Verification provides external evidence before an action or result is accepted.
+
+### Q4. Reflection vs verification?
+
+Verification checks whether an outcome is correct; reflection analyzes failures and determines how the agent should improve its next attempt.
+
+### Q5. Why use budgets in agent systems?
+
+To prevent runaway loops, excessive tool usage, uncontrolled costs, and excessive execution time.
+
+### Q6. Should an agent's confidence determine whether a production action executes?
+
+No. High-impact actions should be governed by deterministic authorization, policy checks, validation, and potentially human approval.
+
+---
+
+# 🧪 TODAY'S HARD SYSTEM-DESIGN CHALLENGE
+
+## 🤖 AI DevOps Agent
+
+User:
+
+> **"Find why production API latency increased and fix the issue."**
+
+Design a safe system.
+
+### Step 1 — Investigate
+
+```text
+Agent
+ ↓
+Metrics
+ ↓
+Logs
+ ↓
+Traces
+```
+
+### Step 2 — Identify cause
+
+```text
+Latency spike
+ ↓
+Database queries increased
+ ↓
+Slow query detected
+```
+
+### Step 3 — Propose fix
+
+```text
+Add index
+```
+
+### Step 4 — Test safely
+
+```text
+Development/Staging
+ ↓
+Run tests
+ ↓
+Benchmark
+```
+
+### Step 5 — Verify
+
+```text
+Latency before
+vs
+Latency after
+```
+
+### Step 6 — Approval
+
+```text
+Human
+ ↓
+Approve production change
+```
+
+### Step 7 — Deploy
+
+```text
+Canary
+ ↓
+Monitor
+ ↓
+Full rollout
+```
+
+---
+
+# 🏗️ IDEAL ARCHITECTURE
+
+```text
+User
+ ↓
+Supervisor
+ ↓
+Observability Agent
+ ├── Metrics
+ ├── Logs
+ └── Traces
+ ↓
+Diagnosis
+ ↓
+Coding Agent
+ ↓
+Sandbox
+ ↓
+Testing Agent
+ ↓
+Benchmark
+ ↓
+Verifier
+ ↓
+Human Approval
+ ↓
+Canary Deployment
+ ↓
+Monitor
+```
+
+This is the kind of architecture that combines:
+
+**AI + SWE + Cloud + DevOps + Security.**
+
+---
+
+# 💻 TODAY'S MINI PROJECT
+
+## 🌊 Project 1 — Flow Modeling
+
+Solve:
+
+> There are `N` workers and `M` jobs. Each worker can perform specific jobs and has a maximum capacity. Find the maximum number of jobs that can be assigned.
+
+Build:
+
+```text
+Source
+ ↓
+Workers
+ ↓
+Jobs
+ ↓
+Sink
+```
+
+Experiment with different capacities.
+
+---
+
+## 🤖 Project 2 — Reliable Agent
+
+Add a verifier to your previous AI agent:
+
+```text
+Agent
+ ↓
+Action
+ ↓
+Tool
+ ↓
+Result
+ ↓
+Verifier
+ ↓
+PASS / FAIL
+```
+
+Then add:
+
+```text
+FAIL
+ ↓
+Reflection
+ ↓
+Retry
+```
+
+Finally add:
+
+```text
+max_iterations = 5
+```
+
+---
+
+# 📝 TODAY'S PRACTICE
+
+### 💻 DSA
+
+* [ ] Model one assignment problem as Max Flow
+* [ ] Implement Edmonds-Karp
+* [ ] Solve one bipartite matching problem
+* [ ] Understand vertex splitting
+* [ ] Solve one Min-Cut problem
+
+### 🤖 AI
+
+* [ ] Explain verification
+* [ ] Design a critic
+* [ ] Understand self-consistency
+* [ ] Build a reflection loop
+* [ ] Add retry limits
+* [ ] Add cost/time/tool budgets
+* [ ] Design human approval for high-risk actions
+
+---
+
+# 📊 DAY 85 TRACKER
+
+| Topic                      | Status |
+| -------------------------- | :----: |
+| Flow Modeling              |    ✅   |
+| Assignment → Max Flow      |    ✅   |
+| Capacity Modeling          |    ✅   |
+| Min-Cut Applications       |    ✅   |
+| Vertex Splitting           |    ✅   |
+| Agent Verification         |    ✅   |
+| Critic Architecture        |    ✅   |
+| Self-Consistency           |    ✅   |
+| Reflection                 |    ✅   |
+| Verification vs Reflection |    ✅   |
+| Budgeted Reasoning         |    ✅   |
+| Risk-Based Autonomy        |    ✅   |
+| Human Approval             |    ✅   |
+| Reliable Agent Loop        |    ✅   |
+| Mini Projects              |    ⬜   |
+
+---
+
+# 🏆 PROGRESS
+
+## **DAY 85 / 150 → 56.7% COMPLETE**
+
+```text
+███████████████████████░░░░░░░░░░░░░░░ 56.7%
+```
+
+### Remaining:
+
+**65 days**
+
+Your agent engineering mindset should now be:
+
+```text
+          INTELLIGENCE
+               ↓
+             ACTION
+               ↓
+           OBSERVATION
+               ↓
+           VERIFICATION
+               ↓
+        ┌──────┴──────┐
+        ↓             ↓
+      SUCCESS        FAILURE
+        ↓             ↓
+      NEXT         REFLECTION
+                      ↓
+                   CORRECT
+                      ↓
+                    RETRY
+                      ↓
+                 VERIFICATION
+```
+
+The most important lesson today:
+
+> **A reliable AI agent doesn't blindly trust its own reasoning. It acts, observes the real world, verifies the result, learns from failure, and operates within strict safety boundaries.**
+
+---
+
+# 🔜 DAY 86
+
+### 💻 DSA
+
+**Advanced Graph Algorithms**
+
+* Topological sorting patterns
+* DAG shortest/longest paths
+* SCC applications
+* Flow + DP combinations
+* Hard graph modeling
+
+### 🤖 AI Engineering
+
+**AI Evaluation & Benchmarks**
+
+* Offline evaluation
+* Online evaluation
+* Golden datasets
+* LLM-as-a-judge
+* Human evaluation
+* Pairwise evaluation
+* Regression testing
+* Agent trajectory evaluation
+* Production quality gates
+
+**Next major milestone: DAY 100 → 66.7% COMPLETE.**
