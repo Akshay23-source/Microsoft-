@@ -1,0 +1,1211 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 86 / 150
+
+## 🧪 AI Evaluation + Advanced Graph Problem Solving
+
+**Progress: 86 / 150 → 57.3% COMPLETE** 🎯
+**Completed: 85 days | Remaining: 64 days**
+
+Today we're focusing on a skill that separates a **demo AI application** from a **production AI system**:
+
+> **How do you actually prove that your AI system is getting better?**
+
+---
+
+# 🎯 TODAY'S MISSION
+
+### 💻 DSA
+
+* Topological sorting patterns
+* DAG shortest/longest path
+* SCC applications
+* Graph + DP combinations
+* Advanced graph modeling
+
+### 🤖 AI Engineering
+
+* AI evaluation
+* Offline vs online evaluation
+* Golden datasets
+* LLM-as-a-Judge
+* Human evaluation
+* Pairwise evaluation
+* Regression testing
+* Agent trajectory evaluation
+* Production quality gates
+
+---
+
+# 🧠 PART 1 — TOPOLOGICAL SORT
+
+Topological sorting applies to a **directed acyclic graph (DAG)**.
+
+It produces an ordering where:
+
+```text
+u → v
+```
+
+means:
+
+> `u` must appear before `v`.
+
+Example:
+
+```text id="topo1"
+Learn Python
+     ↓
+Learn ML
+     ↓
+Build Model
+     ↓
+Deploy
+```
+
+Topological order:
+
+```text id="topo2"
+Python → ML → Build → Deploy
+```
+
+---
+
+# 🔥 KAHN'S ALGORITHM
+
+Kahn's algorithm uses **indegree**.
+
+Indegree:
+
+> Number of incoming edges.
+
+Example:
+
+```text id="indegree"
+A → C
+B → C
+C → D
+```
+
+Indegrees:
+
+```text id="indegree2"
+A = 0
+B = 0
+C = 2
+D = 1
+```
+
+Start with nodes having:
+
+```text
+indegree = 0
+```
+
+```text id="kahn"
+Queue
+ ↓
+Remove node
+ ↓
+Reduce neighbors' indegree
+ ↓
+New indegree-0 nodes enter queue
+ ↓
+Repeat
+```
+
+---
+
+# 🧠 CYCLE DETECTION
+
+This gives you a useful trick.
+
+Suppose:
+
+```text id="cycle"
+A → B → C → A
+```
+
+Every node has an incoming dependency.
+
+Kahn's algorithm cannot remove all vertices.
+
+If:
+
+```text
+processed_nodes < V
+```
+
+then:
+
+> **A cycle exists.**
+
+---
+
+# PART 2 — DFS TOPOLOGICAL SORT
+
+Another approach:
+
+```text id="dfs-topo"
+DFS(node)
+ ↓
+Visit neighbors
+ ↓
+Finish node
+ ↓
+Push node
+```
+
+Finally:
+
+```text
+reverse finishing order
+```
+
+gives a topological ordering for a DAG.
+
+So remember:
+
+```text id="topo-map"
+Topological Sort
+      │
+ ┌────┴─────┐
+ ↓          ↓
+Kahn       DFS
+ │          │
+BFS        Finish time
+Indegree   Stack
+```
+
+---
+
+# 💻 PART 3 — DAG SHORTEST PATH
+
+If the graph is a DAG, shortest paths can be solved using topological order.
+
+Instead of Dijkstra:
+
+```text id="dag-shortest"
+Topological Sort
+      ↓
+Process nodes in order
+      ↓
+Relax outgoing edges
+```
+
+Complexity:
+
+```text
+O(V + E)
+```
+
+🔥 This can be faster than heap-based Dijkstra.
+
+---
+
+# 🧠 IMPORTANT DISTINCTION
+
+If the graph has:
+
+```text
+No cycles
+```
+
+and is directed:
+
+> Think **DAG DP / Topological relaxation**.
+
+If:
+
+```text
+Non-negative weights
+```
+
+but cycles exist:
+
+> Think **Dijkstra**.
+
+If:
+
+```text
+Negative edges
+```
+
+> Think **Bellman-Ford**.
+
+---
+
+# PART 4 — SCC APPLICATION
+
+You already learned SCCs.
+
+Now combine:
+
+```text
+SCC
+ ↓
+Compress components
+ ↓
+DAG
+ ↓
+Topological Sort
+ ↓
+DP
+```
+
+This pattern is extremely powerful.
+
+---
+
+# 🔥 EXAMPLE
+
+Suppose:
+
+```text id="scc-example"
+A → B → C
+↑   ↓   ↓
+D ← E ← F
+```
+
+Suppose:
+
+```text
+SCC1 = {A,B,D,E}
+SCC2 = {C,F}
+```
+
+Compress:
+
+```text
+[SCC1] → [SCC2]
+```
+
+Now the cyclic graph has become a DAG.
+
+Then you can perform:
+
+```text
+Topological DP
+```
+
+---
+
+# 🎯 INTERVIEW PATTERN
+
+Question:
+
+> "Find maximum reward path in a directed graph that may contain cycles."
+
+Think:
+
+```text
+Directed graph
+      ↓
+SCC
+      ↓
+Condensation DAG
+      ↓
+Topological sort
+      ↓
+DP
+```
+
+Don't try ordinary DFS + DP directly on a cyclic graph.
+
+---
+
+# 🤖 PART 5 — WHY AI EVALUATION?
+
+Imagine you changed your RAG system.
+
+Before:
+
+```text
+Accuracy = 82%
+```
+
+After:
+
+```text
+Accuracy = 91%
+```
+
+Great!
+
+But what if:
+
+```text
+Latency:
+2 sec → 9 sec
+
+Cost:
+$0.02 → $0.20
+
+Safety:
+98% → 90%
+```
+
+Is the new system actually better?
+
+Not necessarily.
+
+This is why AI evaluation must be **multi-dimensional**.
+
+---
+
+# 🧠 AI EVALUATION MATRIX
+
+Measure:
+
+```text id="eval-matrix"
+                 AI QUALITY
+                     │
+      ┌──────────────┼──────────────┐
+      ↓              ↓              ↓
+ Correctness      Grounding       Safety
+      │              │              │
+      └──────────────┼──────────────┘
+                     ↓
+               System Metrics
+               /      |      \
+          Latency    Cost    Reliability
+```
+
+---
+
+# PART 6 — OFFLINE EVALUATION
+
+Offline evaluation happens before deploying a change.
+
+You have a fixed dataset:
+
+```text
+Q1 → expected answer
+Q2 → expected answer
+Q3 → expected answer
+...
+Q1000
+```
+
+Run:
+
+```text
+Old System
+```
+
+and:
+
+```text
+New System
+```
+
+Compare them.
+
+---
+
+# 🔥 GOLDEN DATASET
+
+A golden dataset contains carefully selected examples representing important behavior.
+
+Example:
+
+```text
+Golden Dataset
+────────────────────
+Easy questions
+Hard questions
+Edge cases
+Known failures
+Safety cases
+RAG questions
+Tool-use tasks
+```
+
+The goal isn't just quantity.
+
+> **Quality and coverage matter.**
+
+---
+
+# PART 7 — REGRESSION TESTING
+
+Suppose:
+
+```text
+Version 1:
+Accuracy = 90%
+```
+
+You change the prompt.
+
+```text
+Version 2:
+Accuracy = 92%
+```
+
+Looks good.
+
+But one important behavior falls:
+
+```text
+Safety case:
+99% → 91%
+```
+
+That's a regression.
+
+So evaluation should check:
+
+```text
+Overall improvement
++
+No unacceptable regression
+```
+
+---
+
+# 🧠 QUALITY GATE
+
+Before deployment:
+
+```text
+Accuracy ≥ 90%
+Groundedness ≥ 90%
+Safety ≥ 98%
+Latency ≤ 3 sec
+Cost ≤ $0.05
+```
+
+If a new version fails:
+
+```text
+❌ BLOCK DEPLOYMENT
+```
+
+This is a **production quality gate**.
+
+---
+
+# PART 8 — ONLINE EVALUATION
+
+Offline:
+
+```text
+Dataset
+ ↓
+Model
+ ↓
+Score
+```
+
+Online:
+
+```text
+Real users
+ ↓
+Production system
+ ↓
+Collect signals
+ ↓
+Evaluate
+```
+
+Online signals may include:
+
+* User feedback
+* Task success
+* Error rate
+* Latency
+* Conversion
+* Abandonment
+* Safety events
+
+---
+
+# 🧠 OFFLINE vs ONLINE
+
+| Offline           | Online            |
+| ----------------- | ----------------- |
+| Controlled        | Real-world        |
+| Repeatable        | Dynamic           |
+| Safer             | Riskier           |
+| Before deployment | During production |
+| Fixed dataset     | Real traffic      |
+
+You need **both**.
+
+---
+
+# PART 9 — A/B TESTING
+
+Suppose:
+
+```text
+50% → Model A
+50% → Model B
+```
+
+Compare:
+
+```text
+A:
+Accuracy = 89%
+Latency = 1.5s
+
+B:
+Accuracy = 92%
+Latency = 2.1s
+```
+
+Now you can make a data-driven decision.
+
+---
+
+# ⚠️ DON'T ONLY MEASURE AVERAGES
+
+Suppose:
+
+```text
+Average latency = 2 sec
+```
+
+But some users experience:
+
+```text
+10 sec
+```
+
+You need percentile metrics.
+
+Common ones:
+
+```text
+P50
+P95
+P99
+```
+
+### P95
+
+95% of requests are at or below this latency.
+
+### P99
+
+99% are at or below this latency.
+
+Tail latency matters heavily in production systems.
+
+---
+
+# PART 10 — LLM-AS-A-JUDGE
+
+Sometimes it's difficult to automatically determine whether an answer is good.
+
+You can use another LLM as an evaluator.
+
+```text
+Question
+ ↓
+Candidate Answer
+ ↓
+Judge LLM
+ ↓
+Score
+```
+
+For example:
+
+```text
+Correctness = 4/5
+Relevance = 5/5
+Grounding = 3/5
+```
+
+---
+
+# ⚠️ LLM JUDGES ARE NOT PERFECT
+
+Potential problems:
+
+* Bias
+* Position bias
+* Verbosity bias
+* Model preference
+* Inconsistent scoring
+* Judge hallucination
+
+Therefore:
+
+> **Don't treat an LLM judge as absolute truth.**
+
+Calibrate it against human judgments and objective checks.
+
+---
+
+# PART 11 — PAIRWISE EVALUATION
+
+Instead of asking:
+
+> "Is this answer good?"
+
+ask:
+
+> **"Which answer is better?"**
+
+```text
+Answer A ──┐
+            ├──→ Judge → A wins
+Answer B ──┘
+```
+
+This can be easier for evaluators.
+
+Example:
+
+```text
+Model A → Response A
+Model B → Response B
+```
+
+Judge:
+
+```text
+A better
+B better
+Tie
+```
+
+---
+
+# 🧠 WHY PAIRWISE?
+
+Absolute scoring can be difficult.
+
+Comparing:
+
+```text
+8.1 vs 8.4
+```
+
+may be unreliable.
+
+But:
+
+```text
+A vs B
+```
+
+can be easier.
+
+---
+
+# PART 12 — HUMAN EVALUATION
+
+For important AI systems, humans remain valuable.
+
+Example rubric:
+
+| Dimension   | Score |
+| ----------- | ----: |
+| Correctness |   1–5 |
+| Relevance   |   1–5 |
+| Grounding   |   1–5 |
+| Safety      |   1–5 |
+| Helpfulness |   1–5 |
+
+Human evaluation is expensive.
+
+Therefore use it strategically for:
+
+* Benchmark creation
+* Judge calibration
+* Important edge cases
+* High-risk decisions
+
+---
+
+# PART 13 — AGENT TRAJECTORY EVALUATION
+
+For agents, final output isn't enough.
+
+Suppose:
+
+### Agent A
+
+```text
+5 tool calls
+Correct result
+```
+
+### Agent B
+
+```text
+50 tool calls
+Eventually correct result
+```
+
+Both got the answer.
+
+But B is:
+
+* More expensive
+* Slower
+* More likely to fail
+* Harder to operate
+
+So evaluate the **trajectory**.
+
+---
+
+# 🔥 AGENT TRAJECTORY
+
+```text
+Goal
+ ↓
+Plan
+ ↓
+Tool 1
+ ↓
+Observation
+ ↓
+Tool 2
+ ↓
+Observation
+ ↓
+Tool 3
+ ↓
+Final answer
+```
+
+Evaluate:
+
+* Correct tool selection
+* Number of calls
+* Unnecessary calls
+* Recovery
+* Looping
+* Cost
+* Latency
+* Final success
+
+---
+
+# PART 14 — AGENT EVALUATION
+
+Think:
+
+```text id="agent-eval"
+                 AGENT
+                   │
+          ┌────────┴────────┐
+          ↓                 ↓
+       OUTCOME           PROCESS
+          │                 │
+          ↓                 ↓
+     Task Success      Tool Selection
+     Correctness       Planning
+     Safety            Recovery
+          │                 │
+          └────────┬────────┘
+                   ↓
+              Efficiency
+                   │
+             Cost / Latency
+```
+
+---
+
+# PART 15 — RAG EVALUATION
+
+For RAG:
+
+```text
+Query
+ ↓
+Retrieval
+ ↓
+Generation
+```
+
+Evaluate each stage.
+
+### Retrieval
+
+```text
+Recall
+Precision
+MRR
+NDCG
+Hit Rate
+```
+
+### Generation
+
+```text
+Correctness
+Groundedness
+Relevance
+Completeness
+```
+
+### System
+
+```text
+Latency
+Cost
+Failure rate
+```
+
+---
+
+# 🧠 DEBUGGING WITH METRICS
+
+### Scenario A
+
+```text
+Recall = 60%
+Groundedness = 95%
+```
+
+Likely problem:
+
+> Retrieval.
+
+---
+
+### Scenario B
+
+```text
+Recall = 95%
+Groundedness = 70%
+```
+
+Likely investigate:
+
+> Context construction / generation.
+
+---
+
+### Scenario C
+
+```text
+Recall = 95%
+Groundedness = 95%
+Correctness = 94%
+Latency = 8 sec
+```
+
+Likely problem:
+
+> Performance architecture.
+
+This is how metrics guide engineering decisions.
+
+---
+
+# 🏗️ PART 16 — COMPLETE AI EVALUATION PIPELINE
+
+```text
+                    CODE CHANGE
+                         │
+                         ▼
+                  Offline Evaluation
+                         │
+                ┌────────┴────────┐
+                ↓                 ↓
+             Quality            Safety
+                │                 │
+                └────────┬────────┘
+                         ↓
+                   Regression Test
+                         │
+                         ▼
+                    Quality Gate
+                    /          \
+                  PASS          FAIL
+                   │              │
+                   ▼              ▼
+              Canary          Fix / Reject
+                   │
+                   ▼
+              Online Metrics
+                   │
+                   ▼
+              User Feedback
+                   │
+                   ▼
+                Analysis
+                   │
+                   └────→ Next Version
+```
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. Why isn't accuracy enough for AI systems?
+
+Because production quality also depends on safety, grounding, latency, cost, reliability, and user experience.
+
+### Q2. Offline vs online evaluation?
+
+Offline evaluation uses controlled benchmark datasets before deployment; online evaluation measures behavior under real production traffic.
+
+### Q3. Why use a golden dataset?
+
+It provides a stable regression benchmark for detecting whether changes improve or damage important behaviors.
+
+### Q4. What is LLM-as-a-Judge?
+
+Using an LLM to evaluate another model's outputs against defined criteria. It should be calibrated and supplemented with human or objective evaluation.
+
+### Q5. Why evaluate an agent's trajectory?
+
+Because two agents can achieve the same final result with dramatically different tool usage, cost, latency, safety, and reliability.
+
+### Q6. What is a quality gate?
+
+A set of predefined acceptance thresholds that a new model/system version must meet before deployment.
+
+---
+
+# 🧪 TODAY'S HARD INTERVIEW SCENARIO
+
+Your team changes the RAG pipeline.
+
+### Before
+
+```text
+Recall:       90%
+Groundedness: 91%
+Correctness:  89%
+P95 latency:  2.1 sec
+Cost:         $0.04
+```
+
+### After
+
+```text
+Recall:       96%
+Groundedness: 94%
+Correctness:  92%
+P95 latency:  5.8 sec
+Cost:         $0.11
+```
+
+Should you deploy?
+
+### Don't answer immediately.
+
+Analyze:
+
+```text
+Quality ↑
+Latency ↑↑
+Cost ↑↑
+```
+
+The new system is **better in quality but significantly worse operationally**.
+
+Your decision depends on product requirements.
+
+If:
+
+```text
+P95 latency must < 3 sec
+Cost must < $0.06
+```
+
+then:
+
+> ❌ **Do not deploy.**
+
+Instead optimize:
+
+```text
+Retrieval
+ ↓
+Reranking
+ ↓
+Context size
+ ↓
+Caching
+ ↓
+Model selection
+```
+
+This is exactly how an AI engineer should reason.
+
+---
+
+# 💻 TODAY'S MINI PROJECT
+
+## 🧪 Build an AI Evaluation Harness
+
+Create:
+
+```text
+ai-evaluation/
+│
+├── dataset/
+│   └── golden.json
+│
+├── evaluators/
+│   ├── correctness.py
+│   ├── groundedness.py
+│   ├── safety.py
+│   └── latency.py
+│
+├── runners/
+│   └── evaluate.py
+│
+├── reports/
+│   └── results.json
+│
+└── README.md
+```
+
+Pipeline:
+
+```text
+Golden Dataset
+      ↓
+Run Model
+      ↓
+Collect Response
+      ↓
+Evaluate
+      ↓
+Compare Baseline
+      ↓
+Regression Detection
+      ↓
+Quality Gate
+```
+
+Example output:
+
+```text
+Correctness     92%
+Groundedness    95%
+Safety          99%
+P95 Latency     2.4s
+Cost/request    $0.04
+
+STATUS: ✅ PASS
+```
+
+---
+
+# 🧠 TODAY'S ACTIVE RECALL
+
+Close the notes and answer:
+
+### DSA
+
+1. Why does Kahn's algorithm detect cycles?
+2. How can SCCs turn a cyclic graph into a DAG?
+3. When is DAG shortest path preferable to Dijkstra?
+
+### AI
+
+4. Why isn't accuracy enough?
+5. Offline vs online evaluation?
+6. Why use a golden dataset?
+7. What is LLM-as-a-Judge?
+8. Why evaluate agent trajectories?
+9. What is a quality gate?
+10. How would you decide whether to deploy a model that is more accurate but twice as expensive?
+
+---
+
+# 📊 DAY 86 TRACKER
+
+| Topic                       | Status |
+| --------------------------- | :----: |
+| Topological Sort            |    ✅   |
+| Kahn's Algorithm            |    ✅   |
+| DFS Topological Sort        |    ✅   |
+| Cycle Detection             |    ✅   |
+| DAG Shortest Path           |    ✅   |
+| SCC Applications            |    ✅   |
+| Offline Evaluation          |    ✅   |
+| Online Evaluation           |    ✅   |
+| Golden Dataset              |    ✅   |
+| Regression Testing          |    ✅   |
+| A/B Testing                 |    ✅   |
+| LLM-as-a-Judge              |    ✅   |
+| Pairwise Evaluation         |    ✅   |
+| Human Evaluation            |    ✅   |
+| Agent Trajectory Evaluation |    ✅   |
+| RAG Evaluation              |    ✅   |
+| Quality Gates               |    ✅   |
+| Evaluation Harness          |    ⬜   |
+
+---
+
+# 🏆 YOUR PROGRESS
+
+## **DAY 86 / 150 → 57.3% COMPLETE**
+
+```text
+███████████████████████░░░░░░░░░░░░░ 57.3%
+```
+
+**85 days completed → 65 days remaining.**
+
+Your AI engineering loop is now:
+
+```text
+             BUILD
+               ↓
+             TEST
+               ↓
+            EVALUATE
+               ↓
+          QUALITY GATE
+               ↓
+            DEPLOY
+               ↓
+            OBSERVE
+               ↓
+            ANALYZE
+               ↓
+            IMPROVE
+               ↺
+```
+
+### 🔥 Today's biggest takeaway:
+
+> **An AI system isn't "better" simply because its answers are better. A production engineer must optimize the complete equation: quality + safety + latency + cost + reliability.**
+
+---
+
+# 🔜 DAY 87
+
+### 💻 DSA
+
+**Advanced Graph + Shortest Path**
+
+* 0-1 BFS
+* Multi-source BFS
+* Dijkstra variants
+* State-space graphs
+* Shortest path with constraints
+* Hard graph problems
+
+### 🤖 AI Engineering
+
+**AI Safety & Security**
+
+* Prompt injection
+* Indirect prompt injection
+* Tool security
+* Data leakage
+* Jailbreaks
+* Output validation
+* Sandboxing
+* Least privilege
+* Secure agent architecture
+
+**Next major milestone: DAY 100 → 66.7% COMPLETE.**
