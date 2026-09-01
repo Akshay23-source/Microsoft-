@@ -1,0 +1,1079 @@
+🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+📅 DAY 85 / 150
+
+🧠 Advanced DSA + Reliable AI Reasoning
+
+84 days completed → Today starts Day 85
+Progress: 85 / 150 → 56.7% 🎯
+Remaining: 65 days
+
+Today we move from simply building agents to making their reasoning and outputs reliable and verifiable.
+
+
+---
+
+🎯 TODAY'S MISSION
+
+💻 DSA
+
+1. Network Flow modeling
+
+
+2. Max Flow applications
+
+
+3. Vertex-disjoint paths
+
+
+4. Edge-disjoint paths
+
+
+5. Min-Cut modeling
+
+
+6. Recognizing Flow problems
+
+
+
+🤖 AI Engineering
+
+1. Critic–Generator architecture
+
+
+2. Verifier systems
+
+
+3. Self-consistency
+
+
+4. Structured reasoning
+
+
+5. Agent evaluation
+
+
+6. Reliable agent loops
+
+
+7. Preventing "confidently wrong" AI
+
+
+
+
+---
+
+🧠 PART 1 — RECOGNIZING NETWORK FLOW
+
+Don't memorize network-flow problems.
+
+Learn to recognize the structure.
+
+Ask:
+
+> "Am I distributing some limited resource through a network?"
+
+
+
+Common examples:
+
+People → Jobs
+Students → Courses
+Workers → Tasks
+Factories → Warehouses
+Network → Bandwidth
+Airports → Routes
+
+If each connection has a capacity:
+
+Flow
+
+should immediately come to mind.
+
+
+---
+
+🔥 FLOW MODELING
+
+Suppose:
+
+> 5 students need to be assigned to courses.
+
+
+
+Each student can take one course.
+
+Model:
+
+Source
+  ↓
+Students
+  ↓
+Courses
+  ↓
+Sink
+
+Capacities:
+
+Source → Student = 1
+Student → Course = 1
+Course → Sink = capacity
+
+Then:
+
+Maximum Flow
+=
+Maximum number of valid assignments
+
+This is the key skill:
+
+> Turn a real-world problem into a graph.
+
+
+
+
+---
+
+PART 2 — EDGE-DISJOINT PATHS
+
+Question:
+
+> What is the maximum number of paths from S to T that don't share an edge?
+
+
+
+Think:
+
+Each edge capacity = 1
+
+Then:
+
+Maximum Flow
+=
+Maximum Edge-Disjoint Paths
+
+Why?
+
+Each unit of flow represents one path.
+
+Capacity 1 prevents two paths from using the same edge.
+
+
+---
+
+PART 3 — VERTEX-DISJOINT PATHS
+
+Now the condition changes:
+
+> Paths cannot share vertices.
+
+
+
+Edges aren't the problem.
+
+Vertices are.
+
+Trick:
+
+Split every vertex:
+
+u
+        │
+        ↓
+      u_in
+        │
+      capacity 1
+        │
+        ↓
+      u_out
+
+Original edge:
+
+u → v
+
+becomes:
+
+u_out → v_in
+
+with sufficiently large capacity.
+
+Then:
+
+Max Flow
+=
+Maximum Vertex-Disjoint Paths
+
+🔥 This is an excellent advanced interview trick.
+
+
+---
+
+🧠 WHY VERTEX SPLITTING WORKS
+
+Suppose a vertex can only be used once.
+
+Set:
+
+u_in → u_out = 1
+
+Any flow passing through u must cross that capacity-1 edge.
+
+Therefore:
+
+One unit → allowed
+Second unit → blocked
+
+You've converted a vertex constraint into an edge capacity constraint.
+
+
+---
+
+PART 4 — MIN-CUT APPLICATION
+
+Suppose:
+
+> What's the minimum number of connections that need to be removed to disconnect a network?
+
+
+
+Think:
+
+Minimum removal
+      ↓
+Minimum Cut
+
+Set capacities:
+
+Every edge = 1
+
+Then:
+
+Minimum Cut
+=
+Minimum number of edges needed to disconnect S from T
+
+And by Max-Flow Min-Cut:
+
+Maximum Flow = Minimum Cut
+
+
+---
+
+🧠 MASTER FLOW PATTERN
+
+REAL PROBLEM
+                         │
+                         ↓
+                 Is there a network?
+                         │
+                         ↓
+              Are there capacities?
+                         │
+                         ↓
+                      FLOW
+                         │
+          ┌──────────────┼──────────────┐
+          ↓              ↓              ↓
+     Assignment      Disjoint       Resource
+      Problems         Paths       Allocation
+          │              │              │
+          ↓              ↓              ↓
+      Matching      Edge/Vertex      Capacity
+                     constraints     constraints
+
+
+---
+
+🎤 DSA INTERVIEW QUESTION
+
+Problem
+
+> You have 20 workers and 30 jobs. Each worker can perform only certain jobs. Each job requires exactly one worker. Find the maximum number of jobs that can be assigned.
+
+
+
+Think:
+
+Source
+  ↓
+Workers
+  ↓
+Jobs
+  ↓
+Sink
+
+Every edge:
+
+capacity = 1
+
+Answer:
+
+Maximum Flow
+=
+Maximum Matching
+
+
+---
+
+🤖 PART 5 — WHY AI NEEDS VERIFIERS
+
+Suppose an LLM says:
+
+> "The answer is 42."
+
+
+
+Should you trust it?
+
+Not necessarily.
+
+LLMs generate plausible outputs; they don't inherently guarantee correctness.
+
+So production systems often add:
+
+Generator
+    ↓
+Verifier
+    ↓
+Correct?
+  /     \
+YES      NO
+ ↓        ↓
+Done    Retry
+
+
+---
+
+🔥 CRITICAL PRINCIPLE
+
+> Generation and verification should ideally be separate responsibilities.
+
+
+
+The generator tries to produce an answer.
+
+The verifier tries to find problems.
+
+
+---
+
+PART 6 — CRITIC–GENERATOR
+
+Architecture:
+
+Task
+                   ↓
+               Generator
+                   ↓
+                Answer
+                   ↓
+                 Critic
+                /     \
+             PASS      FAIL
+               ↓         ↓
+             Done      Improve
+                         │
+                         ↓
+                     Generator
+
+Example:
+
+Requirement
+    ↓
+Coding Agent
+    ↓
+Code
+    ↓
+Test Agent
+    ↓
+Tests
+    ↓
+Failures
+    ↓
+Coding Agent
+
+This is much more reliable than:
+
+LLM → Answer → Done
+
+
+---
+
+🧠 PART 7 — VERIFIER TYPES
+
+Different tasks need different verification.
+
+Code
+
+Use:
+
+Unit tests
+Integration tests
+Static analysis
+
+Mathematics
+
+Use:
+
+Symbolic calculation
+Numerical calculation
+
+SQL
+
+Use:
+
+Execute query
+Check result
+
+RAG
+
+Use:
+
+Evidence
+Citation
+Groundedness
+
+API action
+
+Use:
+
+Response status
+Schema validation
+Business rules
+
+
+---
+
+🔥 THE BEST VERIFIER IS OFTEN EXTERNAL
+
+Bad:
+
+LLM
+ ↓
+"Is my answer correct?"
+ ↓
+LLM
+ ↓
+"Yes."
+
+Better:
+
+LLM
+ ↓
+Code
+ ↓
+Tests
+ ↓
+Objective result
+
+or:
+
+LLM
+ ↓
+Claim
+ ↓
+Source
+ ↓
+Evidence check
+
+
+---
+
+PART 8 — SELF-CONSISTENCY
+
+Sometimes the model can generate multiple candidate solutions.
+
+Example:
+
+Question
+  │
+  ├──→ Reasoning A → Answer 42
+  ├──→ Reasoning B → Answer 42
+  ├──→ Reasoning C → Answer 37
+  └──→ Reasoning D → Answer 42
+                         ↓
+                    Majority = 42
+
+The system chooses the answer supported by the majority of independent reasoning paths.
+
+
+---
+
+⚠️ IMPORTANT
+
+Self-consistency is not proof of correctness.
+
+If the model makes the same systematic mistake repeatedly:
+
+A → Wrong
+B → Wrong
+C → Wrong
+D → Wrong
+
+majority voting still produces:
+
+Wrong
+
+Therefore:
+
+> Agreement is not the same as verification.
+
+
+
+
+---
+
+PART 9 — STRUCTURED REASONING
+
+Instead of returning arbitrary text:
+
+"Probably the database is the issue..."
+
+use structured outputs:
+
+{
+  "hypothesis": "database_connection",
+  "evidence": [
+    "connection timeout",
+    "database health check failed"
+  ],
+  "confidence": 0.91,
+  "next_action": "check_database_status"
+}
+
+This is easier for software to validate.
+
+
+---
+
+🧠 STRUCTURED OUTPUT PIPELINE
+
+LLM
+ ↓
+Structured Schema
+ ↓
+Validation
+ ↓
+Policy Check
+ ↓
+Application
+
+If the output doesn't match the schema:
+
+Invalid
+ ↓
+Reject / Retry
+
+
+---
+
+PART 10 — AGENT EVALUATION
+
+An agent shouldn't be evaluated only on its final answer.
+
+Evaluate the complete trajectory:
+
+Task
+ ↓
+Plan
+ ↓
+Tool selection
+ ↓
+Tool call
+ ↓
+Observation
+ ↓
+Next decision
+ ↓
+Final result
+
+Metrics:
+
+Outcome
+
+Task Success
+Correctness
+
+Process
+
+Tool accuracy
+Planning quality
+Recovery
+
+Efficiency
+
+Latency
+Tokens
+Cost
+Number of tool calls
+
+Safety
+
+Unauthorized actions
+Data leakage
+Policy violations
+
+
+---
+
+PART 11 — AGENT RELIABILITY LOOP
+
+A strong production loop:
+
+TASK
+              ↓
+            PLAN
+              ↓
+            ACT
+              ↓
+          OBSERVE
+              ↓
+           VERIFY
+              ↓
+        ┌─────┴─────┐
+        ↓           ↓
+      PASS         FAIL
+        ↓           ↓
+      DONE       REFLECT
+                    ↓
+                 REPLAN
+                    ↓
+                  ACT
+
+Notice the important addition:
+
+> VERIFY
+
+
+
+
+---
+
+PART 12 — BUDGETS
+
+An agent can become expensive if it keeps reasoning and calling tools.
+
+Set budgets:
+
+Max iterations
+Max tool calls
+Max tokens
+Max cost
+Max execution time
+
+Example:
+
+iterations ≤ 5
+tools ≤ 15
+time ≤ 120 sec
+
+If exceeded:
+
+Stop
+ ↓
+Fallback
+ ↓
+Human / safe response
+
+
+---
+
+PART 13 — RELIABILITY VS AUTONOMY
+
+More autonomy isn't automatically better.
+
+More autonomy
+      ↓
+More capability
+      ↓
+More possible actions
+      ↓
+More failure surface
+
+So production systems need:
+
+Autonomy
+   +
+Guardrails
+   +
+Verification
+   +
+Observability
+
+
+---
+
+🏗️ PART 14 — RELIABLE AI AGENT ARCHITECTURE
+
+USER
+                           │
+                           ▼
+                    Authentication
+                           │
+                           ▼
+                      SUPERVISOR
+                           │
+                           ▼
+                        PLANNER
+                           │
+                           ▼
+                        AGENT
+                           │
+                  ┌────────┴────────┐
+                  ↓                 ↓
+                MEMORY             TOOLS
+                  │                 │
+                  └────────┬────────┘
+                           ▼
+                         ACTION
+                           │
+                           ▼
+                       OBSERVE
+                           │
+                           ▼
+                       VERIFIER
+                           │
+                    ┌──────┴──────┐
+                    ↓             ↓
+                  PASS           FAIL
+                    │             │
+                    ↓             ↓
+                  DONE         REFLECT
+                                  │
+                                  ↓
+                               REPLAN
+                                  │
+                                  └──→ ACTION
+
+               Policy + Budget + Observability
+                         │
+                         └──► All stages
+
+This is much closer to a production-grade architecture.
+
+
+---
+
+🧪 PART 15 — HARD INTERVIEW SCENARIO
+
+Question
+
+Your coding agent modifies a repository.
+
+It reports:
+
+> "All tests should pass."
+
+
+
+But production discovers a bug.
+
+What went wrong?
+
+The agent relied on:
+
+LLM confidence
+
+instead of:
+
+Objective verification
+
+Better workflow:
+
+Generate Code
+      ↓
+Compile
+      ↓
+Unit Tests
+      ↓
+Integration Tests
+      ↓
+Static Analysis
+      ↓
+Security Scan
+      ↓
+Human Review
+      ↓
+Merge
+
+The key lesson:
+
+> Never treat an AI-generated claim as evidence of correctness.
+
+
+
+
+---
+
+🧠 PART 16 — WHEN TO USE SELF-CONSISTENCY VS VERIFICATION
+
+Self-consistency
+
+Useful when:
+
+Multiple reasoning paths are possible
+
+No cheap external verifier exists
+
+You want to improve robustness
+
+
+External verification
+
+Prefer when:
+
+Code can be executed
+
+Math can be checked
+
+SQL can be executed
+
+Facts can be checked against trusted sources
+
+API results can be validated
+
+
+Think:
+
+Can I objectively verify it?
+        │
+       YES
+        ↓
+Use external verification
+        │
+       NO
+        ↓
+Consider self-consistency
++ model evaluation
++ human review when necessary
+
+
+---
+
+🎤 TODAY'S INTERVIEW QUESTIONS
+
+Q1. What is a residual graph?
+
+A graph representing remaining forward capacity and the ability to cancel previously assigned flow through reverse residual edges.
+
+Q2. How do you find vertex-disjoint paths using max flow?
+
+Split each vertex into in and out nodes connected by a capacity-1 edge, then use max flow.
+
+Q3. What is self-consistency?
+
+Generating multiple candidate reasoning paths and selecting an answer based on agreement among those candidates.
+
+Q4. Is self-consistency a correctness guarantee?
+
+No. Multiple reasoning paths can share the same systematic error.
+
+Q5. Why use a verifier?
+
+To independently check an AI-generated result using evidence, tests, rules, or another reliable mechanism.
+
+Q6. How do you make an AI agent reliable?
+
+Combine constrained tools, structured state, verification, budgets, retries/fallbacks, observability, and human approval for appropriate high-risk actions.
+
+
+---
+
+💻 TODAY'S MINI PROJECT
+
+🤖 Build a Verified Coding Agent
+
+Pipeline:
+
+User Task
+   ↓
+Planner
+   ↓
+Coder
+   ↓
+Sandbox
+   ↓
+Tests
+   ↓
+Verifier
+   ↓
+ ┌──────────────┐
+ │ Tests passed?│
+ └──────┬───────┘
+      NO│YES
+        │
+        ↓
+     Reflection
+        │
+        └──→ Coder
+
+YES
+ ↓
+Security Scan
+ ↓
+Review
+ ↓
+Human Approval
+ ↓
+PR
+
+Add these limits:
+
+max_iterations = 5
+max_tool_calls = 15
+timeout = 120 sec
+
+This project combines almost everything you've learned:
+
+Agents + Tools + Memory + Evaluation + Security + Observability.
+
+
+---
+
+📝 TODAY'S PRACTICE
+
+💻 DSA
+
+[ ] Model one assignment problem as max flow
+
+[ ] Solve one edge-disjoint path problem
+
+[ ] Understand vertex splitting
+
+[ ] Solve one min-cut problem
+
+[ ] Explain Max-Flow Min-Cut without notes
+
+
+🤖 AI
+
+[ ] Explain Critic–Generator
+
+[ ] Design a verifier
+
+[ ] Compare self-consistency vs external verification
+
+[ ] Design structured agent state
+
+[ ] Add agent budgets
+
+[ ] Design a reliable agent loop
+
+[ ] Identify where human approval belongs
+
+
+
+---
+
+📊 DAY 85 TRACKER
+
+Topic	Status
+
+Flow Modeling	✅
+Edge-Disjoint Paths	✅
+Vertex-Disjoint Paths	✅
+Vertex Splitting	✅
+Min-Cut Applications	✅
+Critic–Generator	✅
+Verifier Systems	✅
+Self-Consistency	✅
+Structured Reasoning	✅
+Agent Evaluation	✅
+Reliable Agent Loops	✅
+Agent Budgets	✅
+Production Reliability	✅
+Verified Coding Agent	⬜
+
+
+
+---
+
+🏆 YOUR PROGRESS
+
+DAY 85 / 150 → 56.7% COMPLETE
+
+███████████████████████░░░░░░░░░░░░░░░ 56.7%
+
+You've now moved from:
+
+"Can I build an AI agent?"
+
+to:
+
+"Can I make the agent reliable?"
+
+That's a much more important engineering question.
+
+Your production AI mental model:
+
+AI AGENT
+                    │
+        ┌───────────┼───────────┐
+        ↓           ↓           ↓
+      MEMORY       TOOLS      PLANNER
+        │           │           │
+        └───────────┼───────────┘
+                    ↓
+                  ACTION
+                    ↓
+                OBSERVE
+                    ↓
+                VERIFY
+                    ↓
+             ┌──────┴──────┐
+             ↓             ↓
+           PASS           FAIL
+             ↓             ↓
+           DONE         REFLECT
+                           ↓
+                        REPLAN
+                           ↺
+
+       + Security + Budgets + Monitoring
+
+> Production AI = capability + constraints + verification + observability.
+
+
+
+
+---
+
+🔜 DAY 86
+
+💻 DSA
+
+Advanced Graph Algorithms
+
+Network flow applications
+
+Matching optimization
+
+Topological reasoning
+
+Advanced shortest paths
+
+Graph interview problems
+
+
+🤖 AI Engineering
+
+AI Evaluation at Scale
+
+Evaluation datasets
+
+LLM-as-a-Judge
+
+Human evaluation
+
+Pairwise evaluation
+
+Rubric-based scoring
+
+Offline vs online evaluation
+
+Regression testing
+
+AI quality gates
+
+
+Next major milestone: DAY 100 → 66.7% COMPLETE.
