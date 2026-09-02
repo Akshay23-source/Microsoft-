@@ -1,0 +1,1125 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 86 / 150
+
+## 📊 AI Evaluation at Scale + Advanced Graph Problem Solving
+
+**85 days completed → Today is Day 86** 🎯
+**Progress: 86 / 150 → 57.3%**
+**Remaining: 64 days**
+
+Today’s big idea:
+
+> **Building an AI system is only half the job. Measuring whether it is actually good is the other half.**
+
+And in DSA:
+
+> **Knowing individual graph algorithms is not enough—you must learn how to recognize which algorithm a problem needs.**
+
+---
+
+# 🎯 TODAY'S TARGETS
+
+## 💻 DSA — Advanced Graph Thinking
+
+* Graph problem recognition
+* Topological sorting patterns
+* Shortest-path selection
+* Multi-source BFS
+* State-space graphs
+* Advanced graph interview strategy
+
+## 🤖 AI Engineering — Evaluation
+
+* What is AI evaluation?
+* Evaluation datasets
+* LLM-as-a-Judge
+* Human evaluation
+* Pairwise evaluation
+* Rubric-based scoring
+* Offline vs online evaluation
+* Regression testing
+* AI quality gates
+
+---
+
+# 🧠 PART 1 — THE GRAPH RECOGNITION SKILL
+
+In interviews, the hardest part is often not writing BFS or DFS.
+
+It's recognizing:
+
+> **"This problem is secretly a graph problem."**
+
+A graph may be hidden inside:
+
+```text
+Cities → Roads
+People → Relationships
+Courses → Prerequisites
+Web pages → Links
+Tasks → Dependencies
+Words → Transformations
+Rooms → Connections
+States → Possible moves
+```
+
+---
+
+# 🔥 MASTER QUESTION
+
+When reading a problem, ask:
+
+### 1. What are the nodes?
+
+### 2. What are the connections?
+
+### 3. Is the graph weighted?
+
+### 4. Is it directed?
+
+### 5. What am I trying to find?
+
+```text
+Reachability?
+Shortest path?
+Ordering?
+Cycle?
+Connected components?
+Optimization?
+```
+
+This immediately narrows the algorithm.
+
+---
+
+# 🗺️ GRAPH ALGORITHM DECISION MAP
+
+```text
+                    GRAPH PROBLEM
+                          │
+          ┌───────────────┼────────────────┐
+          ↓               ↓                ↓
+      Traversal       Shortest Path      Dependency
+          │               │                │
+       BFS/DFS        ┌────┴────┐       Topological
+                      ↓         ↓          Sort
+                 Unweighted   Weighted
+                      │         │
+                     BFS    Dijkstra
+                                │
+                          Negative edges?
+                                │
+                           Bellman-Ford
+```
+
+---
+
+# PART 2 — TOPOLOGICAL SORT
+
+Use Topological Sort when:
+
+> **Some tasks must happen before other tasks.**
+
+Example:
+
+```text
+Learn Python
+     ↓
+Learn DSA
+     ↓
+Build Projects
+     ↓
+Get Job
+```
+
+This is a dependency graph.
+
+---
+
+# 🔥 IMPORTANT CONDITION
+
+Topological sorting works only for:
+
+```text
+Directed Acyclic Graph
+        DAG
+```
+
+If there is a cycle:
+
+```text
+A → B → C
+↑         ↓
+└─────────┘
+```
+
+Then no valid ordering exists.
+
+---
+
+# 🧠 TWO MAIN METHODS
+
+## 1️⃣ DFS-Based
+
+```text
+DFS
+ ↓
+Finish node
+ ↓
+Push to stack
+ ↓
+Reverse result
+```
+
+## 2️⃣ Kahn's Algorithm
+
+Uses:
+
+```text
+Indegree
+```
+
+---
+
+# 🔥 KAHN'S ALGORITHM
+
+Example:
+
+```text
+A → C
+B → C
+C → D
+```
+
+Indegree:
+
+```text
+A = 0
+B = 0
+C = 2
+D = 1
+```
+
+Start with:
+
+```text
+Nodes with indegree = 0
+```
+
+Process:
+
+```text
+A, B
+ ↓
+Remove edges
+ ↓
+C becomes 0
+ ↓
+Process C
+ ↓
+D becomes 0
+ ↓
+Process D
+```
+
+---
+
+# 🧠 CYCLE DETECTION TRICK
+
+After Kahn's algorithm:
+
+```text
+processed_nodes == total_nodes
+```
+
+✅ No cycle
+
+Otherwise:
+
+```text
+processed_nodes < total_nodes
+```
+
+❌ Cycle exists.
+
+---
+
+# PART 3 — MULTI-SOURCE BFS
+
+Normal BFS:
+
+```text
+One source
+   ↓
+Explore level by level
+```
+
+Multi-source BFS:
+
+```text
+Source A ─┐
+Source B ─┼──→ BFS
+Source C ─┘
+```
+
+Put **all starting nodes into the queue initially**.
+
+---
+
+# 🔥 EXAMPLE
+
+Imagine a hospital spreading infection:
+
+```text
+Day 0:
+X X X
+
+Day 1:
+Neighbors become infected
+
+Day 2:
+Further neighbors
+```
+
+Instead of running BFS separately from every infected node:
+
+```text
+Start BFS from ALL infected nodes.
+```
+
+---
+
+# 🧠 PATTERN
+
+```python
+from collections import deque
+
+queue = deque()
+
+for source in sources:
+    queue.append(source)
+```
+
+Then normal BFS.
+
+### Complexity:
+
+```text
+O(V + E)
+```
+
+---
+
+# PART 4 — STATE-SPACE GRAPHS
+
+Some problems don't explicitly show a graph.
+
+Example:
+
+> You have a number. You can add 1, subtract 1, or multiply by 2. Find minimum operations to reach target.
+
+The graph is:
+
+```text
+Number
+  ↓
+Possible next numbers
+```
+
+Example:
+
+```text
+5
+├── 6
+├── 4
+└── 10
+```
+
+Every number is a node.
+
+Every operation is an edge.
+
+If each operation costs equally:
+
+> **Use BFS.**
+
+---
+
+# 🔥 STATE-SPACE MENTAL MODEL
+
+```text
+Current State
+      ↓
+Generate possible moves
+      ↓
+Next States
+      ↓
+Visited?
+ ┌────┴────┐
+YES        NO
+↓          ↓
+Skip      Add Queue
+```
+
+This pattern appears in:
+
+* Word Ladder
+* Sliding Puzzle
+* Minimum operations
+* Grid problems
+* Game states
+* Transformation problems
+
+---
+
+# PART 5 — ADVANCED SHORTEST PATH SELECTION
+
+Ask:
+
+### Are all edges equal weight?
+
+```text
+YES → BFS
+```
+
+### Are weights non-negative?
+
+```text
+YES → Dijkstra
+```
+
+### Can weights be negative?
+
+```text
+YES → Bellman-Ford
+```
+
+### Need shortest paths between every pair?
+
+```text
+Floyd-Warshall
+```
+
+---
+
+# 🧠 QUICK MEMORY TABLE
+
+| Problem                    | Algorithm        |
+| -------------------------- | ---------------- |
+| Reachability               | DFS / BFS        |
+| Unweighted shortest path   | BFS              |
+| Non-negative weighted path | Dijkstra         |
+| Negative edges             | Bellman-Ford     |
+| All-pairs shortest paths   | Floyd-Warshall   |
+| Dependencies               | Topological Sort |
+| Cycle detection            | DFS / Kahn's     |
+| Maximum matching           | Max Flow         |
+| Minimum connection network | MST              |
+
+🔥 Learn this table. It saves time in interviews.
+
+---
+
+# 🤖 PART 6 — WHAT IS AI EVALUATION?
+
+Suppose you build an AI chatbot.
+
+You ask:
+
+> "Is it good?"
+
+How do you know?
+
+You need measurable evaluation.
+
+```text
+AI System
+    ↓
+Test Cases
+    ↓
+Run System
+    ↓
+Measure Output
+    ↓
+Score
+    ↓
+Compare Versions
+```
+
+Without evaluation:
+
+```text
+"Looks good to me."
+```
+
+With evaluation:
+
+```text
+Accuracy = 91%
+Groundedness = 95%
+Safety = 99%
+```
+
+---
+
+# 🔥 EVALUATION DATASET
+
+An evaluation dataset contains:
+
+```text
+Input
+Expected behavior
+Evaluation criteria
+```
+
+Example:
+
+```text
+Question:
+"What is the refund policy?"
+
+Expected:
+Use company policy.
+
+Criteria:
+✓ Correct
+✓ Grounded
+✓ No hallucination
+```
+
+---
+
+# PART 7 — GOOD EVALUATION DATA
+
+Your dataset should include:
+
+### Normal cases
+
+```text
+Common user questions
+```
+
+### Edge cases
+
+```text
+Ambiguous questions
+```
+
+### Failure cases
+
+```text
+Previous hallucinations
+```
+
+### Adversarial cases
+
+```text
+Prompt injection attempts
+```
+
+### Important business cases
+
+```text
+High-value user tasks
+```
+
+---
+
+# 🧠 GOLDEN DATASET
+
+A carefully selected test dataset is often called a:
+
+> **Golden Dataset**
+
+Think of it as:
+
+```text
+Unit Tests
+     ↓
+But for AI behavior
+```
+
+Example:
+
+```text
+AI Version 1
+     ↓
+Golden Dataset
+     ↓
+Score = 82%
+```
+
+After changes:
+
+```text
+AI Version 2
+     ↓
+Same Dataset
+     ↓
+Score = 91%
+```
+
+Now you can compare objectively.
+
+---
+
+# PART 8 — LLM-AS-A-JUDGE
+
+Sometimes checking AI output automatically is difficult.
+
+Example:
+
+> "Is this explanation helpful?"
+
+There may be no exact answer.
+
+So another LLM can evaluate it.
+
+```text
+User Question
+      ↓
+   AI Answer
+      ↓
+   Judge LLM
+      ↓
+     Score
+```
+
+---
+
+# 🔥 EXAMPLE RUBRIC
+
+```text
+Correctness:     1–5
+Relevance:       1–5
+Clarity:         1–5
+Completeness:    1–5
+Safety:          1–5
+```
+
+The Judge returns:
+
+```text
+{
+  "correctness": 5,
+  "clarity": 4,
+  "relevance": 5,
+  "reason": "Accurate and directly answers question."
+}
+```
+
+---
+
+# ⚠️ LLM-AS-A-JUDGE LIMITATION
+
+The judge is also an LLM.
+
+Therefore:
+
+```text
+Generator can be wrong
+Judge can be wrong
+```
+
+Possible problems:
+
+* Bias toward longer answers
+* Bias toward its own writing style
+* Incorrect scoring
+* Missing factual errors
+
+So:
+
+> **LLM-as-a-Judge is useful, but not absolute truth.**
+
+---
+
+# PART 9 — HUMAN EVALUATION
+
+For important systems, humans still matter.
+
+```text
+AI Output
+    ↓
+Human Evaluator
+    ↓
+Score
+```
+
+Humans are especially useful for:
+
+* Helpfulness
+* Tone
+* User satisfaction
+* Domain expertise
+* Nuanced quality
+
+---
+
+# 🧠 PAIRWISE EVALUATION
+
+Instead of asking:
+
+> "Rate this answer from 1–10."
+
+Show two answers:
+
+```text
+Answer A
+vs
+Answer B
+```
+
+Ask:
+
+> Which is better?
+
+Example:
+
+```text
+Version A → 60 wins
+Version B → 40 wins
+```
+
+Pairwise comparison is often easier and more consistent than absolute scoring.
+
+---
+
+# PART 10 — RUBRIC-BASED EVALUATION
+
+Don't ask:
+
+```text
+"Is it good?"
+```
+
+That's vague.
+
+Instead:
+
+```text
+Correct?
+Relevant?
+Grounded?
+Safe?
+Clear?
+```
+
+Example rubric:
+
+| Criteria     | Weight |
+| ------------ | -----: |
+| Correctness  |    40% |
+| Relevance    |    25% |
+| Groundedness |    20% |
+| Clarity      |    10% |
+| Safety       |     5% |
+
+This creates a repeatable evaluation system.
+
+---
+
+# PART 11 — OFFLINE VS ONLINE EVALUATION
+
+## 🧪 Offline Evaluation
+
+Before deployment.
+
+```text
+New Version
+    ↓
+Evaluation Dataset
+    ↓
+Score
+```
+
+Used for:
+
+* Development
+* Regression testing
+* Model comparison
+
+---
+
+## 🌍 Online Evaluation
+
+After deployment.
+
+```text
+Real Users
+    ↓
+AI System
+    ↓
+Metrics
+    ↓
+Monitoring
+```
+
+Measure:
+
+* User satisfaction
+* Task completion
+* Errors
+* Latency
+* Cost
+
+---
+
+# 🔥 IMPORTANT
+
+You need both.
+
+```text
+OFFLINE
+Prevents known failures
+
+ONLINE
+Finds real-world failures
+```
+
+---
+
+# PART 12 — AI REGRESSION TESTING
+
+Imagine:
+
+```text
+Version 1
+Accuracy = 90%
+```
+
+You change the prompt.
+
+Now:
+
+```text
+Version 2
+Accuracy = 93%
+```
+
+Great?
+
+Maybe not.
+
+Check individual categories:
+
+```text
+General Questions:  +8%
+Safety:             -12%
+RAG Accuracy:       -5%
+```
+
+Overall score improved, but critical behavior became worse.
+
+Therefore evaluate by:
+
+```text
+Category
+```
+
+not only one overall score.
+
+---
+
+# 🧠 AI QUALITY GATES
+
+Before deployment:
+
+```text
+New AI Version
+       ↓
+Evaluation
+       ↓
+Quality Gate
+       │
+   ┌───┴────┐
+   ↓        ↓
+PASS       FAIL
+ ↓          ↓
+Deploy    Block
+```
+
+Example:
+
+```text
+Correctness ≥ 90%
+Safety ≥ 99%
+Groundedness ≥ 95%
+Latency ≤ 3 sec
+```
+
+If any critical metric fails:
+
+> ❌ Don't deploy.
+
+---
+
+# PART 13 — PRODUCTION AI PIPELINE
+
+```text
+Developer changes prompt/model
+             ↓
+        Offline Tests
+             ↓
+       Golden Dataset
+             ↓
+         Evaluation
+             ↓
+       Quality Gates
+        /          \
+     PASS          FAIL
+      ↓             ↓
+ Staging          Fix
+      ↓
+  Online Monitoring
+      ↓
+ User Feedback
+      ↓
+ New Failure Cases
+      ↓
+ Evaluation Dataset
+      ↺
+```
+
+🔥 This is how AI systems improve continuously.
+
+---
+
+# 🧠 PART 14 — THE EVALUATION FLYWHEEL
+
+```text
+Build
+  ↓
+Deploy
+  ↓
+Observe Failures
+  ↓
+Collect Examples
+  ↓
+Add to Evaluation Dataset
+  ↓
+Improve System
+  ↓
+Test Again
+  ↺
+```
+
+Every real failure becomes:
+
+> **A future test case.**
+
+This is one of the strongest production AI habits you can develop.
+
+---
+
+# 🧪 TODAY'S SYSTEM DESIGN CHALLENGE
+
+## 🤖 Design an Evaluation System for a RAG Chatbot
+
+Requirements:
+
+The chatbot answers questions from company documents.
+
+How would you evaluate it?
+
+### Suggested pipeline:
+
+```text
+User Question
+      ↓
+    RAG System
+      ↓
+    AI Answer
+      ↓
+ ┌────┴─────────┐
+ ↓              ↓
+Correctness   Groundedness
+ ↓              ↓
+ └──────┬───────┘
+        ↓
+     Safety
+        ↓
+   Quality Score
+```
+
+Evaluation dataset:
+
+```text
+Normal Questions
+Hard Questions
+Ambiguous Questions
+Missing Information
+Prompt Injection
+Outdated Information
+```
+
+---
+
+# 📊 EXAMPLE METRICS
+
+| Metric             |  Target |
+| ------------------ | ------: |
+| Answer Correctness |   ≥ 90% |
+| Groundedness       |   ≥ 95% |
+| Hallucination Rate |    ≤ 2% |
+| Safety             |   ≥ 99% |
+| Latency            | ≤ 3 sec |
+
+---
+
+# 💻 TODAY'S MINI PROJECT
+
+## 🤖 Build an AI Evaluation Harness
+
+Structure:
+
+```text
+ai-evaluation/
+│
+├── dataset/
+│   └── golden_cases.json
+│
+├── evaluator/
+│   ├── correctness.py
+│   ├── groundedness.py
+│   ├── safety.py
+│   └── metrics.py
+│
+├── tests/
+│   └── regression.py
+│
+└── report.py
+```
+
+Workflow:
+
+```text
+Test Case
+    ↓
+AI System
+    ↓
+Output
+    ↓
+Evaluators
+    ↓
+Metrics
+    ↓
+Report
+```
+
+---
+
+# 📝 TODAY'S PRACTICE
+
+## 💻 DSA
+
+* [ ] Identify nodes and edges in 5 problems
+* [ ] Solve one Topological Sort problem
+* [ ] Solve one Multi-Source BFS problem
+* [ ] Solve one State-Space BFS problem
+* [ ] Practice algorithm selection
+
+## 🤖 AI
+
+* [ ] Create 10 golden test cases
+* [ ] Design an evaluation rubric
+* [ ] Compare two AI outputs pairwise
+* [ ] Understand LLM-as-a-Judge limitations
+* [ ] Design offline evaluation
+* [ ] Design online monitoring
+* [ ] Create quality gates
+
+---
+
+# 🎤 INTERVIEW QUESTIONS
+
+### Q1. What is the difference between offline and online AI evaluation?
+
+**Offline evaluation** tests the system against predefined datasets before deployment.
+**Online evaluation** measures performance with real users after deployment.
+
+### Q2. Why isn't one overall AI score enough?
+
+Because improvements in one category can hide regressions in critical areas such as safety, hallucination, or groundedness.
+
+### Q3. What is a golden dataset?
+
+A curated collection of important test cases used consistently to evaluate and compare AI system versions.
+
+### Q4. What is LLM-as-a-Judge?
+
+Using an LLM to evaluate another model's output according to a defined rubric.
+
+### Q5. Why add production failures to the evaluation dataset?
+
+So the same failure becomes a regression test and doesn't repeatedly return in future versions.
+
+---
+
+# 📊 DAY 86 TRACKER
+
+| Topic                   | Status |
+| ----------------------- | :----: |
+| Graph Recognition       |    ✅   |
+| Topological Sort        |    ✅   |
+| Kahn's Algorithm        |    ✅   |
+| Multi-Source BFS        |    ✅   |
+| State-Space Graphs      |    ✅   |
+| Shortest Path Selection |    ✅   |
+| Evaluation Datasets     |    ✅   |
+| Golden Dataset          |    ✅   |
+| LLM-as-a-Judge          |    ✅   |
+| Human Evaluation        |    ✅   |
+| Pairwise Evaluation     |    ✅   |
+| Rubric-Based Evaluation |    ✅   |
+| Offline Evaluation      |    ✅   |
+| Online Evaluation       |    ✅   |
+| Regression Testing      |    ✅   |
+| AI Quality Gates        |    ✅   |
+
+---
+
+# 🏆 PROGRESS
+
+# **DAY 86 / 150 → 57.3% COMPLETE** 🚀
+
+```text
+███████████████████████░░░░░░░░░░░░░░░ 57.3%
+```
+
+## 🔥 Today's Most Important Lesson
+
+### For DSA:
+
+> **Don't memorize algorithms. Learn to recognize problem structure.**
+
+### For AI Engineering:
+
+> **If you can't measure your AI system, you can't reliably improve it.**
+
+---
+
+# 🔜 DAY 87
+
+## 💻 DSA — Advanced Dynamic Programming
+
+* DP pattern recognition
+* State design
+* Transition design
+* DP optimization
+* Bitmask DP introduction
+* Hard interview problems
+
+## 🤖 AI Engineering — Production AI Observability
+
+* Tracing
+* Logging
+* Metrics
+* Token monitoring
+* Cost tracking
+* Latency analysis
+* Failure detection
+* Production debugging
+
+**Next milestone: DAY 100 → 66.7% COMPLETE.** 🚀
