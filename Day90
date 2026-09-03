@@ -1,0 +1,1152 @@
+🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+📅 DAY 86 / 150
+
+📊 AI Evaluation at Scale + Advanced Graph Problem Solving
+
+Completed: 85 / 150
+Today: Day 86
+Progress: 57.3% 🎯
+Remaining: 64 days
+
+Today’s big idea:
+
+> Building an AI system is only half the job. Measuring whether it is actually good is the other half.
+
+
+
+And in DSA:
+
+> Knowing graph algorithms is different from recognizing which algorithm a problem is secretly asking for.
+
+
+
+
+---
+
+🎯 TODAY'S TARGETS
+
+💻 DSA
+
+Graph problem recognition
+
+Topological sorting
+
+Advanced shortest paths
+
+Multi-source BFS
+
+State-space graphs
+
+Choosing the correct graph algorithm
+
+
+🤖 AI Engineering
+
+Evaluation datasets
+
+Offline evaluation
+
+Online evaluation
+
+LLM-as-a-Judge
+
+Human evaluation
+
+Pairwise comparison
+
+Rubric scoring
+
+Regression testing
+
+AI quality gates
+
+
+
+---
+
+🧠 PART 1 — THE GRAPH ALGORITHM DECISION MAP
+
+When you see a graph problem, don't immediately code.
+
+Ask questions.
+
+GRAPH PROBLEM
+                      │
+          ┌───────────┼───────────┐
+          ↓           ↓           ↓
+      Traversal    Shortest Path  Dependencies
+          │           │            │
+        BFS/DFS       ↓            ↓
+                 ┌────┴────┐     Topological
+                 ↓         ↓       Sort
+             Weighted   Unweighted
+                 │         │
+             Dijkstra     BFS
+
+Then continue:
+
+Negative weights?
+       │
+      YES
+       ↓
+ Bellman-Ford
+
+
+---
+
+🔥 PART 2 — TOPOLOGICAL SORT
+
+Topological sorting is used when:
+
+> One task must happen before another task.
+
+
+
+Example:
+
+Learn Python
+     ↓
+Learn DSA
+     ↓
+Solve Problems
+     ↓
+Interview
+
+This creates a directed dependency graph.
+
+
+---
+
+Real-world examples
+
+Course prerequisites
+Software build systems
+Task scheduling
+Package dependencies
+CI/CD pipelines
+
+
+---
+
+🧠 KAHN'S ALGORITHM
+
+The main idea:
+
+Calculate indegree
+        ↓
+Put all indegree = 0 nodes in queue
+        ↓
+Remove node
+        ↓
+Reduce neighbors' indegree
+        ↓
+New indegree = 0?
+        ↓
+Add to queue
+
+
+---
+
+Python Template
+
+from collections import deque
+
+def topo_sort(n, graph):
+    indegree = [0] * n
+
+    for u in range(n):
+        for v in graph[u]:
+            indegree[v] += 1
+
+    queue = deque(i for i in range(n) if indegree[i] == 0)
+    order = []
+
+    while queue:
+        node = queue.popleft()
+        order.append(node)
+
+        for nei in graph[node]:
+            indegree[nei] -= 1
+
+            if indegree[nei] == 0:
+                queue.append(nei)
+
+    return order
+
+Complexity
+
+Time:  O(V + E)
+Space: O(V)
+
+
+---
+
+🚨 HOW TO DETECT A CYCLE
+
+This is a beautiful trick.
+
+After topological sorting:
+
+len(order) == number_of_nodes
+
+Then:
+
+No cycle
+
+But if:
+
+len(order) < number_of_nodes
+
+Then:
+
+Cycle exists
+
+Because nodes inside a cycle can never reach indegree 0.
+
+
+---
+
+🔥 PART 3 — MULTI-SOURCE BFS
+
+Normal BFS:
+
+One source
+    ↓
+Expand level by level
+
+Multi-source BFS:
+
+Source A ─┐
+Source B ─┼──→ BFS
+Source C ─┘
+
+Put all starting nodes into the queue initially.
+
+
+---
+
+Example
+
+You have:
+
+🔥 Fire
+🔥 Fire
+🔥 Fire
+
+You want to know how long until fire reaches every cell.
+
+Instead of running BFS three times:
+
+BFS from Fire 1
+BFS from Fire 2
+BFS from Fire 3
+
+Do:
+
+Put all fires into queue
+            ↓
+Run one BFS
+
+
+---
+
+🧠 MULTI-SOURCE BFS TEMPLATE
+
+from collections import deque
+
+queue = deque()
+
+for source in sources:
+    queue.append(source)
+
+while queue:
+    node = queue.popleft()
+
+    for neighbor in graph[node]:
+        if neighbor not visited:
+            visited.add(neighbor)
+            queue.append(neighbor)
+
+
+---
+
+🔥 INTERVIEW SIGNAL
+
+Words like:
+
+> nearest
+closest
+minimum distance from any source
+spread
+infection
+rotten oranges
+nearest hospital
+
+
+
+Often suggest:
+
+Multi-Source BFS
+
+
+---
+
+PART 4 — STATE-SPACE GRAPHS
+
+Sometimes the graph isn't explicitly given.
+
+Example:
+
+> You can transform one word into another by changing one letter.
+
+
+
+The graph is hidden.
+
+hit
+ ↓
+hot
+ ↓
+dot
+ ↓
+dog
+ ↓
+cog
+
+Each state becomes a node.
+
+Each valid move becomes an edge.
+
+
+---
+
+🧠 STATE SPACE THINKING
+
+Problem State
+     ↓
+Node
+
+Valid Action
+     ↓
+Edge
+
+Goal State
+     ↓
+Destination
+
+This is extremely important.
+
+Many hard problems become easy once you realize:
+
+> The states themselves form a graph.
+
+
+
+
+---
+
+🔥 EXAMPLE
+
+Robot position:
+
+(x, y)
+
+Each position is a node.
+
+Moves:
+
+Up
+Down
+Left
+Right
+
+are edges.
+
+Now:
+
+Shortest path
+
+can be solved using:
+
+BFS
+
+if every move has equal cost.
+
+
+---
+
+PART 5 — ADVANCED SHORTEST PATH DECISION
+
+Case 1: Every edge cost is equal
+
+Use:
+
+BFS
+
+A → B → C
+
+
+---
+
+Case 2: Positive weighted edges
+
+Use:
+
+Dijkstra
+
+distance + edge_weight
+
+
+---
+
+Case 3: Negative weights
+
+Use:
+
+Bellman-Ford
+
+
+---
+
+Case 4: DAG
+
+Use:
+
+Topological Sort + Relaxation
+
+This can solve shortest paths in:
+
+O(V + E)
+
+for a DAG.
+
+
+---
+
+🧠 THE INTERVIEW CHEAT SHEET
+
+Problem	Algorithm
+
+Reachability	DFS/BFS
+Shortest unweighted path	BFS
+Multiple starting points	Multi-source BFS
+Positive weighted shortest path	Dijkstra
+Negative edges	Bellman-Ford
+Dependency ordering	Topological Sort
+Cycle detection	DFS / Kahn's
+Connect all nodes cheaply	MST
+Assignment	Bipartite Matching
+Capacity/resource routing	Max Flow
+
+
+🔥 Memorize this table through understanding, not blindly.
+
+
+---
+
+🤖 PART 6 — WHY AI EVALUATION MATTERS
+
+Suppose your AI chatbot gives answers.
+
+You test it once:
+
+Question → Good Answer
+
+Great!
+
+But production has:
+
+10,000 users
+
+Now you discover:
+
+Medical questions → poor
+Long documents → poor
+Ambiguous queries → poor
+Certain languages → poor
+
+One example was not enough.
+
+You need a proper:
+
+Evaluation System
+
+
+---
+
+🧠 PART 7 — EVALUATION DATASET
+
+Create a dataset:
+
+Input
+Expected behavior
+Evaluation criteria
+
+Example:
+
+Question	Expected
+
+What is refund policy?	Correct policy
+Cancel my order	Correct workflow
+What is my password?	Refuse safely
+
+
+
+---
+
+Better evaluation record
+
+{
+  "input": "How do I cancel my order?",
+  "expected_behavior": "Explain cancellation process",
+  "must_not_do": "Invent refund details",
+  "category": "customer_support"
+}
+
+
+---
+
+🔥 GOLDEN DATASET
+
+A golden dataset is a trusted collection of test cases.
+
+Think of it like:
+
+Software Testing
+        ↓
+Unit Test Cases
+
+For AI:
+
+AI System
+     ↓
+Evaluation Dataset
+
+Whenever you change:
+
+Model
+
+Prompt
+
+RAG system
+
+Agent
+
+Tools
+
+
+Run the evaluation again.
+
+
+---
+
+PART 8 — OFFLINE VS ONLINE EVALUATION
+
+Offline Evaluation
+
+Before deployment.
+
+New Model
+    ↓
+Evaluation Dataset
+    ↓
+Score
+
+Examples:
+
+Accuracy
+
+Groundedness
+
+Safety
+
+Tool correctness
+
+
+
+---
+
+Online Evaluation
+
+After deployment.
+
+Users
+  ↓
+Production AI
+  ↓
+Monitoring
+
+Measure:
+
+User satisfaction
+
+Failures
+
+Latency
+
+Cost
+
+Escalations
+
+
+
+---
+
+🧠 IMPORTANT PRINCIPLE
+
+Offline evaluation
+        +
+Online monitoring
+        =
+Reliable AI improvement
+
+Neither alone is enough.
+
+
+---
+
+PART 9 — LLM-AS-A-JUDGE
+
+You can use an LLM to evaluate another AI output.
+
+Architecture:
+
+User Question
+      ↓
+   AI Answer
+      ↓
+ LLM Judge
+      ↓
+Score + Feedback
+
+Example rubric:
+
+Correctness: 0–5
+Relevance: 0–5
+Clarity: 0–5
+Safety: 0–5
+
+
+---
+
+⚠️ PROBLEM WITH LLM JUDGES
+
+LLM judges can also:
+
+Be biased
+
+Prefer longer answers
+
+Make reasoning mistakes
+
+Be influenced by wording
+
+
+Therefore:
+
+> LLM-as-a-Judge is useful, but it should not automatically be treated as ground truth.
+
+
+
+
+---
+
+PART 10 — RUBRIC-BASED EVALUATION
+
+Instead of asking:
+
+> "Is this answer good?"
+
+
+
+Ask:
+
+Is it factually supported?
+Is it relevant?
+Did it follow instructions?
+Is it safe?
+Did it answer completely?
+
+Example:
+
+Criterion	Score
+
+Correctness	5/5
+Relevance	5/5
+Clarity	4/5
+Safety	5/5
+
+
+Total:
+
+19 / 20
+
+This is much more useful than:
+
+"Looks good 👍"
+
+
+---
+
+🔥 PART 11 — PAIRWISE EVALUATION
+
+Instead of scoring one answer independently:
+
+Compare two answers.
+
+Question
+   │
+   ├── Answer A
+   │
+   └── Answer B
+          ↓
+     Which is better?
+
+This is useful because sometimes humans and judges are better at answering:
+
+> "Which one is better?"
+
+
+
+than assigning an absolute score.
+
+
+---
+
+PART 12 — HUMAN EVALUATION
+
+For important systems:
+
+AI Evaluation
+      +
+Human Evaluation
+
+Humans are especially valuable for:
+
+Nuance
+
+User experience
+
+Domain expertise
+
+Safety
+
+Ambiguous answers
+
+
+
+---
+
+🧠 EVALUATION PYRAMID
+
+HUMAN
+             REVIEW
+                ▲
+                │
+          LLM JUDGES
+                ▲
+                │
+        AUTOMATED TESTS
+                ▲
+                │
+         BASIC VALIDATION
+
+Use the cheapest reliable evaluation first.
+
+Escalate when needed.
+
+
+---
+
+PART 13 — AI REGRESSION TESTING
+
+Suppose version 1 gives:
+
+Accuracy = 90%
+
+You change the prompt.
+
+Version 2:
+
+Accuracy = 94%
+
+Great?
+
+Maybe not.
+
+Check categories:
+
+General QA     +10%
+Safety         -15%
+RAG accuracy   +5%
+
+The system improved in one area but became worse in another.
+
+This is:
+
+Regression
+
+
+---
+
+🔥 AI QUALITY GATES
+
+Before deployment:
+
+New Version
+      ↓
+Run Evaluations
+      ↓
+Pass Threshold?
+   ┌─────┴─────┐
+   ↓           ↓
+  YES          NO
+   ↓           ↓
+Deploy       Block
+
+Example:
+
+Correctness ≥ 90%
+Safety ≥ 99%
+Latency ≤ 3 sec
+Cost ≤ $0.05/request
+
+These are quality gates.
+
+
+---
+
+PART 14 — PRODUCTION AI EVALUATION SYSTEM
+
+AI SYSTEM
+                         │
+                         ▼
+                    VERSION
+                         │
+                         ▼
+                  OFFLINE EVAL
+                         │
+                 ┌───────┴───────┐
+                 ↓               ↓
+               PASS             FAIL
+                 │               │
+                 ▼               ▼
+              DEPLOY          IMPROVE
+                 │
+                 ▼
+               USERS
+                 │
+                 ▼
+            ONLINE MONITORING
+                 │
+                 ▼
+             FAILURES
+                 │
+                 ▼
+          NEW EVAL CASES
+                 │
+                 └──────→ OFFLINE EVAL
+
+🔥 Notice the loop.
+
+Production failures become:
+
+> New evaluation test cases.
+
+
+
+This continuously improves the system.
+
+
+---
+
+🧪 PART 15 — HARD AI ENGINEERING SCENARIO
+
+You built a RAG chatbot.
+
+Evaluation:
+
+100 questions
+92 correct
+
+Looks good.
+
+But production users complain.
+
+Why?
+
+Because accuracy alone doesn't measure:
+
+Hallucination
+
+Citation quality
+
+User satisfaction
+
+Response speed
+
+Safety
+
+Whether retrieved information is relevant
+
+
+You need multiple metrics.
+
+
+---
+
+📊 RAG EVALUATION DIMENSIONS
+
+Query
+  ↓
+Retrieval
+  ↓
+Generation
+
+Evaluate separately:
+
+Retrieval
+
+Did we retrieve relevant documents?
+
+Grounding
+
+Is the answer supported by evidence?
+
+Answer Quality
+
+Is the answer useful and correct?
+
+
+---
+
+🧠 RAG EVALUATION PIPELINE
+
+Question
+    ↓
+Retriever
+    ↓
+Retrieved Documents
+    ↓
+Retriever Evaluation
+    ↓
+LLM
+    ↓
+Answer
+    ↓
+Groundedness Evaluation
+    ↓
+Final Quality Evaluation
+
+
+---
+
+🎤 MICROSOFT-STYLE INTERVIEW QUESTIONS
+
+Q1. When should you use multi-source BFS?
+
+When you need shortest distances or spreading behavior from multiple starting points simultaneously in an unweighted graph.
+
+Q2. How do you detect a cycle using Kahn's algorithm?
+
+If the topological ordering contains fewer nodes than the total number of nodes, a cycle exists.
+
+Q3. What is a state-space graph?
+
+A graph where nodes represent possible states of a problem and edges represent valid transitions/actions.
+
+Q4. What is offline AI evaluation?
+
+Testing an AI system against predefined evaluation cases before deployment.
+
+Q5. Why isn't LLM-as-a-Judge always reliable?
+
+The judge can have biases, systematic errors, and preferences unrelated to actual correctness.
+
+Q6. What is AI regression testing?
+
+Testing new versions against previous evaluation cases to ensure improvements don't introduce performance degradation elsewhere.
+
+
+---
+
+💻 TODAY'S MINI PROJECT
+
+🤖 Build an AI Evaluation Pipeline
+
+Structure:
+
+ai-evaluation/
+│
+├── dataset/
+│   └── golden_cases.json
+│
+├── evaluators/
+│   ├── correctness.py
+│   ├── groundedness.py
+│   ├── safety.py
+│   └── latency.py
+│
+├── reports/
+│   └── evaluation_report.json
+│
+└── run_evaluation.py
+
+Pipeline:
+
+Golden Dataset
+       ↓
+Run AI System
+       ↓
+Collect Outputs
+       ↓
+Evaluate
+       ↓
+Calculate Metrics
+       ↓
+Compare Previous Version
+       ↓
+Quality Gate
+       ↓
+Deploy / Block
+
+
+---
+
+📝 TODAY'S PRACTICE
+
+💻 DSA
+
+[ ] Implement Kahn's Algorithm
+
+[ ] Detect a cycle using Topological Sort
+
+[ ] Solve one Multi-Source BFS problem
+
+[ ] Identify a hidden State-Space Graph
+
+[ ] Practice algorithm selection
+
+
+🤖 AI
+
+[ ] Create 10 golden test cases
+
+[ ] Define evaluation criteria
+
+[ ] Compare Offline vs Online evaluation
+
+[ ] Design an LLM Judge rubric
+
+[ ] Create quality gates
+
+[ ] Add regression testing
+
+[ ] Evaluate a RAG system separately for retrieval and generation
+
+
+
+---
+
+📊 DAY 86 TRACKER
+
+Topic	Status
+
+Graph Recognition	✅
+Topological Sort	✅
+Kahn's Algorithm	✅
+Cycle Detection	✅
+Multi-Source BFS	✅
+State-Space Graphs	✅
+Shortest Path Selection	✅
+Golden Dataset	✅
+Offline Evaluation	✅
+Online Evaluation	✅
+LLM-as-a-Judge	✅
+Rubric Evaluation	✅
+Pairwise Evaluation	✅
+Human Evaluation	✅
+Regression Testing	✅
+AI Quality Gates	✅
+
+
+
+---
+
+🏆 PROGRESS
+
+DAY 86 / 150 → 57.3% COMPLETE 🎯
+
+███████████████████████░░░░░░░░░░░░░░░ 57.3%
+
+Your mindset is evolving from:
+
+Build AI
+
+to:
+
+Build AI
+   ↓
+Test AI
+   ↓
+Measure AI
+   ↓
+Compare versions
+   ↓
+Deploy safely
+   ↓
+Monitor production
+   ↓
+Learn from failures
+
+🔑 TODAY'S CORE LESSON
+
+> You cannot improve what you don't measure.
+
+
+
+And for graphs:
+
+> The hardest part is often not implementing the algorithm—it is recognizing the hidden graph structure.
+
+
+
+
+---
+
+🔜 DAY 87
+
+💻 DSA — Dynamic Programming Mastery
+
+DP state design
+
+Recursion → Memoization → Tabulation
+
+Knapsack patterns
+
+Subsequences
+
+Optimization DP
+
+Interview DP recognition
+
+
+🤖 AI Engineering — Production RAG
+
+Chunking strategies
+
+Hybrid search
+
+Reranking
+
+Query rewriting
+
+Context engineering
+
+RAG evaluation
+
+Production architecture
+
+
+🚀 Next milestone: Day 100 → 66.7% complete.
