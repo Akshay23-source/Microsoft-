@@ -1,0 +1,1097 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 87 / 150
+
+## 🧠 Dynamic Programming Mastery + Production RAG
+
+**Completed:** 86 / 150
+**Today:** **DAY 87**
+**Progress:** **58%** 🎯
+**Remaining:** **63 days**
+
+Today is a powerful combination:
+
+> 💻 **DSA:** Learn how to *think in Dynamic Programming*
+> 🤖 **AI Engineering:** Learn how to build *production-quality RAG systems*
+
+---
+
+# 🎯 TODAY'S TARGETS
+
+## 💻 DSA — Dynamic Programming
+
+* DP mindset
+* How to identify DP problems
+* State design
+* Recursion → Memoization → Tabulation
+* Knapsack pattern
+* Subsequences
+* Optimization problems
+* Universal DP thinking
+
+## 🤖 AI Engineering — Production RAG
+
+* Chunking
+* Embeddings
+* Vector search
+* Hybrid search
+* Reranking
+* Query rewriting
+* Context engineering
+* RAG evaluation
+* Production architecture
+
+---
+
+# 🧠 PART 1 — WHAT IS DYNAMIC PROGRAMMING?
+
+Dynamic Programming is useful when:
+
+> **The same smaller problems are solved repeatedly.**
+
+Instead of solving them again and again:
+
+```text
+Solve → Forget → Solve Again ❌
+```
+
+We do:
+
+```text
+Solve → Store → Reuse ✅
+```
+
+---
+
+# 🔥 THE 2 BIG SIGNALS OF DP
+
+A problem is often DP when it has:
+
+### 1️⃣ Overlapping Subproblems
+
+The same subproblem appears multiple times.
+
+### 2️⃣ Optimal Substructure
+
+The best solution to a big problem can be built from solutions to smaller problems.
+
+---
+
+# 🧠 DP MENTAL MODEL
+
+Every DP problem has:
+
+```text
+STATE
+  ↓
+CHOICES
+  ↓
+TRANSITION
+  ↓
+BASE CASE
+```
+
+This is the universal DP framework.
+
+---
+
+# ⭐ THE UNIVERSAL DP TEMPLATE
+
+```python
+def solve(problem):
+
+    # 1. Define state
+    dp = {}
+
+    # 2. Solve subproblem
+    def dfs(state):
+
+        # 3. Base case
+        if state is complete:
+            return answer
+
+        # 4. Reuse
+        if state in dp:
+            return dp[state]
+
+        # 5. Try choices
+        ans = best_possible
+
+        for choice in choices:
+            ans = combine(ans, dfs(next_state))
+
+        # 6. Store
+        dp[state] = ans
+
+        return ans
+
+    return dfs(initial_state)
+```
+
+Don't memorize the code.
+
+Memorize:
+
+> **State → Choice → Transition → Base Case**
+
+---
+
+# PART 2 — RECURSION → MEMOIZATION → TABULATION
+
+Let's understand DP evolution.
+
+## Step 1: Recursion
+
+Example:
+
+```text
+f(n)
+├── f(n-1)
+└── f(n-2)
+```
+
+Problem?
+
+The same calls repeat.
+
+---
+
+## Step 2: Memoization
+
+Store results.
+
+```text
+f(5)
+ ↓
+Store result
+
+Next time f(5)?
+ ↓
+Use stored result
+```
+
+This is:
+
+# **Top-Down DP**
+
+---
+
+## Step 3: Tabulation
+
+Start from smaller answers.
+
+```text
+dp[0]
+ ↓
+dp[1]
+ ↓
+dp[2]
+ ↓
+dp[3]
+```
+
+This is:
+
+# **Bottom-Up DP**
+
+---
+
+# 🧠 EXAMPLE — CLIMBING STAIRS
+
+You can climb:
+
+```text
+1 step
+or
+2 steps
+```
+
+To reach step `n`:
+
+```text
+ways(n)
+=
+ways(n-1)
++
+ways(n-2)
+```
+
+Why?
+
+Because the final move came from either:
+
+* `n-1`
+* `n-2`
+
+---
+
+## Python
+
+```python
+def climbStairs(n):
+    if n <= 2:
+        return n
+
+    a, b = 1, 2
+
+    for _ in range(3, n + 1):
+        a, b = b, a + b
+
+    return b
+```
+
+### Complexity
+
+```text
+Time:  O(n)
+Space: O(1)
+```
+
+🔥 Notice: We don't always need a full DP array.
+
+---
+
+# PART 3 — HOW TO DESIGN A DP STATE
+
+This is the hardest part.
+
+Ask:
+
+> **What information do I need to make the next decision?**
+
+Example:
+
+```text
+House Robber
+```
+
+At house `i`, what matters?
+
+```text
+Which house am I currently considering?
+```
+
+State:
+
+```text
+dp[i]
+```
+
+Meaning:
+
+> Maximum money obtainable considering houses up to index `i`.
+
+---
+
+# 🔥 HOUSE ROBBER TRANSITION
+
+At each house:
+
+### Choice 1 — Skip
+
+```text
+dp[i-1]
+```
+
+### Choice 2 — Rob
+
+```text
+dp[i-2] + nums[i]
+```
+
+So:
+
+This is one of the most important DP patterns.
+
+---
+
+# 🧠 DP CHOICE TREE
+
+```text
+                 House i
+                /       \
+             Skip       Rob
+              │          │
+          dp[i-1]    dp[i-2] + value
+              \          /
+               \        /
+                 MAX
+```
+
+---
+
+# PART 4 — THE 0/1 KNAPSACK PATTERN
+
+You have:
+
+```text
+Items
+Weight
+Value
+Bag capacity
+```
+
+For every item:
+
+```text
+Take
+or
+Don't Take
+```
+
+This creates the classic DP state:
+
+```text
+dp[i][capacity]
+```
+
+Meaning:
+
+> Maximum value using the first `i` items with the given capacity.
+
+---
+
+# 🔥 KNAPSACK TRANSITION
+
+If you don't take:
+
+```text
+dp[i-1][capacity]
+```
+
+If you take:
+
+```text
+value[i] + dp[i-1][capacity-weight[i]]
+```
+
+So:
+
+```text
+dp[i][capacity] =
+max(
+    don't_take,
+    take
+)
+```
+
+---
+
+# 🧠 KNAPSACK RECOGNITION
+
+Look for:
+
+* Limited resource
+* Capacity
+* Take / don't take
+* Maximum/minimum optimization
+
+Immediately think:
+
+# **Knapsack**
+
+---
+
+# PART 5 — SUBSEQUENCE DP
+
+Examples:
+
+* Longest Increasing Subsequence
+* Longest Common Subsequence
+* Edit Distance
+
+These often involve:
+
+```text
+Index i
+Index j
+```
+
+Example:
+
+```text
+dp[i][j]
+```
+
+Meaning:
+
+> Answer using positions `i` and `j`.
+
+---
+
+# 🔥 LCS THINKING
+
+Two strings:
+
+```text
+A = "abc"
+B = "ac"
+```
+
+At each position:
+
+```text
+A[i] == B[j] ?
+```
+
+If yes:
+
+```text
+Take character
+Move both
+```
+
+If no:
+
+```text
+Try skipping from A
+OR
+Try skipping from B
+```
+
+This gives:
+
+```text
+                 dp(i,j)
+                /       \
+         skip A          skip B
+```
+
+---
+
+# 🧠 DP PATTERN RECOGNITION TABLE
+
+| Problem Signal      | DP Pattern       |
+| ------------------- | ---------------- |
+| Take / Don't Take   | Knapsack         |
+| Choose max/min      | Optimization DP  |
+| Number of ways      | Counting DP      |
+| String comparison   | 2D DP            |
+| Increasing sequence | LIS              |
+| Grid movement       | Grid DP          |
+| Buy/Sell decisions  | State Machine DP |
+| Repeated choices    | Memoization      |
+
+---
+
+# 🤖 PART 6 — WHAT IS PRODUCTION RAG?
+
+Basic RAG:
+
+```text
+User Question
+      ↓
+Vector Search
+      ↓
+Documents
+      ↓
+LLM
+      ↓
+Answer
+```
+
+Production RAG is more advanced:
+
+```text
+User
+ ↓
+Query Understanding
+ ↓
+Query Rewrite
+ ↓
+Hybrid Retrieval
+ ↓
+Reranking
+ ↓
+Context Construction
+ ↓
+LLM
+ ↓
+Verification
+ ↓
+Answer
+```
+
+🔥 This is the difference between a demo and a real system.
+
+---
+
+# PART 7 — CHUNKING
+
+You cannot always send an entire document to the LLM.
+
+So:
+
+```text
+Large Document
+      ↓
+Split into Chunks
+```
+
+Example:
+
+```text
+100-page PDF
+      ↓
+Chunk 1
+Chunk 2
+Chunk 3
+...
+```
+
+---
+
+# 🧠 BAD CHUNKING
+
+```text
+"The system uses Postgre"
+```
+
+Next chunk:
+
+```text
+"SQL for storing users."
+```
+
+Meaning gets broken.
+
+---
+
+# 🔥 GOOD CHUNKING
+
+Keep related information together:
+
+```text
+Topic
+  ↓
+Paragraph
+  ↓
+Section
+```
+
+Possible strategies:
+
+### Fixed-size chunks
+
+```text
+500 tokens
+```
+
+### Overlapping chunks
+
+```text
+Chunk 1: 1–500
+Chunk 2: 450–950
+```
+
+### Semantic chunking
+
+Split based on meaning/topic.
+
+---
+
+# PART 8 — EMBEDDINGS
+
+Each chunk becomes:
+
+```text
+Text
+ ↓
+Embedding Model
+ ↓
+Vector
+```
+
+Example conceptually:
+
+```text
+"Python programming"
+      ↓
+[0.21, -0.42, 0.89, ...]
+```
+
+Similar meanings have vectors close together.
+
+---
+
+# 🧠 VECTOR SEARCH
+
+```text
+User Query
+      ↓
+Embedding
+      ↓
+Vector Database
+      ↓
+Most Similar Chunks
+```
+
+But vector search alone can miss:
+
+* Exact keywords
+* Product codes
+* Names
+* IDs
+
+So production systems often use:
+
+# **Hybrid Search**
+
+---
+
+# 🔥 PART 9 — HYBRID SEARCH
+
+Combine:
+
+```text
+Semantic Search
+        +
+Keyword Search
+```
+
+```text
+Vector Search
+      +
+BM25 / Keyword Search
+      ↓
+Hybrid Results
+```
+
+Why?
+
+### Vector Search
+
+Good for:
+
+```text
+Meaning
+Synonyms
+Concepts
+```
+
+### Keyword Search
+
+Good for:
+
+```text
+Exact terms
+IDs
+Codes
+Names
+```
+
+---
+
+# PART 10 — RERANKING
+
+Initial retrieval:
+
+```text
+Top 20 documents
+```
+
+But maybe only 5 are truly useful.
+
+Use:
+
+```text
+Query + Document
+       ↓
+Reranker
+       ↓
+Top 5
+```
+
+Pipeline:
+
+```text
+Retrieve many
+      ↓
+Rerank
+      ↓
+Send best few to LLM
+```
+
+This improves context quality.
+
+---
+
+# 🧠 WHY RERANKING MATTERS
+
+A bad document in context can cause:
+
+```text
+Wrong Answer
+```
+
+Even if the LLM itself is powerful.
+
+Therefore:
+
+> **Better context often improves RAG more than simply changing the model.**
+
+---
+
+# PART 11 — QUERY REWRITING
+
+Users don't always ask perfect questions.
+
+User:
+
+> "Why isn't it working?"
+
+The system may need context.
+
+Rewrite:
+
+```text
+Original:
+Why isn't it working?
+
+Rewritten:
+Why is the PostgreSQL database connection
+failing in the user's application?
+```
+
+Now retrieval is much better.
+
+---
+
+# 🔥 QUERY PIPELINE
+
+```text
+User Query
+     ↓
+Understand Intent
+     ↓
+Add Context
+     ↓
+Rewrite Query
+     ↓
+Retrieve Documents
+```
+
+---
+
+# PART 12 — CONTEXT ENGINEERING
+
+Retrieved documents are not automatically good context.
+
+You must decide:
+
+* Which documents?
+* What order?
+* How much content?
+* Remove duplicates?
+* Include metadata?
+
+Pipeline:
+
+```text
+Retrieved Chunks
+       ↓
+Remove Duplicates
+       ↓
+Rerank
+       ↓
+Select Best Evidence
+       ↓
+Build Context
+       ↓
+LLM
+```
+
+This is:
+
+# **Context Engineering**
+
+---
+
+# 🧠 THE CONTEXT WINDOW PROBLEM
+
+More context isn't always better.
+
+```text
+More documents
+       ↓
+More noise
+       ↓
+More confusion
+```
+
+Therefore:
+
+> **Relevant context > Large context**
+
+---
+
+# PART 13 — RAG EVALUATION
+
+Evaluate three layers.
+
+## 1️⃣ Retrieval Quality
+
+```text
+Did we retrieve the correct information?
+```
+
+## 2️⃣ Groundedness
+
+```text
+Is the answer supported by retrieved documents?
+```
+
+## 3️⃣ Answer Quality
+
+```text
+Is the final answer useful and correct?
+```
+
+---
+
+# 🔥 RAG EVALUATION ARCHITECTURE
+
+```text
+                    USER QUERY
+                        │
+                        ▼
+                    RETRIEVER
+                        │
+                        ▼
+                 RETRIEVED DOCS
+                        │
+                 ┌──────┴──────┐
+                 ↓             ↓
+          RETRIEVAL EVAL     LLM
+                                │
+                                ▼
+                              ANSWER
+                                │
+                        ┌───────┴────────┐
+                        ↓                ↓
+                   GROUNDEDNESS      QUALITY
+```
+
+---
+
+# PART 14 — PRODUCTION RAG ARCHITECTURE
+
+```text
+                         USER
+                           │
+                           ▼
+                    API GATEWAY
+                           │
+                           ▼
+                    QUERY SERVICE
+                           │
+                    ┌──────┴──────┐
+                    ↓             ↓
+              QUERY REWRITE    INTENT
+                    │
+                    └──────┬──────┘
+                           ▼
+                     RETRIEVER
+                           │
+              ┌────────────┴────────────┐
+              ↓                         ↓
+         VECTOR DB                  KEYWORD DB
+              │                         │
+              └────────────┬────────────┘
+                           ▼
+                      HYBRID SEARCH
+                           │
+                           ▼
+                        RERANKER
+                           │
+                           ▼
+                   CONTEXT BUILDER
+                           │
+                           ▼
+                           LLM
+                           │
+                           ▼
+                      VERIFICATION
+                           │
+                           ▼
+                        RESPONSE
+```
+
+---
+
+# 🎤 MICROSOFT-STYLE INTERVIEW QUESTIONS
+
+### Q1. How do you identify a DP problem?
+
+Look for repeated subproblems and decisions where the optimal answer can be built from smaller optimal answers.
+
+### Q2. What are the four components of DP?
+
+**State, choices, transition, and base case.**
+
+### Q3. When should you use 0/1 Knapsack?
+
+When each item can either be selected once or skipped, usually under a capacity/resource constraint.
+
+### Q4. Why isn't vector search enough for production RAG?
+
+Vector search is good at semantic similarity but may miss exact keywords, IDs, codes, and names.
+
+### Q5. What is hybrid search?
+
+Combining semantic/vector retrieval with keyword-based retrieval.
+
+### Q6. Why use a reranker?
+
+To take a larger initial candidate set and identify the documents most relevant to the specific query.
+
+---
+
+# 💻 TODAY'S MINI PROJECT
+
+## 🤖 Build a Production-Style RAG Pipeline
+
+```text
+production-rag/
+│
+├── ingestion/
+│   ├── loader.py
+│   └── chunker.py
+│
+├── embeddings/
+│   └── embed.py
+│
+├── retrieval/
+│   ├── vector_search.py
+│   ├── keyword_search.py
+│   └── hybrid.py
+│
+├── reranking/
+│   └── reranker.py
+│
+├── generation/
+│   └── answer.py
+│
+├── evaluation/
+│   ├── retrieval_eval.py
+│   └── rag_eval.py
+│
+└── main.py
+```
+
+Workflow:
+
+```text
+Documents
+    ↓
+Chunking
+    ↓
+Embeddings
+    ↓
+Vector DB
+
+User Query
+    ↓
+Query Rewrite
+    ↓
+Hybrid Search
+    ↓
+Reranking
+    ↓
+Context Engineering
+    ↓
+LLM
+    ↓
+Grounded Answer
+```
+
+---
+
+# 🧪 TODAY'S DSA PRACTICE
+
+### Easy → Medium
+
+1. **Climbing Stairs**
+2. **House Robber**
+3. **Coin Change**
+4. **0/1 Knapsack**
+5. **Longest Increasing Subsequence**
+
+For every problem, follow:
+
+```text
+1. What is my state?
+2. What choices do I have?
+3. What is the transition?
+4. What is the base case?
+```
+
+---
+
+# 📝 DAY 87 CHECKLIST
+
+## 💻 DSA
+
+* [ ] Understand DP signals
+* [ ] Learn State → Choice → Transition → Base Case
+* [ ] Convert recursion to memoization
+* [ ] Convert memoization to tabulation
+* [ ] Solve House Robber
+* [ ] Understand Knapsack
+* [ ] Identify subsequence DP
+
+## 🤖 AI
+
+* [ ] Understand chunking
+* [ ] Learn embeddings
+* [ ] Understand vector search
+* [ ] Learn hybrid search
+* [ ] Understand reranking
+* [ ] Learn query rewriting
+* [ ] Learn context engineering
+* [ ] Understand RAG evaluation
+
+---
+
+# 🏆 DAY 87 PROGRESS
+
+## **87 / 150 → 58% COMPLETE** 🎯
+
+```text
+███████████████████████░░░░░░░░░░░░░░ 58%
+```
+
+# 🔑 TODAY'S TWO GOLDEN RULES
+
+### 💻 DSA
+
+> **DP = State + Choices + Transition + Base Case**
+
+### 🤖 AI
+
+> **RAG quality depends heavily on the quality of retrieved context.**
+
+---
+
+# 🔜 DAY 88
+
+## 💻 DSA — DP Pattern Mastery
+
+* Coin Change
+* Unbounded Knapsack
+* Partition DP
+* Subset Sum
+* Target Sum
+* Space Optimization
+
+## 🤖 AI Engineering — Advanced RAG
+
+* Agentic RAG
+* Corrective RAG
+* Adaptive RAG
+* Multi-query retrieval
+* Parent-child retrieval
+* Knowledge graphs + RAG
+* RAG failure handling
+
+🚀 **Next milestone: DAY 100 / 150 → 66.7% COMPLETE.**
