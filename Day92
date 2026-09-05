@@ -1,0 +1,1174 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 88 / 150
+
+## 🧠 DP Pattern Mastery + Advanced RAG Systems
+
+**Completed:** 87 / 150
+**Today:** **DAY 88**
+**Progress after today:** **88 / 150 → 58.7%** 🎯
+**Remaining:** **62 days**
+
+Today we go deeper into two extremely important areas:
+
+> 💻 **DSA:** Recognizing major Dynamic Programming patterns
+> 🤖 **AI Engineering:** Making RAG systems smarter, adaptive, and self-correcting
+
+---
+
+# 🎯 TODAY'S TARGETS
+
+## 💻 DSA — DP Patterns
+
+* Coin Change
+* Unbounded Knapsack
+* Subset Sum
+* Partition Equal Subset Sum
+* Target Sum
+* Space Optimization
+* DP pattern recognition
+
+## 🤖 AI Engineering — Advanced RAG
+
+* Agentic RAG
+* Corrective RAG
+* Adaptive RAG
+* Multi-query retrieval
+* Parent-child retrieval
+* Knowledge Graph RAG
+* RAG failure handling
+
+---
+
+# 🧠 PART 1 — THE BIG DP PATTERN MAP
+
+You already learned:
+
+```text
+STATE
+  ↓
+CHOICES
+  ↓
+TRANSITION
+  ↓
+BASE CASE
+```
+
+Now let's organize DP into patterns:
+
+```text
+                    DYNAMIC PROGRAMMING
+                           │
+        ┌──────────────────┼──────────────────┐
+        ↓                  ↓                  ↓
+    Linear DP          Knapsack DP       Sequence DP
+        │                  │                  │
+   House Robber       Subset Sum          LCS
+   Climbing Stairs    Coin Change         LIS
+                      Partition
+                           │
+                           ↓
+                    Optimization DP
+```
+
+The goal is not to memorize 100 solutions.
+
+The goal is:
+
+> **Recognize the pattern hiding inside the problem.**
+
+---
+
+# 💰 PART 2 — COIN CHANGE
+
+Suppose:
+
+```text
+Coins = [1, 2, 5]
+Amount = 11
+```
+
+Find:
+
+> Minimum number of coins needed.
+
+Example:
+
+```text
+11 = 5 + 5 + 1
+```
+
+Answer:
+
+```text
+3
+```
+
+---
+
+## 🧠 STATE
+
+Let:
+
+```text
+dp[x]
+```
+
+mean:
+
+> Minimum coins needed to create amount `x`.
+
+---
+
+## 🔥 CHOICE
+
+For every coin:
+
+```text
+Use coin
+```
+
+If we use coin `c`:
+
+```text
+dp[x] = dp[x-c] + 1
+```
+
+Take the minimum.
+
+---
+
+## 💻 Python
+
+```python
+def coinChange(coins, amount):
+    dp = [float("inf")] * (amount + 1)
+    dp[0] = 0
+
+    for x in range(1, amount + 1):
+        for coin in coins:
+            if coin <= x:
+                dp[x] = min(dp[x], dp[x - coin] + 1)
+
+    return -1 if dp[amount] == float("inf") else dp[amount]
+```
+
+### Complexity
+
+```text
+Time:  O(amount × number_of_coins)
+Space: O(amount)
+```
+
+---
+
+# 🔁 PART 3 — UNBOUNDED KNAPSACK
+
+The difference between **0/1 Knapsack** and **Unbounded Knapsack** is simple.
+
+## 0/1 Knapsack
+
+Each item:
+
+```text
+Take once
+OR
+Don't take
+```
+
+## Unbounded Knapsack
+
+Each item:
+
+```text
+Take again
+Take again
+Take again
+...
+```
+
+Unlimited usage.
+
+---
+
+# 🧠 RECOGNITION SIGNAL
+
+If the problem says:
+
+* Unlimited
+* Any number of times
+* Reusable
+* Infinite supply
+
+Think:
+
+# **Unbounded Knapsack**
+
+Examples:
+
+* Coin Change
+* Rod Cutting
+* Unlimited items
+
+---
+
+# 🔥 PART 4 — SUBSET SUM
+
+Question:
+
+> Can we select some numbers whose sum equals `target`?
+
+Example:
+
+```text
+nums = [3, 5, 7, 10]
+target = 15
+```
+
+Possible:
+
+```text
+5 + 10 = 15
+```
+
+So:
+
+```text
+True
+```
+
+---
+
+## 🧠 STATE
+
+```text
+dp[i]
+```
+
+Meaning:
+
+> Can we make sum `i`?
+
+Initialize:
+
+```text
+dp[0] = True
+```
+
+Because:
+
+> We can always make sum 0 by choosing nothing.
+
+---
+
+## 🔥 TRANSITION
+
+For every number:
+
+```text
+num
+```
+
+Update:
+
+```text
+dp[s] = dp[s] OR dp[s-num]
+```
+
+---
+
+# ⚠️ VERY IMPORTANT — LOOP DIRECTION
+
+For **0/1 problems**:
+
+```text
+Go backwards
+```
+
+```python
+for s in range(target, num - 1, -1):
+```
+
+Why?
+
+To prevent using the same number multiple times.
+
+---
+
+## 💻 Python
+
+```python
+def subsetSum(nums, target):
+    dp = [False] * (target + 1)
+    dp[0] = True
+
+    for num in nums:
+        for s in range(target, num - 1, -1):
+            dp[s] = dp[s] or dp[s - num]
+
+    return dp[target]
+```
+
+---
+
+# 🔥 GOLDEN DP LOOP TRICK
+
+```text
+0/1 Knapsack
+↓
+RIGHT → LEFT
+```
+
+```text
+Unbounded Knapsack
+↓
+LEFT → RIGHT
+```
+
+Why?
+
+```text
+Backward = use once
+
+Forward = reuse allowed
+```
+
+🔥 **This is an important interview trick.**
+
+---
+
+# ⚖️ PART 5 — PARTITION EQUAL SUBSET SUM
+
+Question:
+
+> Can we divide the array into two subsets with equal sum?
+
+Example:
+
+```text
+[1, 5, 11, 5]
+```
+
+Total:
+
+```text
+22
+```
+
+We need:
+
+```text
+22 / 2 = 11
+```
+
+So the real problem becomes:
+
+> Can we find a subset with sum `11`?
+
+Therefore:
+
+```text
+Partition Equal Subset
+        ↓
+Subset Sum
+```
+
+---
+
+# 🧠 TRANSFORMATION THINKING
+
+This is important.
+
+Many difficult problems become familiar DP problems after transformation.
+
+```text
+Original Problem
+       ↓
+Mathematical Transformation
+       ↓
+Known DP Pattern
+```
+
+---
+
+# 🎯 PART 6 — TARGET SUM
+
+Example:
+
+```text
+nums = [1, 1, 1, 1, 1]
+target = 3
+```
+
+For each number:
+
+```text
++num
+OR
+-num
+```
+
+Find number of ways.
+
+---
+
+## 🧠 STATE THINKING
+
+Naive approach:
+
+```text
+dp[index][current_sum]
+```
+
+At each index:
+
+```text
++ nums[index]
+- nums[index]
+```
+
+But there is also a mathematical transformation.
+
+Let:
+
+```text
+P = positive numbers sum
+N = negative numbers sum
+```
+
+Then:
+
+```text
+P - N = target
+```
+
+And:
+
+```text
+P + N = total_sum
+```
+
+Add both:
+
+```text
+2P = target + total_sum
+```
+
+Therefore:
+
+Now Target Sum becomes:
+
+# **Count subsets with sum P**
+
+🔥 This is advanced DP pattern recognition.
+
+---
+
+# 🚀 PART 7 — SPACE OPTIMIZATION
+
+Suppose:
+
+```text
+dp[i]
+```
+
+only depends on:
+
+```text
+dp[i-1]
+```
+
+Then you don't need the full array.
+
+Example:
+
+```text
+dp[i] = dp[i-1] + dp[i-2]
+```
+
+You only need:
+
+```text
+previous 2 values
+```
+
+So:
+
+```python
+a, b = 1, 1
+
+for _ in range(n):
+    a, b = b, a + b
+```
+
+---
+
+# 🧠 SPACE OPTIMIZATION RULE
+
+Ask:
+
+> **How many previous states does my current state actually depend on?**
+
+If only:
+
+```text
+Previous row
+```
+
+Use:
+
+```text
+1D DP
+```
+
+If only:
+
+```text
+Previous 2 values
+```
+
+Use:
+
+```text
+Variables
+```
+
+---
+
+# 💻 DP RECOGNITION CHEAT SHEET
+
+| Signal                  | Pattern            |
+| ----------------------- | ------------------ |
+| Minimum number of coins | Coin Change        |
+| Unlimited choices       | Unbounded Knapsack |
+| Take once               | 0/1 Knapsack       |
+| Can sum to target?      | Subset Sum         |
+| Equal partition         | Subset Sum         |
+| + / - choices           | Target Sum         |
+| Count ways              | Counting DP        |
+| Max/min result          | Optimization DP    |
+
+---
+
+# 🤖 PART 8 — WHY BASIC RAG FAILS
+
+Basic RAG:
+
+```text
+Question
+   ↓
+Retrieve
+   ↓
+LLM
+```
+
+But what if:
+
+❌ No relevant documents are found?
+
+❌ The query is ambiguous?
+
+❌ Retrieved documents contradict each other?
+
+❌ The answer requires multiple searches?
+
+A basic pipeline cannot handle these intelligently.
+
+That's where:
+
+# **Advanced RAG**
+
+comes in.
+
+---
+
+# 🤖 PART 9 — AGENTIC RAG
+
+Agentic RAG gives the system decision-making ability.
+
+Instead of:
+
+```text
+Always retrieve → Always answer
+```
+
+The agent decides:
+
+```text
+Do I need retrieval?
+        │
+   ┌────┴────┐
+   ↓         ↓
+  YES        NO
+   ↓         ↓
+Retrieve   Answer directly
+   ↓
+Enough information?
+   │
+ ┌─┴─┐
+ NO  YES
+ ↓    ↓
+Search Answer
+Again
+```
+
+---
+
+# 🧠 AGENTIC RAG LOOP
+
+```text
+USER QUERY
+     ↓
+   AGENT
+     ↓
+Need information?
+     │
+ ┌───┴────┐
+ ↓        ↓
+YES       NO
+ ↓         ↓
+SEARCH    ANSWER
+ ↓
+EVALUATE RESULTS
+ ↓
+Enough?
+ │
+NO ─────→ SEARCH AGAIN
+ │
+YES
+ ↓
+ANSWER
+```
+
+This is more flexible than normal RAG.
+
+---
+
+# 🛠️ PART 10 — CORRECTIVE RAG
+
+Corrective RAG asks:
+
+> **Are the retrieved documents actually useful?**
+
+Pipeline:
+
+```text
+Query
+ ↓
+Retrieve
+ ↓
+Evaluate Retrieval
+ ↓
+Relevant?
+ ┌────┴────┐
+YES        NO
+ ↓          ↓
+Answer     Search Again
+             ↓
+          Alternative Source
+```
+
+The system corrects poor retrieval.
+
+---
+
+# 🔥 CORE IDEA
+
+Normal RAG:
+
+```text
+Retrieve → Trust
+```
+
+Corrective RAG:
+
+```text
+Retrieve → Verify → Trust
+```
+
+Much better for production.
+
+---
+
+# 🧠 PART 11 — ADAPTIVE RAG
+
+Not every question needs the same strategy.
+
+Example:
+
+### Simple question
+
+```text
+"What is Python?"
+```
+
+Maybe:
+
+```text
+Direct answer
+```
+
+### Company policy question
+
+```text
+"What is our leave policy?"
+```
+
+Requires:
+
+```text
+Internal retrieval
+```
+
+### Complex research question
+
+Requires:
+
+```text
+Multiple searches
+Multiple sources
+```
+
+So:
+
+```text
+Question
+   ↓
+Classify Complexity
+   ↓
+Choose Strategy
+```
+
+This is:
+
+# **Adaptive RAG**
+
+---
+
+# 🔥 PART 12 — MULTI-QUERY RETRIEVAL
+
+A single query may miss information.
+
+User:
+
+> "How does the authentication system work?"
+
+Generate multiple retrieval queries:
+
+```text
+Authentication architecture
+```
+
+```text
+Login flow
+```
+
+```text
+JWT implementation
+```
+
+```text
+User session management
+```
+
+Then:
+
+```text
+Multiple Queries
+       ↓
+Multiple Retrieval Results
+       ↓
+Combine
+       ↓
+Rerank
+       ↓
+Best Context
+```
+
+---
+
+# 🌳 PART 13 — PARENT-CHILD RETRIEVAL
+
+Problem:
+
+Small chunks are good for searching.
+
+But:
+
+```text
+Small chunk
+↓
+Less context
+```
+
+Large chunks:
+
+```text
+More context
+↓
+Worse precision
+```
+
+Solution:
+
+# Parent–Child Retrieval
+
+```text
+Large Document
+      │
+      ▼
+Parent Chunk
+      │
+ ┌────┼────┐
+ ↓    ↓    ↓
+Child Child Child
+```
+
+### Search:
+
+```text
+Search child chunks
+```
+
+### Return:
+
+```text
+Retrieve parent context
+```
+
+Best of both worlds:
+
+```text
+Small chunks → Precision
+
+Large chunks → Context
+```
+
+---
+
+# 🕸️ PART 14 — KNOWLEDGE GRAPH RAG
+
+Vector databases understand:
+
+```text
+Semantic similarity
+```
+
+But relationships can be important.
+
+Example:
+
+```text
+User
+ ↓
+placed
+ ↓
+Order
+ ↓
+contains
+ ↓
+Product
+```
+
+This is a graph.
+
+Knowledge Graph RAG can retrieve based on:
+
+```text
+Entities
+Relationships
+Connections
+```
+
+---
+
+# 🧠 GRAPH RAG MODEL
+
+```text
+QUESTION
+    ↓
+ENTITY EXTRACTION
+    ↓
+KNOWLEDGE GRAPH
+    ↓
+RELEVANT ENTITIES
+    ↓
+CONNECTED INFORMATION
+    ↓
+LLM
+```
+
+Useful when information is highly connected.
+
+---
+
+# 🚨 PART 15 — RAG FAILURE HANDLING
+
+Production RAG must handle:
+
+### Failure 1: No relevant documents
+
+Response:
+
+```text
+"I couldn't find enough reliable information."
+```
+
+Better than hallucinating.
+
+---
+
+### Failure 2: Conflicting documents
+
+```text
+Document A
+      ↓
+Answer = X
+
+Document B
+      ↓
+Answer = Y
+```
+
+System should:
+
+```text
+Detect conflict
+```
+
+Then:
+
+```text
+Prioritize authoritative source
+OR
+Tell user information conflicts
+```
+
+---
+
+### Failure 3: Low confidence
+
+```text
+Low retrieval score
+      ↓
+Don't pretend certainty
+```
+
+Instead:
+
+```text
+Ask clarification
+Search differently
+Escalate
+```
+
+---
+
+# 🏗️ PART 16 — ADVANCED RAG ARCHITECTURE
+
+```text
+                         USER
+                           │
+                           ▼
+                    QUERY ANALYZER
+                           │
+              ┌────────────┼────────────┐
+              ↓            ↓            ↓
+           SIMPLE       INTERNAL      COMPLEX
+              │            │            │
+              ↓            ↓            ↓
+          DIRECT       STANDARD       AGENTIC
+          ANSWER          RAG           RAG
+                           │             │
+                           ▼             ▼
+                      RETRIEVER     MULTI-QUERY
+                           │             │
+                           └──────┬──────┘
+                                  ▼
+                             RERANKER
+                                  │
+                                  ▼
+                         RETRIEVAL CHECK
+                                  │
+                           ┌──────┴──────┐
+                           ↓             ↓
+                        GOOD           BAD
+                           │             │
+                           ▼             ▼
+                        ANSWER      CORRECTIVE
+                                       SEARCH
+```
+
+🔥 This is much closer to real production RAG.
+
+---
+
+# 🎤 MICROSOFT-STYLE INTERVIEW QUESTIONS
+
+### Q1. How do you distinguish 0/1 Knapsack from Unbounded Knapsack?
+
+In 0/1 Knapsack, each item can be used once. In Unbounded Knapsack, an item can be used unlimited times.
+
+### Q2. Why do we iterate backwards in 0/1 Knapsack?
+
+To prevent the same item from being reused multiple times in the same iteration.
+
+### Q3. How does Partition Equal Subset Sum reduce to Subset Sum?
+
+If the total sum is even, we check whether a subset exists with sum equal to half the total.
+
+### Q4. What is Agentic RAG?
+
+A RAG architecture where an agent dynamically decides when and how to retrieve information and can perform multiple retrieval steps.
+
+### Q5. What is Corrective RAG?
+
+A system that evaluates retrieved information and changes its retrieval strategy when the retrieved context is insufficient or irrelevant.
+
+### Q6. Why use Parent–Child Retrieval?
+
+Small child chunks provide precise retrieval, while larger parent chunks provide enough context for answer generation.
+
+---
+
+# 💻 TODAY'S MINI PROJECT
+
+## 🤖 Build an Adaptive RAG System
+
+```text
+adaptive-rag/
+│
+├── query/
+│   ├── classifier.py
+│   └── rewrite.py
+│
+├── retrieval/
+│   ├── vector.py
+│   ├── keyword.py
+│   ├── multi_query.py
+│   └── parent_child.py
+│
+├── evaluation/
+│   └── relevance.py
+│
+├── correction/
+│   └── corrective_rag.py
+│
+├── graph/
+│   └── knowledge_graph.py
+│
+└── main.py
+```
+
+---
+
+## Workflow
+
+```text
+User Query
+     ↓
+Query Classification
+     ↓
+Choose Strategy
+     │
+ ┌───┼───────────┐
+ ↓   ↓           ↓
+Simple Standard Complex
+ ↓     ↓           ↓
+LLM   RAG      Agentic RAG
+         ↓
+   Retrieval Check
+         ↓
+    Good / Bad
+       │
+       └──→ Corrective Retrieval
+```
+
+---
+
+# 📝 TODAY'S PRACTICE
+
+## 💻 DSA
+
+* [ ] Solve Coin Change
+* [ ] Understand Unbounded Knapsack
+* [ ] Solve Subset Sum
+* [ ] Solve Partition Equal Subset Sum
+* [ ] Understand Target Sum transformation
+* [ ] Practice backward vs forward loops
+* [ ] Identify space optimization opportunities
+
+## 🤖 AI
+
+* [ ] Explain Agentic RAG
+* [ ] Explain Corrective RAG
+* [ ] Explain Adaptive RAG
+* [ ] Design Multi-query retrieval
+* [ ] Understand Parent–Child retrieval
+* [ ] Learn Knowledge Graph RAG
+* [ ] Design RAG failure handling
+
+---
+
+# 📊 DAY 88 TRACKER
+
+| Topic                  | Status |
+| ---------------------- | :----: |
+| Coin Change            |    ✅   |
+| Unbounded Knapsack     |    ✅   |
+| Subset Sum             |    ✅   |
+| Partition DP           |    ✅   |
+| Target Sum             |    ✅   |
+| Space Optimization     |    ✅   |
+| Agentic RAG            |    ✅   |
+| Corrective RAG         |    ✅   |
+| Adaptive RAG           |    ✅   |
+| Multi-query Retrieval  |    ✅   |
+| Parent–Child Retrieval |    ✅   |
+| Knowledge Graph RAG    |    ✅   |
+| RAG Failure Handling   |    ✅   |
+| Adaptive RAG Project   |    ⬜   |
+
+---
+
+# 🏆 PROGRESS
+
+## **DAY 88 / 150 → 58.7% COMPLETE** 🎯
+
+```text
+███████████████████████░░░░░░░░░░░░░░ 58.7%
+```
+
+# 🔑 TODAY'S GOLDEN RULES
+
+### 💻 DP
+
+> **0/1 = iterate backward. Unlimited = iterate forward.**
+
+### 🤖 RAG
+
+> **Don't blindly trust retrieval. Retrieve → Evaluate → Correct when necessary.**
+
+---
+
+# 🔜 DAY 89
+
+## 💻 DSA — Advanced DP
+
+* Longest Increasing Subsequence
+* Longest Common Subsequence
+* Edit Distance
+* DP on Strings
+* DP optimization techniques
+
+## 🤖 AI Engineering — AI Agents in Production
+
+* Agent frameworks
+* Tool calling
+* State machines
+* Workflow orchestration
+* LangGraph concepts
+* Durable execution
+* Human-in-the-loop systems
+
+🚀 **Next milestone: DAY 100 / 150 → 66.7% COMPLETE.**
