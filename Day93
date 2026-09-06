@@ -1,0 +1,1028 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 89 / 150
+
+## 🧠 Advanced DP on Sequences + Production AI Agents
+
+**Completed:** 88 / 150
+**Today:** **DAY 89**
+**Progress after today:** **89 / 150 → 59.3%** 🎯
+**Remaining:** **61 days**
+
+Today’s theme:
+
+> 💻 **DSA:** Learn how DP solves sequence and string problems.
+> 🤖 **AI:** Learn how real AI agents make decisions, use tools, and execute workflows.
+
+---
+
+# 🎯 TODAY'S TARGETS
+
+## 💻 DSA — Advanced DP
+
+* Longest Increasing Subsequence (LIS)
+* Longest Common Subsequence (LCS)
+* Edit Distance
+* DP on strings
+* 1D vs 2D DP
+* Sequence DP recognition
+
+## 🤖 AI Engineering — Production AI Agents
+
+* What is an AI Agent?
+* Tool calling
+* Agent workflows
+* State machines
+* LangGraph concepts
+* Durable execution
+* Human-in-the-loop
+* Production architecture
+
+---
+
+# 🧠 PART 1 — SEQUENCE DP MINDSET
+
+When you see:
+
+* Array
+* String
+* Sequence
+* Subsequence
+* Compare two strings
+
+Ask:
+
+> **Does my answer depend on positions/indexes?**
+
+Usually your DP state looks like:
+
+```text
+One sequence:
+dp[i]
+
+Two sequences:
+dp[i][j]
+```
+
+### Golden rule:
+
+> **The number of changing positions often tells you the dimensions of your DP state.**
+
+---
+
+# 🔥 PART 2 — LONGEST INCREASING SUBSEQUENCE (LIS)
+
+Example:
+
+```text
+nums = [10, 9, 2, 5, 3, 7, 101, 18]
+```
+
+One longest increasing subsequence:
+
+```text
+2 → 3 → 7 → 101
+```
+
+Answer:
+
+```text
+4
+```
+
+---
+
+## 🧠 DP STATE
+
+Let:
+
+```text
+dp[i]
+```
+
+mean:
+
+> Length of the longest increasing subsequence ending at index `i`.
+
+---
+
+## 🔥 TRANSITION
+
+For every previous element `j`:
+
+```text
+j < i
+```
+
+If:
+
+```text
+nums[j] < nums[i]
+```
+
+Then we can extend the sequence.
+
+---
+
+## 💻 Python — DP Solution
+
+```python
+def lengthOfLIS(nums):
+    n = len(nums)
+    dp = [1] * n
+
+    for i in range(n):
+        for j in range(i):
+            if nums[j] < nums[i]:
+                dp[i] = max(dp[i], dp[j] + 1)
+
+    return max(dp)
+```
+
+### Complexity
+
+```text
+Time:  O(n²)
+Space: O(n)
+```
+
+---
+
+# ⚡ LIS INTERVIEW INSIGHT
+
+There is also an optimized LIS solution using:
+
+# **Binary Search**
+
+```text
+Time: O(n log n)
+```
+
+But first understand the DP solution.
+
+Interview progression:
+
+```text
+Brute Force
+    ↓
+DP O(n²)
+    ↓
+Binary Search O(n log n)
+```
+
+---
+
+# 🧠 PART 3 — LONGEST COMMON SUBSEQUENCE (LCS)
+
+Given:
+
+```text
+text1 = "abcde"
+text2 = "ace"
+```
+
+Common subsequence:
+
+```text
+a → c → e
+```
+
+Answer:
+
+```text
+3
+```
+
+---
+
+## 🧠 STATE
+
+We are comparing two positions:
+
+```text
+i → position in text1
+j → position in text2
+```
+
+So:
+
+```text
+dp[i][j]
+```
+
+This is why LCS is a **2D DP problem**.
+
+---
+
+## 🔥 CHOICES
+
+### If characters match
+
+```text
+text1[i] == text2[j]
+```
+
+Take the character and move both pointers.
+
+### If they don't match
+
+Try:
+
+```text
+Skip from text1
+OR
+Skip from text2
+```
+
+---
+
+## 💻 Python
+
+```python
+def longestCommonSubsequence(text1, text2):
+    m, n = len(text1), len(text2)
+
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+
+    for i in range(m - 1, -1, -1):
+        for j in range(n - 1, -1, -1):
+
+            if text1[i] == text2[j]:
+                dp[i][j] = 1 + dp[i + 1][j + 1]
+
+            else:
+                dp[i][j] = max(
+                    dp[i + 1][j],
+                    dp[i][j + 1]
+                )
+
+    return dp[0][0]
+```
+
+---
+
+# 🧠 LCS VISUAL THINKING
+
+```text
+          text2
+        a   c   e
+
+text1
+a       ✓
+b
+c           ✓
+d
+e               ✓
+```
+
+Whenever characters match:
+
+```text
+Take diagonal
+```
+
+When they don't:
+
+```text
+Try both possibilities
+```
+
+---
+
+# 🔥 PART 4 — EDIT DISTANCE
+
+Question:
+
+> What is the minimum number of operations required to convert one string into another?
+
+Allowed operations:
+
+```text
+Insert
+Delete
+Replace
+```
+
+Example:
+
+```text
+horse → ros
+```
+
+---
+
+## 🧠 STATE
+
+```text
+dp[i][j]
+```
+
+Meaning:
+
+> Minimum operations needed to convert the remaining part of string 1 into the remaining part of string 2.
+
+---
+
+## 🔥 TRANSITION
+
+If characters match:
+
+```text
+Move both
+```
+
+Otherwise choose minimum:
+
+```text
+Insert
+Delete
+Replace
+```
+
+---
+
+# 💻 Python
+
+```python
+def minDistance(word1, word2):
+    m, n = len(word1), len(word2)
+
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+
+    for i in range(m + 1):
+        dp[i][n] = m - i
+
+    for j in range(n + 1):
+        dp[m][j] = n - j
+
+    for i in range(m - 1, -1, -1):
+        for j in range(n - 1, -1, -1):
+
+            if word1[i] == word2[j]:
+                dp[i][j] = dp[i + 1][j + 1]
+
+            else:
+                dp[i][j] = 1 + min(
+                    dp[i + 1][j],      # delete
+                    dp[i][j + 1],      # insert
+                    dp[i + 1][j + 1]   # replace
+                )
+
+    return dp[0][0]
+```
+
+---
+
+# 🧠 PART 5 — STRING DP RECOGNITION
+
+| Problem Signal                  | Likely DP          |
+| ------------------------------- | ------------------ |
+| Longest common pattern          | LCS                |
+| Minimum changes between strings | Edit Distance      |
+| Palindrome                      | Interval/String DP |
+| Number of ways to decode        | 1D DP              |
+| Match patterns                  | 2D DP              |
+| Compare two strings             | `dp[i][j]`         |
+
+---
+
+# 🔥 THE MOST IMPORTANT DP QUESTION
+
+Whenever you're stuck, ask:
+
+> **What information do I need from the past to make my next decision?**
+
+That information becomes your:
+
+# **STATE**
+
+---
+
+# 🤖 PART 6 — WHAT IS AN AI AGENT?
+
+A normal chatbot:
+
+```text
+Input
+  ↓
+LLM
+  ↓
+Output
+```
+
+An AI Agent:
+
+```text
+Goal
+ ↓
+Think
+ ↓
+Choose Action
+ ↓
+Use Tool
+ ↓
+Observe Result
+ ↓
+Decide Next Action
+ ↓
+Repeat
+```
+
+The key difference:
+
+> **An agent can take actions, not just generate text.**
+
+---
+
+# 🛠️ PART 7 — TOOL CALLING
+
+Imagine a user asks:
+
+> "What is the weather today?"
+
+The LLM itself should not guess.
+
+Instead:
+
+```text
+User
+ ↓
+Agent
+ ↓
+Weather Tool
+ ↓
+Live Data
+ ↓
+Agent
+ ↓
+Answer
+```
+
+Tools can include:
+
+* Search
+* Database
+* APIs
+* Calculator
+* Email
+* Calendar
+* File systems
+
+---
+
+# 🧠 AGENT TOOL DECISION
+
+```text
+User Request
+      ↓
+Does LLM know enough?
+   ┌──────┴──────┐
+   ↓             ↓
+  YES            NO
+   ↓             ↓
+Answer        Need Tool
+                 ↓
+              Call Tool
+                 ↓
+              Observe
+                 ↓
+               Answer
+```
+
+---
+
+# 🔥 PART 8 — AGENT WORKFLOW VS AGENT
+
+This distinction is important.
+
+## Workflow
+
+```text
+Step 1 → Step 2 → Step 3
+```
+
+The path is predefined.
+
+## Agent
+
+```text
+Goal
+ ↓
+Decide what to do
+ ↓
+Choose next action dynamically
+```
+
+The path can change.
+
+---
+
+### Real-world example
+
+## Workflow
+
+```text
+Upload Resume
+↓
+Extract Skills
+↓
+Generate Summary
+```
+
+Fixed.
+
+## Agent
+
+```text
+User Goal:
+Find me a job
+↓
+Search Jobs
+↓
+Analyze Profile
+↓
+Compare Matches
+↓
+Need More Information?
+↓
+Search Again
+```
+
+Dynamic.
+
+---
+
+# 🧠 PART 9 — AGENTS AS STATE MACHINES
+
+Production agents need state.
+
+Example:
+
+```text
+START
+ ↓
+UNDERSTAND_QUERY
+ ↓
+SEARCH
+ ↓
+ANALYZE
+ ↓
+ANSWER
+ ↓
+END
+```
+
+But sometimes:
+
+```text
+SEARCH
+ ↓
+Bad Results
+ ↓
+SEARCH AGAIN
+```
+
+So:
+
+```text
+               ┌─────────────┐
+               ↓             │
+SEARCH → EVALUATE → RETRY ───┘
+              ↓
+            ANSWER
+```
+
+This is why agent frameworks often use graph/state-machine concepts.
+
+---
+
+# 🔥 PART 10 — LANGGRAPH CONCEPTUAL MODEL
+
+You don't need to memorize a framework yet.
+
+Understand the architecture:
+
+```text
+STATE
+ │
+ ├── Node: Search
+ │
+ ├── Node: Reason
+ │
+ ├── Node: Tool Call
+ │
+ └── Node: Respond
+```
+
+Connections determine:
+
+```text
+Which step happens next?
+```
+
+Example:
+
+```text
+User
+ ↓
+Understand
+ ↓
+Need Search?
+ ┌───────┴────────┐
+ YES              NO
+ ↓                ↓
+Search           Answer
+ ↓
+Evaluate
+ ↓
+Answer
+```
+
+This graph-based model is powerful for complex agents.
+
+---
+
+# 🧠 PART 11 — DURABLE EXECUTION
+
+Imagine an agent performing a long task:
+
+```text
+Research
+↓
+Analyze
+↓
+Generate Report
+↓
+Send Email
+```
+
+What if the server crashes after analysis?
+
+Without saved state:
+
+```text
+❌ Start everything again
+```
+
+With durable execution:
+
+```text
+Research ✅
+Analyze ✅
+Generate Report ⏳
+```
+
+Continue from:
+
+```text
+Generate Report
+```
+
+This is called:
+
+# **Durable Execution**
+
+---
+
+# 🔥 PART 12 — HUMAN-IN-THE-LOOP
+
+Not every action should be fully automated.
+
+Example:
+
+```text
+Agent wants to:
+Send money
+Delete database
+Send important email
+```
+
+Better:
+
+```text
+Agent proposes action
+        ↓
+Human approval
+        ↓
+Execute
+```
+
+Architecture:
+
+```text
+Agent
+ ↓
+Proposed Action
+ ↓
+Human Review
+ ┌────┴────┐
+Approve    Reject
+ ↓           ↓
+Execute    Stop
+```
+
+---
+
+# 🛡️ PART 13 — AI AGENT SAFETY
+
+Production agents should have boundaries.
+
+```text
+Agent
+ ↓
+Can it do this action?
+ ↓
+Permission Check
+ ↓
+Safe?
+ ┌────┴─────┐
+YES         NO
+ ↓           ↓
+Execute     Block
+```
+
+Important controls:
+
+* Tool permissions
+* Input validation
+* Output validation
+* Human approval
+* Rate limits
+* Audit logs
+
+---
+
+# 🏗️ PART 14 — PRODUCTION AI AGENT ARCHITECTURE
+
+```text
+                        USER
+                          │
+                          ▼
+                     API LAYER
+                          │
+                          ▼
+                    AGENT ORCHESTRATOR
+                          │
+          ┌───────────────┼───────────────┐
+          ▼               ▼               ▼
+       MEMORY           PLANNER          STATE
+          │               │               │
+          └───────────────┼───────────────┘
+                          ▼
+                    TOOL ROUTER
+          ┌───────────────┼───────────────┐
+          ▼               ▼               ▼
+       SEARCH          DATABASE          APIs
+          │               │               │
+          └───────────────┼───────────────┘
+                          ▼
+                      OBSERVATION
+                          │
+                          ▼
+                    NEXT DECISION
+                          │
+                          ▼
+                      RESPONSE
+```
+
+---
+
+# 🚨 PART 15 — AGENT FAILURE HANDLING
+
+What can go wrong?
+
+### 1. Tool fails
+
+```text
+API Error
+```
+
+Solution:
+
+```text
+Retry → Fallback → Inform User
+```
+
+---
+
+### 2. Infinite loops
+
+```text
+Search
+ ↓
+Search Again
+ ↓
+Search Again
+ ↓
+...
+```
+
+Solution:
+
+```text
+Maximum step limit
+```
+
+---
+
+### 3. Wrong tool
+
+Solution:
+
+```text
+Tool validation
+```
+
+---
+
+### 4. Dangerous action
+
+Solution:
+
+```text
+Human approval
+```
+
+---
+
+### 5. Agent loses context
+
+Solution:
+
+```text
+Persistent state
+```
+
+---
+
+# 🎤 MICROSOFT-STYLE INTERVIEW QUESTIONS
+
+### Q1. What is the difference between an AI workflow and an AI agent?
+
+A workflow follows predefined steps. An agent dynamically chooses actions based on the current situation and goal.
+
+### Q2. Why are state machines useful for AI agents?
+
+They make agent execution explicit, controllable, debuggable, and easier to recover when failures occur.
+
+### Q3. What is durable execution?
+
+Saving execution state so long-running workflows can resume after crashes or interruptions.
+
+### Q4. When should human-in-the-loop be used?
+
+For high-risk, irreversible, expensive, or sensitive actions.
+
+### Q5. What is the most important DP skill?
+
+Correctly defining the state that contains exactly the information needed for future decisions.
+
+---
+
+# 💻 TODAY'S MINI PROJECT
+
+## 🤖 Build a Simple Production-Style AI Agent
+
+```text
+ai-agent/
+│
+├── agent/
+│   ├── planner.py
+│   ├── state.py
+│   └── executor.py
+│
+├── tools/
+│   ├── search.py
+│   ├── database.py
+│   └── calculator.py
+│
+├── safety/
+│   ├── permissions.py
+│   └── validator.py
+│
+├── memory/
+│   └── storage.py
+│
+└── main.py
+```
+
+### Workflow
+
+```text
+User Goal
+   ↓
+Understand
+   ↓
+Plan
+   ↓
+Choose Tool
+   ↓
+Execute
+   ↓
+Observe
+   ↓
+Goal Complete?
+ ┌─────┴─────┐
+ YES         NO
+ ↓            ↓
+Answer     Next Action
+```
+
+---
+
+# 🧪 TODAY'S PRACTICE
+
+## 💻 DSA
+
+Solve:
+
+1. **Longest Increasing Subsequence**
+2. **Longest Common Subsequence**
+3. **Edit Distance**
+
+For each problem, write:
+
+```text
+State:
+Choices:
+Transition:
+Base Case:
+```
+
+---
+
+## 🤖 AI
+
+Be able to explain:
+
+* [ ] What makes a system an agent
+* [ ] Tool calling
+* [ ] Agent vs workflow
+* [ ] State machines
+* [ ] Durable execution
+* [ ] Human-in-the-loop
+* [ ] Agent safety
+
+---
+
+# 📊 DAY 89 TRACKER
+
+| Topic             | Status |
+| ----------------- | :----: |
+| LIS               |    ✅   |
+| LCS               |    ✅   |
+| Edit Distance     |    ✅   |
+| Sequence DP       |    ✅   |
+| String DP         |    ✅   |
+| AI Agents         |    ✅   |
+| Tool Calling      |    ✅   |
+| Agent Workflows   |    ✅   |
+| State Machines    |    ✅   |
+| Durable Execution |    ✅   |
+| Human-in-the-loop |    ✅   |
+| Agent Safety      |    ✅   |
+
+---
+
+# 🏆 PROGRESS
+
+## **DAY 89 / 150 → 59.3% COMPLETE** 🎯
+
+```text
+████████████████████████░░░░░░░░░░░░░ 59.3%
+```
+
+# 🔑 TODAY'S GOLDEN RULES
+
+### 💻 DSA
+
+> **DP becomes easier when you correctly define what your state means.**
+
+### 🤖 AI Engineering
+
+> **A production AI agent is not just an LLM—it is an LLM + state + tools + control + safety.**
+
+---
+
+# 🔜 DAY 90
+
+## 💻 DSA — Advanced Graph Algorithms
+
+* Dijkstra mastery
+* Union-Find / DSU
+* Minimum Spanning Tree
+* Kruskal's Algorithm
+* Connected components
+* Graph pattern recognition
+
+## 🤖 AI Engineering — Multi-Agent Systems
+
+* Single vs multi-agent systems
+* Agent communication
+* Supervisor agents
+* Delegation
+* Shared memory
+* Multi-agent orchestration
+* When **not** to use multi-agent systems
+
+🚀 **Next milestone: DAY 100 / 150 → 66.7% COMPLETE.**
