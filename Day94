@@ -1,0 +1,1151 @@
+🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+📅 DAY 87 / 150
+
+🧩 Dynamic Programming Mastery + Production RAG
+
+Completed: 86 / 150
+Today: Day 87
+Progress: 58% COMPLETE 🎯
+Remaining: 63 days
+
+Today is a major milestone because we combine two extremely important skills:
+
+> 🧩 DP teaches you how to solve complex problems by storing reusable decisions.
+🤖 RAG teaches AI systems how to retrieve the right knowledge before answering.
+
+
+
+
+---
+
+🎯 TODAY'S TARGETS
+
+💻 DSA — Dynamic Programming
+
+DP mindset
+
+Identifying overlapping subproblems
+
+State design
+
+Recursion
+
+Memoization
+
+Tabulation
+
+Knapsack pattern
+
+Subsequences
+
+DP problem recognition
+
+
+🤖 AI Engineering — Production RAG
+
+Chunking strategies
+
+Embeddings
+
+Vector search
+
+Hybrid search
+
+Reranking
+
+Query rewriting
+
+Context engineering
+
+Production RAG architecture
+
+
+
+---
+
+🧠 PART 1 — WHAT IS DYNAMIC PROGRAMMING?
+
+Dynamic Programming is useful when:
+
+1️⃣ A problem has overlapping subproblems
+
+You solve the same smaller problem repeatedly.
+
+2️⃣ The problem has an optimal substructure
+
+The best solution can be built from the best solutions of smaller problems.
+
+
+---
+
+🔥 THE SIMPLE DP MINDSET
+
+Instead of thinking:
+
+> “How do I solve the entire problem?”
+
+
+
+Think:
+
+> “What smaller result should I store so I never calculate it again?”
+
+
+
+That is DP.
+
+
+---
+
+🧩 PART 2 — THE DP TRANSFORMATION
+
+Almost every DP problem can follow this journey:
+
+Brute Force Recursion
+        ↓
+Repeated calculations
+        ↓
+Memoization
+        ↓
+Store results
+        ↓
+Tabulation
+        ↓
+Bottom-up solution
+        ↓
+Space Optimization
+
+This is your universal DP learning path.
+
+
+---
+
+🔥 PART 3 — THE MOST IMPORTANT SKILL: STATE DESIGN
+
+A DP state answers:
+
+> What information completely describes my current situation?
+
+
+
+Examples:
+
+Fibonacci
+
+dp[i]
+
+Meaning:
+
+> Answer for position i.
+
+
+
+
+---
+
+Grid
+
+dp[row][col]
+
+Meaning:
+
+> Best answer when standing at (row, col).
+
+
+
+
+---
+
+Knapsack
+
+dp[i][capacity]
+
+Meaning:
+
+> Best answer using the first i items with remaining capacity.
+
+
+
+
+---
+
+🧠 GOLDEN DP QUESTION
+
+Before writing code, ask:
+
+What changes?
+
+The changing values usually become your DP state.
+
+Example:
+
+Index changes → dp[i]
+
+Row + Column change → dp[r][c]
+
+Index + Capacity change → dp[i][capacity]
+
+🔥 This is one of the biggest DP recognition tricks.
+
+
+---
+
+PART 4 — RECURSION → MEMOIZATION
+
+Let's use Fibonacci.
+
+Brute force:
+
+def fib(n):
+    if n <= 1:
+        return n
+
+    return fib(n - 1) + fib(n - 2)
+
+Problem:
+
+fib(5)
+ ├── fib(4)
+ │    ├── fib(3)
+ │    └── fib(2)
+ │
+ └── fib(3) ❌ repeated
+
+We calculate fib(3) multiple times.
+
+
+---
+
+🔥 MEMOIZATION
+
+Store the answer.
+
+def fib(n, memo={}):
+    if n <= 1:
+        return n
+
+    if n in memo:
+        return memo[n]
+
+    memo[n] = fib(n - 1, memo) + fib(n - 2, memo)
+
+    return memo[n]
+
+Now:
+
+First time → Calculate
+
+Next time → Reuse
+
+
+---
+
+PART 5 — TABULATION
+
+Instead of going:
+
+Top
+ ↓
+Smaller problem
+ ↓
+Smaller problem
+
+Start from the smallest answers:
+
+Small
+ ↓
+Build
+ ↓
+Build
+ ↓
+Final Answer
+
+def fib(n):
+    if n <= 1:
+        return n
+
+    dp = [0] * (n + 1)
+
+    dp[1] = 1
+
+    for i in range(2, n + 1):
+        dp[i] = dp[i - 1] + dp[i - 2]
+
+    return dp[n]
+
+
+---
+
+🧠 DP VISUAL
+
+Recursion:
+
+5
+↓
+4 + 3
+↓
+3 + 2 + 2 + 1 ❌
+
+
+DP:
+
+0 → 1 → 1 → 2 → 3 → 5
+
+
+---
+
+PART 6 — THE UNIVERSAL DP FRAMEWORK
+
+For every DP problem:
+
+Step 1️⃣ Define State
+
+dp[i] = ?
+
+Step 2️⃣ Find Choices
+
+Take?
+Skip?
+Move?
+Don't move?
+
+Step 3️⃣ Write Transition
+
+Current answer
+=
+Best from previous states
+
+Step 4️⃣ Base Case
+
+Smallest problem
+
+Step 5️⃣ Answer
+
+Which dp state contains the final answer?
+
+
+---
+
+🔥 PART 7 — 0/1 KNAPSACK PATTERN
+
+Classic problem:
+
+You have:
+
+Items
+Weights
+Values
+Capacity
+
+Each item can be:
+
+Take once
+OR
+Skip
+
+That is why:
+
+0/1 Knapsack
+
+
+---
+
+DP State
+
+dp[i][w]
+
+Meaning:
+
+> Maximum value using the first i items with capacity w.
+
+
+
+
+---
+
+Choices
+
+Skip item
+
+or
+
+Take item
+
+Transition:
+
+
+---
+
+🧠 KNAPSACK THINKING
+
+Item i
+               /      \
+            Skip      Take
+             │          │
+             ↓          ↓
+         Same cap    Reduce capacity
+
+This Take / Skip pattern appears everywhere.
+
+
+---
+
+🔥 DP RECOGNITION WORDS
+
+When you see:
+
+Maximum
+
+Minimum
+
+Number of ways
+
+Subsequences
+
+Partition
+
+Take or skip
+
+Optimal value
+
+
+Ask yourself:
+
+> Could this be DP?
+
+
+
+
+---
+
+PART 8 — SUBSEQUENCE DP
+
+A subsequence problem often looks like:
+
+Choose some elements
+while maintaining order
+
+Examples:
+
+Longest Increasing Subsequence
+
+Longest Common Subsequence
+
+Edit Distance
+
+
+
+---
+
+LCS Example
+
+String A = "abcde"
+String B = "ace"
+
+Common subsequence:
+
+ace
+
+
+---
+
+State
+
+dp[i][j]
+
+Meaning:
+
+> Best answer using prefixes up to i and j.
+
+
+
+The key decision:
+
+Characters match?
+        │
+       YES → Take
+        │
+       NO
+        ↓
+Skip from one side
+
+This is the core of many 2-string DP problems.
+
+
+---
+
+🧠 PART 9 — YOUR UNIVERSAL DP TEMPLATE
+
+def solve(a):
+    n = len(a)
+
+    dp = [0] * (n + 1)
+
+    dp[0] = BASE
+
+    for i in range(1, n + 1):
+
+        # Option 1
+        dp[i] = dp[i - 1]
+
+        # Option 2
+        # dp[i] = max(dp[i], ...)
+
+    return dp[n]
+
+Your job when solving a DP problem is to answer:
+
+What does dp[i] mean?
+
+If you can answer that clearly, you're usually close to the solution.
+
+
+---
+
+🚨 COMMON DP MISTAKES
+
+❌ Wrong State
+
+If the state doesn't contain enough information, you cannot build the answer.
+
+❌ Wrong Base Case
+
+Everything depends on correct starting values.
+
+❌ Wrong Iteration Order
+
+Some transitions require previous states to already be computed.
+
+❌ Solving Without Defining Meaning
+
+Never write:
+
+dp[i] = ...
+
+until you know exactly what dp[i] represents.
+
+
+---
+
+🤖 PART 10 — WHAT IS PRODUCTION RAG?
+
+Basic RAG:
+
+User Question
+      ↓
+Embedding
+      ↓
+Vector Search
+      ↓
+Relevant Documents
+      ↓
+LLM
+      ↓
+Answer
+
+Production RAG is more advanced.
+
+
+---
+
+🔥 THE PRODUCTION RAG PIPELINE
+
+DOCUMENTS
+                             ↓
+                         CLEANING
+                             ↓
+                         CHUNKING
+                             ↓
+                         EMBEDDINGS
+                             ↓
+                         VECTOR DATABASE
+                             │
+                             │
+USER QUESTION ───────────────┘
+        ↓
+   QUERY REWRITING
+        ↓
+   HYBRID RETRIEVAL
+        ↓
+      RERANKING
+        ↓
+   CONTEXT SELECTION
+        ↓
+         LLM
+        ↓
+    VERIFIED ANSWER
+
+
+---
+
+PART 11 — CHUNKING
+
+You cannot usually put an entire huge document into one embedding or context.
+
+So:
+
+Document
+    ↓
+Split
+    ↓
+Chunks
+
+Example:
+
+Document:
+
+Paragraph 1
+Paragraph 2
+Paragraph 3
+Paragraph 4
+
+Becomes:
+
+Chunk 1
+Chunk 2
+Chunk 3
+
+
+---
+
+🧠 WHY CHUNK SIZE MATTERS
+
+Too large:
+
+Large chunk
+↓
+Too much unrelated information
+↓
+Poor retrieval precision
+
+Too small:
+
+Small chunk
+↓
+Missing context
+↓
+Poor understanding
+
+Goal:
+
+> Keep meaningful information together while avoiding unnecessary context.
+
+
+
+
+---
+
+🔥 CHUNK OVERLAP
+
+Example:
+
+Chunk 1:
+A B C D
+
+Chunk 2:
+C D E F
+
+C D overlaps.
+
+Why?
+
+Because important context may cross chunk boundaries.
+
+
+---
+
+PART 12 — EMBEDDINGS
+
+An embedding converts meaning into numbers.
+
+"How do I reset my password?"
+          ↓
+[0.21, -0.88, 0.45, ...]
+
+Similar meanings are placed close together in vector space.
+
+Reset password
+       ●
+
+Forgot password
+        ●
+
+Football score
+                     ●
+
+
+---
+
+PART 13 — VECTOR SEARCH
+
+User asks:
+
+> "I forgot my login password."
+
+
+
+Search:
+
+Vector Database
+        ↓
+Semantic similarity
+        ↓
+"How to reset password"
+
+Even though the words are different, the meaning is similar.
+
+That's the power of semantic retrieval.
+
+
+---
+
+🔥 PART 14 — HYBRID SEARCH
+
+Vector search is excellent for meaning.
+
+Keyword search is excellent for exact terms.
+
+Example query:
+
+Error code E401
+
+Exact keyword matching may be important.
+
+So:
+
+Hybrid Search
+=
+Vector Search
++
+Keyword Search
+
+Architecture:
+
+Query
+ ├── Vector Search
+ │
+ └── Keyword Search
+        ↓
+     Combine Results
+
+
+---
+
+PART 15 — RERANKING
+
+Initial retrieval may return:
+
+10 documents
+
+But not all are equally useful.
+
+Use a reranker:
+
+Query
+  ↓
+Top 20 Documents
+  ↓
+Reranker
+  ↓
+Top 5 Best Documents
+  ↓
+LLM
+
+The reranker performs deeper relevance checking.
+
+
+---
+
+🧠 SEARCH VS RERANKING
+
+Retriever:
+Fast
+Broad
+Cheap
+
+Reranker:
+Slower
+More accurate
+Selective
+
+Together:
+
+Fast retrieval
+        +
+Accurate ranking
+        =
+Better RAG
+
+
+---
+
+PART 16 — QUERY REWRITING
+
+Users often ask unclear questions.
+
+Example:
+
+> "How do I fix it?"
+
+
+
+The RAG system may not understand what it means.
+
+Query rewriting uses conversation context:
+
+Previous:
+Database connection failed.
+
+User:
+How do I fix it?
+
+Rewrite internally:
+
+How do I fix the database connection failure?
+
+Then retrieve using the improved query.
+
+
+---
+
+🔥 PART 17 — CONTEXT ENGINEERING
+
+Retrieval isn't enough.
+
+You must decide:
+
+> What information should actually go into the LLM prompt?
+
+
+
+Bad:
+
+Top 50 chunks
+↓
+Put everything into prompt ❌
+
+Problems:
+
+Expensive
+
+Distracting
+
+More hallucination risk
+
+Important information may get buried
+
+
+Better:
+
+Retrieve
+↓
+Rerank
+↓
+Select best evidence
+↓
+Build focused context
+↓
+LLM
+
+
+---
+
+PART 18 — CONTEXT WINDOW ≠ INTELLIGENCE
+
+A larger context window doesn't automatically mean better results.
+
+If you give the model:
+
+100 pages
+
+it may still struggle to identify what matters.
+
+So:
+
+> Context quality is often more important than context quantity.
+
+
+
+🔥 Very important AI engineering principle.
+
+
+---
+
+PART 19 — RAG FAILURE ANALYSIS
+
+When a RAG system gives a bad answer, debug in this order:
+
+Bad Answer
+    ↓
+Was the correct document retrieved?
+
+NO
+
+Problem is likely:
+
+Retrieval
+
+Check:
+
+Chunking
+
+Embeddings
+
+Search
+
+Query
+
+
+
+---
+
+YES
+
+Then ask:
+
+Did the model use the document correctly?
+
+If no:
+
+Generation / Context problem
+
+This separation is critical.
+
+
+---
+
+🧠 RAG DEBUGGING TREE
+
+Bad Answer
+     │
+     ▼
+Correct document retrieved?
+     │
+ ┌───┴────┐
+ NO       YES
+ │         │
+ ▼         ▼
+Retrieval  Correctly used?
+Problem       │
+           ┌──┴──┐
+          NO    YES
+          │       │
+          ▼       ▼
+       Context   Evaluation
+       Problem   Problem
+
+
+---
+
+🧪 TODAY'S MINI PROJECT
+
+🤖 Build a Production RAG Pipeline
+
+Structure:
+
+production-rag/
+│
+├── ingestion/
+│   ├── cleaner.py
+│   ├── chunker.py
+│   └── embeddings.py
+│
+├── retrieval/
+│   ├── vector_search.py
+│   ├── keyword_search.py
+│   └── hybrid.py
+│
+├── ranking/
+│   └── reranker.py
+│
+├── generation/
+│   └── answer.py
+│
+├── evaluation/
+│   └── rag_eval.py
+│
+└── app.py
+
+Pipeline:
+
+Documents
+   ↓
+Chunk
+   ↓
+Embed
+   ↓
+Store
+
+User Query
+   ↓
+Rewrite
+   ↓
+Hybrid Search
+   ↓
+Rerank
+   ↓
+Best Context
+   ↓
+LLM
+   ↓
+Answer + Evidence
+
+
+---
+
+🎤 MICROSOFT-STYLE INTERVIEW QUESTIONS
+
+Q1. What are the two major properties needed for DP?
+
+Overlapping subproblems and optimal substructure.
+
+Q2. What is the most important step in DP?
+
+Defining the state correctly—knowing exactly what dp[i] or dp[i][j] represents.
+
+Q3. When do you use a Take/Skip DP pattern?
+
+When each item or decision can either be selected or ignored, such as 0/1 Knapsack and many subsequence problems.
+
+Q4. Why use hybrid search in RAG?
+
+It combines semantic similarity search with keyword/exact-match retrieval.
+
+Q5. Why is reranking useful?
+
+Initial retrieval is fast but may include weak results. Reranking selects the most relevant evidence for the final context.
+
+Q6. How do you debug a bad RAG answer?
+
+First check whether the correct information was retrieved. If yes, investigate context construction and generation; if no, investigate retrieval.
+
+
+---
+
+📝 TODAY'S PRACTICE
+
+💻 DSA
+
+[ ] Explain overlapping subproblems
+
+[ ] Convert recursion → memoization
+
+[ ] Convert memoization → tabulation
+
+[ ] Solve one 0/1 Knapsack problem
+
+[ ] Identify the DP state
+
+[ ] Practice Take/Skip pattern
+
+[ ] Study one subsequence problem
+
+
+🤖 AI
+
+[ ] Explain chunking
+
+[ ] Compare small vs large chunks
+
+[ ] Understand chunk overlap
+
+[ ] Explain embeddings
+
+[ ] Build vector search
+
+[ ] Understand hybrid search
+
+[ ] Add reranking
+
+[ ] Practice query rewriting
+
+[ ] Debug a RAG failure
+
+
+
+---
+
+📊 DAY 87 TRACKER
+
+Topic	Status
+
+DP Mindset	✅
+State Design	✅
+Recursion	✅
+Memoization	✅
+Tabulation	✅
+Knapsack Pattern	✅
+Take/Skip DP	✅
+Subsequence DP	✅
+Chunking	✅
+Embeddings	✅
+Vector Search	✅
+Hybrid Search	✅
+Reranking	✅
+Query Rewriting	✅
+Context Engineering	✅
+Production RAG	✅
+
+
+
+---
+
+🏆 PROGRESS
+
+DAY 87 / 150 → 58% COMPLETE 🎯
+
+████████████████████████░░░░░░░░░░░░░░ 58%
+
+🔑 TODAY'S TWO CORE LESSONS
+
+🧩 DP
+
+> Define what your state means before writing the transition.
+
+
+
+🤖 RAG
+
+> Retrieval quality + context quality determine answer quality.
+
+
+
+
+---
+
+🔜 DAY 88
+
+💻 DSA — DP Patterns Deep Dive
+
+House Robber pattern
+
+Grid DP
+
+Coin Change
+
+Unbounded Knapsack
+
+LIS
+
+DP optimization tricks
+
+
+🤖 AI Engineering — Advanced RAG
+
+Metadata filtering
+
+Parent-child retrieval
+
+Multi-query retrieval
+
+Query decomposition
+
+Agentic RAG
+
+Corrective RAG
+
+RAG security
+
+
+🚀 Next milestone: DAY 100 → 66.7% complete.
