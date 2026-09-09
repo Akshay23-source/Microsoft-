@@ -1,0 +1,833 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 89 / 150
+
+## 🧩 Advanced String DP + 🤖 LLM Fine-Tuning & Adaptation
+
+**Completed:** 88 / 150
+**Today:** **DAY 89**
+**Progress:** **59.3% COMPLETE** 🎯
+**Remaining:** **61 days**
+
+Today’s core idea:
+
+> 🧩 **String DP is about comparing decisions across sequences.**
+> 🤖 **Fine-tuning is about changing model behavior—not simply giving it more knowledge.**
+
+---
+
+# 🎯 TODAY'S TARGETS
+
+## 💻 DSA — Advanced DP
+
+* Longest Common Subsequence (LCS)
+* Edit Distance
+* Palindrome DP
+* Partition DP
+* String DP recognition
+* DP state design
+
+## 🤖 AI Engineering — Fine-Tuning
+
+* Prompting vs RAG vs Fine-tuning
+* Supervised Fine-Tuning (SFT)
+* LoRA
+* QLoRA
+* Fine-tuning datasets
+* Evaluation
+* Cost trade-offs
+
+---
+
+# 🧩 PART 1 — LONGEST COMMON SUBSEQUENCE (LCS)
+
+Example:
+
+```text
+A = "abcde"
+B = "ace"
+```
+
+The longest common subsequence is:
+
+```text
+a → c → e
+```
+
+Answer:
+
+# **3**
+
+---
+
+## 🧠 DP STATE
+
+Let:
+
+```text
+dp[i][j]
+```
+
+represent:
+
+> The longest common subsequence between the first `i` characters of A and first `j` characters of B.
+
+---
+
+## 🔥 DECISION
+
+Compare:
+
+```text
+A[i-1] and B[j-1]
+```
+
+### If characters match:
+
+```text
+Take the character
+```
+
+### If they don't match:
+
+```text
+Try skipping from either string
+```
+
+The transition is:
+
+---
+
+## 💻 Python Code
+
+```python
+def lcs(a, b):
+    n, m = len(a), len(b)
+
+    dp = [[0] * (m + 1) for _ in range(n + 1)]
+
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+
+            if a[i - 1] == b[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1] + 1
+
+            else:
+                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
+
+    return dp[n][m]
+```
+
+### Complexity
+
+```text
+Time:  O(n × m)
+Space: O(n × m)
+```
+
+---
+
+# 🔥 LCS RECOGNITION TRICK
+
+Whenever you see:
+
+* Two strings
+* Two sequences
+* Longest common
+* Maintain order
+
+Think:
+
+# **2D DP**
+
+---
+
+# 🧩 PART 2 — EDIT DISTANCE
+
+Question:
+
+> What is the minimum number of operations needed to convert one string into another?
+
+Example:
+
+```text
+"horse" → "ros"
+```
+
+Operations:
+
+* Insert
+* Delete
+* Replace
+
+---
+
+## 🧠 STATE
+
+```text
+dp[i][j]
+```
+
+Means:
+
+> Minimum operations required to convert the first `i` characters into the first `j` characters.
+
+---
+
+## Choices
+
+If characters match:
+
+```text
+No operation needed
+```
+
+Otherwise:
+
+```text
+Insert
+Delete
+Replace
+```
+
+Transition:
+
+---
+
+## 💻 Python
+
+```python
+def minDistance(word1, word2):
+    n, m = len(word1), len(word2)
+
+    dp = [[0] * (m + 1) for _ in range(n + 1)]
+
+    for i in range(n + 1):
+        dp[i][0] = i
+
+    for j in range(m + 1):
+        dp[0][j] = j
+
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+
+            if word1[i - 1] == word2[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1]
+
+            else:
+                dp[i][j] = 1 + min(
+                    dp[i - 1][j],      # delete
+                    dp[i][j - 1],      # insert
+                    dp[i - 1][j - 1]   # replace
+                )
+
+    return dp[n][m]
+```
+
+---
+
+# 🧠 REAL-WORLD USE
+
+Edit Distance is useful in:
+
+* Spell checking
+* Search suggestions
+* DNA sequence comparison
+* Plagiarism detection
+* NLP
+
+---
+
+# 🧩 PART 3 — PALINDROME DP
+
+A palindrome reads the same forward and backward.
+
+Examples:
+
+```text
+madam
+racecar
+abba
+```
+
+---
+
+## 🔥 PALINDROME RECOGNITION
+
+Whenever you see:
+
+* Palindrome
+* Substring
+* Minimum cuts
+* Longest palindromic sequence
+
+Think:
+
+# **Palindrome DP**
+
+---
+
+## Basic Idea
+
+```text
+Start from small substrings
+        ↓
+Build larger substrings
+        ↓
+Use previous palindrome results
+```
+
+For a substring:
+
+```text
+s[i ... j]
+```
+
+It is a palindrome when:
+
+1. First and last characters match.
+2. The inside substring is also a palindrome.
+
+---
+
+# 🧩 PART 4 — PARTITION DP
+
+Partition DP means:
+
+> Divide a problem into smaller sections and find the best answer.
+
+Example:
+
+```text
+Array: [1, 2, 3, 4]
+```
+
+Possible partitions:
+
+```text
+[1] | [2,3,4]
+
+[1,2] | [3,4]
+
+[1,2,3] | [4]
+```
+
+---
+
+# 🧠 THE MAIN IDEA
+
+Try every possible split:
+
+```text
+for every possible partition:
+    solve left
+    solve right
+    combine
+```
+
+Recognition words:
+
+* Partition
+* Split
+* Divide
+* Minimum cuts
+* Maximum value after splitting
+
+---
+
+# 🔥 STRING DP PATTERN MAP
+
+```text
+                 STRING DP
+                     │
+        ┌────────────┼────────────┐
+        ↓            ↓            ↓
+       LCS       Edit Distance  Palindrome
+        │            │            │
+   Match/Skip   Insert/Delete   Compare Ends
+                   /Replace
+```
+
+---
+
+# 🤖 PART 5 — PROMPTING vs RAG vs FINE-TUNING
+
+This is extremely important for AI Engineers.
+
+## 1️⃣ Prompt Engineering
+
+You change:
+
+```text
+Instructions
+Examples
+Format
+```
+
+You do **not** change model weights.
+
+Best for:
+
+* Behavior
+* Formatting
+* Simple task guidance
+
+---
+
+## 2️⃣ RAG
+
+You provide:
+
+```text
+External Knowledge
+```
+
+Best for:
+
+* Private documents
+* Frequently changing information
+* Company knowledge
+* Current data
+
+---
+
+## 3️⃣ Fine-Tuning
+
+You modify the model's learned behavior using training examples.
+
+Best for:
+
+* Specialized behavior
+* Consistent style
+* Repeated task patterns
+* Domain-specific outputs
+
+---
+
+# 🧠 THE DECISION TABLE
+
+| Need                  | Best Approach |
+| --------------------- | ------------- |
+| Change instructions   | Prompting     |
+| Add current knowledge | RAG           |
+| Use private documents | RAG           |
+| Consistent behavior   | Fine-tuning   |
+| Specific output style | Fine-tuning   |
+| Latest information    | RAG           |
+
+🔥 **Important:** Fine-tuning is usually **not** the best solution for constantly changing facts.
+
+---
+
+# 🤖 PART 6 — SUPERVISED FINE-TUNING (SFT)
+
+You create examples:
+
+```text
+Input
+   ↓
+Expected Output
+```
+
+Example:
+
+```json
+{
+  "input": "Customer wants to cancel an order",
+  "output": "Explain the cancellation process clearly."
+}
+```
+
+The model learns patterns from many examples.
+
+---
+
+# 🧠 SFT PIPELINE
+
+```text
+Dataset
+   ↓
+Cleaning
+   ↓
+Training Examples
+   ↓
+Fine-Tuning
+   ↓
+Evaluation
+   ↓
+Deployment
+```
+
+---
+
+# 🚨 DATA QUALITY > DATA QUANTITY
+
+Bad data:
+
+```text
+10,000 inconsistent examples ❌
+```
+
+Better:
+
+```text
+1,000 high-quality examples ✅
+```
+
+Your fine-tuned model learns:
+
+> **Whatever patterns exist in the dataset.**
+
+So bad examples create bad behavior.
+
+---
+
+# 🤖 PART 7 — LoRA
+
+Full fine-tuning changes many model parameters.
+
+This can be expensive.
+
+LoRA means:
+
+# **Low-Rank Adaptation**
+
+Instead of changing the entire model:
+
+```text
+Base Model
+   +
+Small Trainable Layers
+```
+
+Conceptually:
+
+```text
+Large Model Weights ❄️ Frozen
+
+Small Adaptation Layers 🔥 Trainable
+```
+
+Benefits:
+
+* Lower memory usage
+* Faster training
+* Cheaper
+* Smaller fine-tuned adapters
+
+---
+
+# 🤖 PART 8 — QLoRA
+
+QLoRA combines:
+
+```text
+Quantization
+       +
+LoRA
+```
+
+The base model is stored using lower precision, reducing memory requirements.
+
+Then LoRA adapters are trained.
+
+Conceptually:
+
+```text
+Large Model
+    ↓
+Quantized Model
+    +
+LoRA Adapters
+    ↓
+Fine-Tuned System
+```
+
+This makes fine-tuning more accessible on limited hardware.
+
+---
+
+# 🧠 LoRA vs QLoRA
+
+| Feature              | LoRA               | QLoRA           |
+| -------------------- | ------------------ | --------------- |
+| Base model           | Higher precision   | Quantized       |
+| Memory usage         | Lower than full FT | Very low        |
+| Training cost        | Lower              | Lower           |
+| Hardware requirement | Moderate           | More accessible |
+
+---
+
+# 🤖 PART 9 — FINE-TUNING DATASET DESIGN
+
+A good dataset should include:
+
+### ✅ Normal Cases
+
+Typical user requests.
+
+### ⚠️ Edge Cases
+
+Unusual situations.
+
+### ❌ Negative Cases
+
+What the model should refuse or avoid.
+
+### 🔥 Difficult Cases
+
+Cases where the base model struggles.
+
+---
+
+## Example Structure
+
+```json
+{
+  "messages": [
+    {
+      "role": "user",
+      "content": "Explain recursion simply"
+    },
+    {
+      "role": "assistant",
+      "content": "Recursion means a function solving a problem by calling itself on a smaller version of that problem."
+    }
+  ]
+}
+```
+
+---
+
+# 🤖 PART 10 — EVALUATION AFTER FINE-TUNING
+
+Never assume:
+
+```text
+Training completed
+       ↓
+Model improved ❌
+```
+
+Instead:
+
+```text
+Base Model
+     │
+     ├── Evaluation Dataset
+     │
+Fine-Tuned Model
+     │
+     └── Same Evaluation Dataset
+```
+
+Compare:
+
+* Accuracy
+* Instruction following
+* Safety
+* Latency
+* Cost
+
+---
+
+# 🔥 REGRESSION TESTING
+
+A fine-tuned model may improve one skill but damage another.
+
+Example:
+
+```text
+Customer Support: +20%
+
+General Reasoning: -10%
+```
+
+Therefore:
+
+> **Always evaluate before and after fine-tuning.**
+
+---
+
+# 🤖 PART 11 — WHEN NOT TO FINE-TUNE
+
+Don't fine-tune simply because:
+
+> "Fine-tuning sounds advanced."
+
+Avoid it when:
+
+* Prompt engineering solves the problem
+* RAG solves the knowledge problem
+* Your dataset is too small or poor quality
+* Knowledge changes frequently
+
+---
+
+# 🧠 AI ENGINEER DECISION FLOW
+
+```text
+Problem?
+   │
+   ├── Need better instructions?
+   │         ↓
+   │      Prompting
+   │
+   ├── Need external knowledge?
+   │         ↓
+   │         RAG
+   │
+   └── Need consistent learned behavior?
+             ↓
+        Fine-Tuning
+```
+
+---
+
+# 🧪 TODAY'S MINI PROJECT
+
+## 🤖 Fine-Tuning Decision System
+
+Build a small system that decides:
+
+```text
+User Requirement
+       ↓
+Prompting?
+       ↓
+RAG?
+       ↓
+Fine-Tuning?
+```
+
+Example:
+
+```python
+def choose_solution(problem):
+    if problem == "latest knowledge":
+        return "RAG"
+
+    elif problem == "better instructions":
+        return "Prompt Engineering"
+
+    else:
+        return "Fine-Tuning"
+```
+
+Then improve it by considering:
+
+* Data availability
+* Cost
+* Latency
+* Knowledge freshness
+* Required consistency
+
+---
+
+# 🎤 MICROSOFT-STYLE INTERVIEW QUESTIONS
+
+### Q1. What does `dp[i][j]` usually represent in String DP?
+
+A result based on prefixes/substrings involving positions `i` and `j`.
+
+### Q2. What is the difference between LCS and Edit Distance?
+
+LCS finds the longest ordered common sequence, while Edit Distance finds the minimum operations needed to transform one string into another.
+
+### Q3. When should you use RAG instead of fine-tuning?
+
+When you need external, private, or frequently changing knowledge.
+
+### Q4. What is LoRA?
+
+A parameter-efficient fine-tuning technique that trains small adaptation layers while keeping most base model weights frozen.
+
+### Q5. Why is evaluation important after fine-tuning?
+
+Fine-tuning can improve the target task while causing regressions in other capabilities.
+
+---
+
+# 📝 TODAY'S PRACTICE
+
+## 💻 DSA
+
+* [ ] Solve Longest Common Subsequence
+* [ ] Solve Edit Distance
+* [ ] Identify a palindrome DP problem
+* [ ] Practice partition DP recognition
+* [ ] Write the meaning of every DP state before coding
+
+## 🤖 AI
+
+* [ ] Compare Prompting vs RAG vs Fine-tuning
+* [ ] Understand SFT
+* [ ] Learn LoRA
+* [ ] Learn QLoRA
+* [ ] Design a fine-tuning dataset
+* [ ] Create evaluation cases
+* [ ] Compare base vs fine-tuned model
+
+---
+
+# 📊 DAY 89 TRACKER
+
+| Topic                  | Status |
+| ---------------------- | :----: |
+| LCS                    |    ✅   |
+| Edit Distance          |    ✅   |
+| Palindrome DP          |    ✅   |
+| Partition DP           |    ✅   |
+| String DP Recognition  |    ✅   |
+| Prompting vs RAG vs FT |    ✅   |
+| SFT                    |    ✅   |
+| LoRA                   |    ✅   |
+| QLoRA                  |    ✅   |
+| Dataset Design         |    ✅   |
+| Evaluation             |    ✅   |
+| Regression Testing     |    ✅   |
+
+---
+
+# 🏆 PROGRESS
+
+## **DAY 89 / 150 → 59.3% COMPLETE** 🎯
+
+```text
+████████████████████████░░░░░░░░░░░░ 59.3%
+```
+
+# 🔑 TODAY'S CORE LESSONS
+
+### 🧩 DSA
+
+> **For String DP, define what each pair of indices represents, then determine whether characters match or require a choice.**
+
+### 🤖 AI Engineering
+
+> **Use Prompting for instructions, RAG for knowledge, and Fine-Tuning for learned behavior.**
+
+---
+
+# 🔜 DAY 90
+
+## 💻 DSA — Trees & Advanced Tree Patterns
+
+* Tree traversals revision
+* Diameter of Binary Tree
+* Lowest Common Ancestor
+* Tree DP
+* BST patterns
+* Interview recognition tricks
+
+## 🤖 AI Engineering — AI Agents & Tool Calling
+
+* What are AI agents?
+* Tool calling
+* Planning
+* Memory
+* Agent loops
+* Multi-agent systems
+* Production agent architecture
+
+🚀 **Next milestone: DAY 100 → 66.7% complete.**
