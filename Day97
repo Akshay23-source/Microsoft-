@@ -1,0 +1,1308 @@
+# 🚀 MICROSOFT SWE + AI ENGINEER PREPARATION
+
+# 📅 DAY 90 / 150
+
+## 🌳 Trees & Tree DP + 🤖 AI Agents & Tool Calling
+
+**Completed:** 89 / 150
+**Today:** **DAY 90**
+**Progress:** **60% COMPLETE** 🎯
+**Remaining:** **60 days**
+
+🎉 **MAJOR MILESTONE: 60% of the roadmap completed!**
+
+Today we connect two very important interview areas:
+
+> 🌳 **Trees:** recursive structure + divide-and-conquer + DP
+> 🤖 **Agents:** LLM + tools + state + planning + controlled execution
+
+---
+
+# 🎯 TODAY'S TARGETS
+
+## 💻 DSA
+
+* Tree traversal revision
+* Height / depth
+* Diameter of Binary Tree
+* Lowest Common Ancestor
+* BST concepts
+* Tree DP
+* Recursive thinking
+* Tree problem recognition
+
+## 🤖 AI Engineering
+
+* What is an AI agent?
+* Tool calling
+* Agent loop
+* Planning
+* Memory
+* Tool selection
+* Function calling
+* Multi-agent systems
+* Production agent architecture
+
+---
+
+# 🌳 PART 1 — TREE MINDSET
+
+A tree is a hierarchical structure.
+
+```text
+              1
+            /   \
+           2     3
+          / \
+         4   5
+```
+
+The most important observation:
+
+> **Every subtree is itself a tree.**
+
+That is why recursion works so naturally.
+
+---
+
+# 🧠 TREE RECURSION
+
+When solving a tree problem, ask:
+
+```text
+What should my function return
+for ONE node?
+```
+
+Then:
+
+```text
+Solve left subtree
+Solve right subtree
+Combine
+```
+
+Universal pattern:
+
+```text id="treepattern"
+             Node
+            /    \
+           ↓      ↓
+        Left     Right
+          │        │
+          └──┬─────┘
+             ↓
+          Combine
+```
+
+---
+
+# 🔥 PART 2 — TREE TRAVERSALS
+
+## Preorder
+
+```text
+Root → Left → Right
+```
+
+Example:
+
+```text
+1 2 4 5 3
+```
+
+### Use cases
+
+* Copying a tree
+* Serialization
+* Prefix-like processing
+
+---
+
+## Inorder
+
+```text
+Left → Root → Right
+```
+
+For a BST:
+
+```text
+Inorder = Sorted order
+```
+
+🔥 Very important interview property.
+
+---
+
+## Postorder
+
+```text
+Left → Right → Root
+```
+
+Useful when the parent needs information from children.
+
+Examples:
+
+* Tree height
+* Tree diameter
+* Tree DP
+* Deleting trees
+
+---
+
+# 🧠 MEMORY TRICK
+
+```text
+PRE  → Root first
+IN   → Root middle
+POST → Root last
+```
+
+---
+
+# 🌳 PART 3 — HEIGHT OF BINARY TREE
+
+Question:
+
+> Find maximum depth.
+
+Think:
+
+```text
+height(node)
+=
+1 + max(
+    height(left),
+    height(right)
+)
+```
+
+Base case:
+
+```text
+None → 0
+```
+
+---
+
+## 💻 Python
+
+```python id="treeheight"
+def height(root):
+    if not root:
+        return 0
+
+    return 1 + max(
+        height(root.left),
+        height(root.right)
+    )
+```
+
+Complexity:
+
+```text
+Time:  O(n)
+Space: O(h)
+```
+
+where `h` is tree height due to recursion stack.
+
+---
+
+# 🔥 PART 4 — DIAMETER OF BINARY TREE
+
+The diameter is the longest path between two nodes.
+
+Example:
+
+```text id="diameter"
+        1
+       / \
+      2   3
+     / \
+    4   5
+```
+
+Longest path:
+
+```text
+4 → 2 → 1 → 3
+```
+
+Number of edges:
+
+```text
+3
+```
+
+---
+
+# 🧠 KEY INSIGHT
+
+At each node:
+
+```text
+left height
+     +
+right height
+```
+
+could form the longest path passing through that node.
+
+So:
+
+```text id="diameterformula"
+diameter_through_node
+=
+left_height + right_height
+```
+
+We calculate height while simultaneously updating the global diameter.
+
+---
+
+## 💻 Python
+
+```python id="diametercode"
+def diameter(root):
+    ans = 0
+
+    def dfs(node):
+        nonlocal ans
+
+        if not node:
+            return 0
+
+        left = dfs(node.left)
+        right = dfs(node.right)
+
+        ans = max(ans, left + right)
+
+        return 1 + max(left, right)
+
+    dfs(root)
+    return ans
+```
+
+🔥 This is a classic **Tree DP** pattern.
+
+---
+
+# 🧠 WHY THIS IS TREE DP
+
+At every node we calculate a reusable result:
+
+```text
+height(node)
+```
+
+Then the parent uses it.
+
+So:
+
+```text
+Child result
+    ↓
+Parent decision
+```
+
+This is exactly the DP mindset.
+
+---
+
+# 🌳 PART 5 — LOWEST COMMON ANCESTOR
+
+Given:
+
+```text
+        3
+       / \
+      5   1
+     / \
+    6   2
+```
+
+LCA of:
+
+```text
+6 and 2
+```
+
+is:
+
+```text
+5
+```
+
+---
+
+# 🧠 BASIC IDEA
+
+At every node:
+
+```text
+Does left subtree contain target?
+Does right subtree contain target?
+```
+
+If:
+
+```text
+left = target
+right = target
+```
+
+then current node is the LCA.
+
+---
+
+## 💻 Recursive Pattern
+
+```python id="lcacode"
+def lca(root, p, q):
+    if not root or root == p or root == q:
+        return root
+
+    left = lca(root.left, p, q)
+    right = lca(root.right, p, q)
+
+    if left and right:
+        return root
+
+    return left or right
+```
+
+---
+
+# 🔥 LCA RECOGNITION
+
+Whenever you see:
+
+> common ancestor
+> lowest ancestor
+> relationship between two nodes
+
+Think:
+
+# **LCA**
+
+---
+
+# 🌳 PART 6 — BINARY SEARCH TREE
+
+BST property:
+
+```text
+              Root
+            /      \
+        Smaller    Larger
+```
+
+For every node:
+
+```text
+left < root < right
+```
+
+---
+
+# 🔥 WHY BST IS SPECIAL
+
+Inorder traversal:
+
+```text
+Left → Root → Right
+```
+
+produces:
+
+```text
+SORTED ORDER
+```
+
+Example:
+
+```text
+      5
+     / \
+    3   8
+   / \
+  1   4
+```
+
+Inorder:
+
+```text
+1 3 4 5 8
+```
+
+---
+
+# 🧠 BST SEARCH
+
+Normal Binary Tree:
+
+```text
+Could search both sides
+```
+
+BST:
+
+```text
+Target < root
+      ↓
+Go left
+
+Target > root
+      ↓
+Go right
+```
+
+Average balanced-tree search:
+
+```text
+O(log n)
+```
+
+Worst case:
+
+```text
+O(n)
+```
+
+---
+
+# 🌳 PART 7 — TREE PROBLEM RECOGNITION
+
+| Problem          | Key Pattern      |
+| ---------------- | ---------------- |
+| Height           | DFS              |
+| Diameter         | Tree DP          |
+| Maximum Path Sum | Tree DP          |
+| LCA              | Recursive DFS    |
+| Validate BST     | Bounds / Inorder |
+| Level Order      | BFS              |
+| Right Side View  | BFS/DFS          |
+| Serialize Tree   | DFS/BFS          |
+| Balanced Tree    | Height + DFS     |
+
+---
+
+# 🧠 TREE MASTER PATTERN
+
+When stuck:
+
+```text
+1. What does my function return?
+2. What does left return?
+3. What does right return?
+4. How do I combine them?
+5. What's the base case?
+```
+
+This solves a huge number of tree interview problems.
+
+---
+
+# 🤖 PART 8 — WHAT IS AN AI AGENT?
+
+A normal LLM:
+
+```text
+Prompt
+ ↓
+LLM
+ ↓
+Answer
+```
+
+An AI agent:
+
+```text
+Goal
+ ↓
+Observe
+ ↓
+Reason
+ ↓
+Choose Action
+ ↓
+Use Tool
+ ↓
+Observe Result
+ ↓
+Reason Again
+ ↓
+Finish
+```
+
+The defining idea:
+
+> **The system can take actions based on the current state and observations.**
+
+---
+
+# 🔥 EXAMPLE
+
+User:
+
+> "Find the cheapest flight to Delhi and add it to my itinerary."
+
+Agent may:
+
+```text
+Understand request
+      ↓
+Search flights
+      ↓
+Compare prices
+      ↓
+Select flight
+      ↓
+Check itinerary
+      ↓
+Add flight
+      ↓
+Confirm
+```
+
+This requires tools.
+
+---
+
+# 🛠️ PART 9 — TOOL CALLING
+
+An LLM cannot inherently:
+
+* Query your database
+* Send an email
+* Search your private system
+* Create a calendar event
+* Deploy software
+
+So we provide tools.
+
+Example:
+
+```python id="tooldef"
+def get_weather(city):
+    ...
+```
+
+The model can decide:
+
+```text
+Need weather?
+   ↓
+Call get_weather()
+```
+
+---
+
+# 🧠 TOOL CALLING FLOW
+
+```text
+User
+ ↓
+LLM
+ ↓
+Tool decision
+ ↓
+Tool call
+ ↓
+Tool executes
+ ↓
+Tool result
+ ↓
+LLM
+ ↓
+Final answer
+```
+
+---
+
+# 🔥 IMPORTANT DISTINCTION
+
+The model doesn't directly execute the tool.
+
+Conceptually:
+
+```text
+LLM
+ ↓
+Requests tool call
+ ↓
+Application
+ ↓
+Executes tool
+ ↓
+Returns result
+ ↓
+LLM
+```
+
+The application remains in control.
+
+---
+
+# 🤖 PART 10 — FUNCTION CALLING
+
+Suppose the user asks:
+
+> "What's the weather in Bengaluru?"
+
+The model could produce structured output like:
+
+```json id="functioncall"
+{
+  "name": "get_weather",
+  "arguments": {
+    "city": "Bengaluru"
+  }
+}
+```
+
+Your application:
+
+```text
+Receives call
+     ↓
+Validates arguments
+     ↓
+Executes function
+     ↓
+Returns result
+```
+
+This is safer than allowing arbitrary generated code to execute.
+
+---
+
+# 🛡️ PART 11 — TOOL VALIDATION
+
+Never blindly trust tool arguments.
+
+Suppose:
+
+```json id="dangerous"
+{
+  "name": "delete_user",
+  "arguments": {
+    "user_id": "123"
+  }
+}
+```
+
+Before executing:
+
+```text
+Tool Call
+   ↓
+Schema Validation
+   ↓
+Authorization
+   ↓
+Policy Check
+   ↓
+Execute
+```
+
+🔥 Especially important for production agents.
+
+---
+
+# 🤖 PART 12 — THE AGENT LOOP
+
+The core agent loop:
+
+```text id="agentloop"
+             GOAL
+              ↓
+           OBSERVE
+              ↓
+           REASON
+              ↓
+          SELECT TOOL
+              ↓
+          POLICY CHECK
+              ↓
+          EXECUTE TOOL
+              ↓
+           OBSERVE
+              │
+              ├── More work?
+              │      ↓
+              │     YES
+              │      └────→ REASON
+              │
+              └── NO → FINAL ANSWER
+```
+
+---
+
+# ⚠️ AGENT LOOP PROBLEM
+
+Without limits:
+
+```text
+Agent
+ ↓
+Tool
+ ↓
+Agent
+ ↓
+Tool
+ ↓
+∞
+```
+
+Production systems need:
+
+```text id="agentlimits"
+Max iterations
+Max tool calls
+Timeout
+Cost budget
+```
+
+---
+
+# 🤖 PART 13 — PLANNING
+
+Some tasks are too complex for one tool call.
+
+Example:
+
+> "Analyze this company's sales performance and recommend where to reduce costs."
+
+Agent plan:
+
+```text id="plan"
+1. Fetch sales data
+2. Clean data
+3. Calculate metrics
+4. Identify expensive areas
+5. Compare trends
+6. Generate recommendations
+```
+
+Then execute.
+
+---
+
+# 🧠 PLAN-AND-EXECUTE
+
+```text
+Goal
+ ↓
+Planner
+ ↓
+Task 1
+Task 2
+Task 3
+ ↓
+Executor
+ ↓
+Results
+ ↓
+Evaluator
+```
+
+Useful for long workflows.
+
+---
+
+# 🤖 PART 14 — AGENT MEMORY
+
+Agents can maintain state.
+
+Example:
+
+```text
+Task:
+Fix API issue
+
+Current state:
+- Logs inspected
+- Database healthy
+- Authentication failing
+```
+
+The agent doesn't need to rediscover everything.
+
+---
+
+# 🧠 MEMORY TYPES
+
+```text
+Short-term
+   ↓
+Current conversation/task
+
+Long-term
+   ↓
+Persistent knowledge
+
+Episodic
+   ↓
+Past experiences
+
+Semantic
+   ↓
+Generalized facts
+```
+
+---
+
+# 🤖 PART 15 — SINGLE AGENT VS MULTI-AGENT
+
+### Single Agent
+
+```text
+              Agent
+             /  |  \
+         Tools Tools Tools
+```
+
+Simple.
+
+Good when one agent can handle the workflow.
+
+---
+
+### Multi-Agent
+
+```text
+              Supervisor
+             /    |     \
+            ↓     ↓      ↓
+        Research  Code  Testing
+```
+
+Useful when tasks are naturally specialized.
+
+---
+
+# 🧠 DON'T USE MULTI-AGENT JUST BECAUSE IT SOUNDS ADVANCED
+
+More agents mean:
+
+* More latency
+* More tokens
+* More failure points
+* More coordination complexity
+
+Use them when specialization actually provides value.
+
+---
+
+# 🏗️ PART 16 — PRODUCTION AGENT ARCHITECTURE
+
+```text id="productionagent"
+                         USER
+                           │
+                           ▼
+                   Authentication
+                           │
+                           ▼
+                       SUPERVISOR
+                           │
+                  ┌────────┴────────┐
+                  ↓                 ↓
+               PLANNER            MEMORY
+                  │                 │
+                  └────────┬────────┘
+                           ↓
+                         AGENT
+                           │
+                     Tool Selection
+                           │
+                           ▼
+                      Policy Check
+                           │
+                           ▼
+                      Tool Gateway
+                           │
+                           ▼
+                     External Tool
+                           │
+                           ▼
+                       Result
+                           │
+                           ▼
+                       Evaluator
+                           │
+                    ┌──────┴──────┐
+                    ↓             ↓
+                  PASS           FAIL
+                    │             │
+                    ↓             ↓
+                  Done         Reflect
+```
+
+This is the kind of architecture you should be able to draw in a Microsoft AI Engineer interview.
+
+---
+
+# 🔥 PART 17 — TOOL GATEWAY
+
+Instead of:
+
+```text
+Agent → Database
+Agent → Email
+Agent → Payments
+Agent → Deployment
+```
+
+use:
+
+```text
+             Agent
+               ↓
+          Tool Gateway
+          /    |     \
+         ↓     ↓      ↓
+       DB    Email   API
+```
+
+The gateway can enforce:
+
+* Authentication
+* Authorization
+* Rate limits
+* Logging
+* Validation
+* Auditing
+
+---
+
+# 🛡️ HUMAN-IN-THE-LOOP
+
+Some actions should require approval.
+
+Example:
+
+```text
+Agent
+ ↓
+"Deploy production"
+ ↓
+Approval required
+ ↓
+Human
+ ↓
+Approve
+ ↓
+Deploy
+```
+
+Especially for:
+
+* Financial transactions
+* Production deployment
+* Deleting data
+* Security-sensitive operations
+
+---
+
+# 🎤 MICROSOFT INTERVIEW QUESTIONS
+
+### Q1. Why does recursion work so well with trees?
+
+Because every subtree is itself a tree, allowing the same function to solve smaller instances recursively.
+
+### Q2. How do you calculate tree diameter efficiently?
+
+Compute subtree heights using DFS while tracking the maximum `left_height + right_height` encountered at each node.
+
+### Q3. Why does inorder traversal of a BST produce sorted values?
+
+Because every left subtree contains smaller values and every right subtree contains larger values.
+
+### Q4. What is an AI agent?
+
+A system that uses a model to reason about a goal, interact with tools/environment, observe results, maintain state, and take subsequent actions.
+
+### Q5. What is tool calling?
+
+A mechanism where the model produces a structured request for a particular tool, the application executes it, and the result is returned to the model.
+
+### Q6. Why shouldn't an agent directly execute arbitrary generated code?
+
+Because it creates a major security and reliability risk. Tool execution should be constrained, validated, authorized, and controlled by the application.
+
+### Q7. When should you use multi-agent architecture?
+
+When specialized agents provide meaningful separation of responsibilities and the benefits outweigh additional coordination, latency, and complexity.
+
+---
+
+# 🧪 TODAY'S HARD SYSTEM DESIGN CHALLENGE
+
+## 🤖 Design an AI Software Engineering Agent
+
+Requirements:
+
+```text
+User gives GitHub issue
+        ↓
+Understand issue
+        ↓
+Inspect repository
+        ↓
+Plan fix
+        ↓
+Modify code
+        ↓
+Run tests
+        ↓
+Analyze failures
+        ↓
+Fix again
+        ↓
+Create PR
+        ↓
+Human approval
+```
+
+Architecture:
+
+```text id="codesystem"
+                         USER
+                           │
+                           ▼
+                        AGENT
+                           │
+              ┌────────────┼────────────┐
+              ↓            ↓            ↓
+         Repo Tool      Test Tool    Search Tool
+              │            │            │
+              └────────────┼────────────┘
+                           ↓
+                        MEMORY
+                           ↓
+                       EVALUATOR
+                           ↓
+                     Human Approval
+                           ↓
+                           PR
+```
+
+Add:
+
+```text
+max_iterations = 5
+max_tool_calls = 15
+```
+
+---
+
+# 💻 TODAY'S CODING PRACTICE
+
+### Problem 1 — Tree Height
+
+Input:
+
+```text
+        1
+       / \
+      2   3
+     /
+    4
+```
+
+Answer:
+
+```text
+3
+```
+
+---
+
+### Problem 2 — Diameter
+
+```text
+        1
+       / \
+      2   3
+     / \
+    4   5
+```
+
+Diameter:
+
+```text
+4 → 2 → 1 → 3
+```
+
+Answer:
+
+```text
+3 edges
+```
+
+---
+
+### Problem 3 — LCA
+
+```text
+        3
+       / \
+      5   1
+     / \
+    6   2
+```
+
+LCA(6,2):
+
+```text
+5
+```
+
+---
+
+# 📝 TODAY'S PRACTICE
+
+## 💻 DSA
+
+* [ ] Implement preorder
+* [ ] Implement inorder
+* [ ] Implement postorder
+* [ ] Solve Maximum Depth
+* [ ] Solve Diameter of Binary Tree
+* [ ] Solve LCA
+* [ ] Validate BST
+* [ ] Explain Tree DP
+
+## 🤖 AI
+
+* [ ] Explain AI agents
+* [ ] Design a tool-calling workflow
+* [ ] Define 3 safe tools
+* [ ] Add schema validation
+* [ ] Add authorization
+* [ ] Design agent memory
+* [ ] Design an agent loop
+* [ ] Add iteration and cost limits
+* [ ] Design human approval
+
+---
+
+# 📊 DAY 90 TRACKER
+
+| Topic               | Status |
+| ------------------- | :----: |
+| Tree Traversals     |    ✅   |
+| Tree Height         |    ✅   |
+| Tree Diameter       |    ✅   |
+| LCA                 |    ✅   |
+| BST                 |    ✅   |
+| Tree DP             |    ✅   |
+| Agent Fundamentals  |    ✅   |
+| Tool Calling        |    ✅   |
+| Function Calling    |    ✅   |
+| Tool Validation     |    ✅   |
+| Agent Loop          |    ✅   |
+| Planning            |    ✅   |
+| Memory              |    ✅   |
+| Multi-Agent Systems |    ✅   |
+| Tool Gateway        |    ✅   |
+| Human-in-the-Loop   |    ✅   |
+
+---
+
+# 🏆 60% MILESTONE! 🎉
+
+## **DAY 90 / 150 → 60% COMPLETE**
+
+```text
+████████████████████████████░░░░░░░░░░ 60%
+```
+
+You've completed:
+
+### 💻 Software Engineering
+
+```text
+Python
+ ↓
+DSA
+ ↓
+Advanced DSA
+ ↓
+OS
+ ↓
+Networks
+ ↓
+DBMS
+ ↓
+System Design
+ ↓
+LLD
+ ↓
+Graphs
+ ↓
+DP
+ ↓
+Trees
+```
+
+### 🤖 AI Engineering
+
+```text
+ML/AI Foundations
+ ↓
+LLMs
+ ↓
+Embeddings
+ ↓
+RAG
+ ↓
+Advanced RAG
+ ↓
+Agents
+ ↓
+Memory
+ ↓
+Tool Calling
+ ↓
+Evaluation
+ ↓
+Production Architecture
+```
+
+You're no longer preparing only for:
+
+> **"Can I solve coding problems?"**
+
+You're preparing to answer:
+
+> **"Can I design, build, debug, evaluate, secure, and deploy an intelligent production system?"**
+
+---
+
+# 🔜 DAY 91
+
+## 💻 DSA — Advanced Trees
+
+* Binary Tree Maximum Path Sum
+* Serialize / Deserialize
+* Construct Tree from Traversals
+* BST operations
+* Balanced Trees
+* Tree DP patterns
+
+## 🤖 AI Engineering — Agentic Systems II
+
+* ReAct architecture
+* Planning strategies
+* Reflection
+* Multi-agent orchestration
+* Agent state machines
+* MCP/tool ecosystems
+* Production agent observability
+
+🔥 **Next major milestone: DAY 100 → 66.7% COMPLETE.**
