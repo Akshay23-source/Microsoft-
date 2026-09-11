@@ -1,0 +1,874 @@
+🚀 TODAY'S LEARNING — DAY 91 / 150
+
+🌳 Advanced Trees + 🤖 Agentic AI Systems II
+
+Completed: 90 / 150
+Today: DAY 91
+Progress: 60.7% 🎯
+Remaining: 59 days
+
+> 🧠 Today's DSA goal: Learn how to make a tree return useful information upward.
+🤖 Today's AI goal: Learn how agents reason, act, observe, and recover from failure.
+
+
+
+
+---
+
+🌳 PART 1 — BINARY TREE MAXIMUM PATH SUM
+
+Given:
+
+-10
+        / \
+       9   20
+          /  \
+         15   7
+
+Best path:
+
+15 → 20 → 7
+
+Answer:
+
+42
+
+🧠 Key idea
+
+At every node, calculate:
+
+1. What can I send to my parent?
+
+node + max(left, right)
+
+2. What can be the best path through this node?
+
+left + node + right
+
+💻 Python
+
+def maxPathSum(root):
+    ans = float("-inf")
+
+    def dfs(node):
+        nonlocal ans
+        if not node:
+            return 0
+
+        left = max(0, dfs(node.left))
+        right = max(0, dfs(node.right))
+
+        ans = max(ans, node.val + left + right)
+
+        return node.val + max(left, right)
+
+    dfs(root)
+    return ans
+
+🔥 Interview trick
+
+If a negative subtree makes the answer worse:
+
+max(0, subtree)
+
+Drop it.
+
+
+---
+
+🌳 PART 2 — SERIALIZE & DESERIALIZE
+
+Problem:
+
+> Convert a tree into a string and reconstruct the exact same tree.
+
+
+
+Example:
+
+1
+     / \
+    2   3
+
+Serialize:
+
+1,2,#,#,3,#,#
+
+Here # means:
+
+NULL
+
+
+---
+
+🧠 Why NULL matters
+
+Without NULL:
+
+1,2,3
+
+could represent multiple different tree structures.
+
+NULL preserves structure.
+
+
+---
+
+💻 Serialize
+
+def serialize(root):
+    if not root:
+        return "#"
+
+    return ",".join([
+        str(root.val),
+        serialize(root.left),
+        serialize(root.right)
+    ])
+
+Conceptually:
+
+Tree
+ ↓
+Preorder
+ ↓
+Include NULLs
+ ↓
+String
+
+
+---
+
+🌳 PART 3 — CONSTRUCT TREE FROM TRAVERSALS
+
+Given:
+
+preorder = [3,9,20,15,7]
+inorder  = [9,3,15,20,7]
+
+Important property:
+
+In preorder:
+
+ROOT comes first
+
+Therefore:
+
+3
+
+is the root.
+
+Find 3 in inorder:
+
+[9] 3 [15,20,7]
+
+So:
+
+Left subtree  = [9]
+Right subtree = [15,20,7]
+
+Repeat recursively.
+
+
+---
+
+🧠 RECOGNITION TRICK
+
+If a question gives:
+
+Preorder + Inorder
+
+think:
+
+CONSTRUCT TREE
+
+
+---
+
+🌳 PART 4 — BALANCED BINARY TREE
+
+A tree is balanced when the heights of the left and right subtrees don't differ by more than 1 at every node.
+
+Naive approach:
+
+Calculate height repeatedly
+
+can become:
+
+O(n²)
+
+Better:
+
+> Calculate height once while checking balance.
+
+
+
+
+---
+
+💻 Python
+
+def isBalanced(root):
+    def dfs(node):
+        if not node:
+            return 0
+
+        left = dfs(node.left)
+        right = dfs(node.right)
+
+        if left == -1 or right == -1:
+            return -1
+
+        if abs(left - right) > 1:
+            return -1
+
+        return 1 + max(left, right)
+
+    return dfs(root) != -1
+
+🔥 This is another Tree DP pattern.
+
+
+---
+
+🧠 TREE DP MASTER IDEA
+
+Today's problems all use:
+
+NODE
+             /    \
+            ↓      ↓
+       LEFT INFO  RIGHT INFO
+             \    /
+              ↓  ↓
+            COMBINE
+               ↓
+          RETURN UP
+
+Ask:
+
+"What information does the parent need from me?"
+
+That question is extremely powerful.
+
+
+---
+
+🤖 PART 5 — ReAct AGENTS
+
+ReAct means:
+
+Reason + Act
+
+Instead of:
+
+Question
+ ↓
+Answer
+
+the agent follows:
+
+Reason
+ ↓
+Action
+ ↓
+Observation
+ ↓
+Reason
+ ↓
+Action
+ ↓
+Observation
+ ↓
+Answer
+
+Example:
+
+> "Why is my API returning 500?"
+
+
+
+Agent:
+
+Reason:
+I need logs.
+
+Action:
+get_logs()
+
+Observation:
+Database timeout.
+
+Reason:
+Check database.
+
+Action:
+check_database()
+
+Observation:
+Database is healthy.
+
+Reason:
+Check connection pool.
+
+Action:
+inspect_config()
+
+Observation:
+Pool limit is too low.
+
+Then:
+
+Final diagnosis
+
+
+---
+
+🔥 PART 6 — REASONING ≠ EXECUTION
+
+A production agent should separate:
+
+THINKING
+   ↓
+DECISION
+   ↓
+TOOL CALL
+   ↓
+OBSERVATION
+
+Don't allow the model to directly control everything.
+
+The application should remain the control layer.
+
+
+---
+
+🤖 PART 7 — AGENT STATE MACHINE
+
+A robust agent can be represented as states:
+
+START
+  ↓
+PLAN
+  ↓
+ACT
+  ↓
+OBSERVE
+  ↓
+EVALUATE
+ ┌───────┴────────┐
+ ↓                ↓
+SUCCESS          FAILURE
+ ↓                ↓
+END             RETRY
+                  ↓
+                PLAN
+
+This is much safer than an uncontrolled loop.
+
+
+---
+
+🧠 WHY STATE MACHINES?
+
+Because production systems need predictable behavior.
+
+You can define:
+
+Maximum retries = 3
+Maximum tool calls = 10
+Timeout = 60 seconds
+
+So the agent cannot continue forever.
+
+
+---
+
+🤖 PART 8 — REFLECTION
+
+Reflection means:
+
+> The agent evaluates its own result and decides whether improvement is needed.
+
+
+
+Example:
+
+Generate answer
+      ↓
+Evaluate
+      ↓
+Is it correct?
+  /       \
+YES       NO
+ ↓         ↓
+Done     Improve
+           ↓
+        Generate again
+
+
+---
+
+🔥 BUT BE CAREFUL
+
+Self-reflection is not automatically reliable.
+
+An LLM can confidently judge its own incorrect answer.
+
+Therefore, whenever possible use:
+
+Agent
+ ↓
+Independent evaluator
+ ↓
+Tests / tools / ground truth
+
+rather than relying only on:
+
+Agent → "I think I'm correct."
+
+
+---
+
+🤖 PART 9 — AGENT MEMORY
+
+A production agent needs carefully designed memory.
+
+Short-term memory
+
+Current task:
+
+User wants API debugging
+Current error = 500
+
+Long-term memory
+
+Persistent useful information.
+
+Working state
+
+Current execution:
+
+step = 4
+database_checked = true
+tests_passed = false
+
+
+---
+
+🧠 DON'T STORE EVERYTHING
+
+Bad memory:
+
+Entire conversation
+Entire logs
+Every tool output
+Everything forever
+
+Better:
+
+Relevant facts
+Important decisions
+Useful summaries
+Task state
+
+Memory should be:
+
+> Selective, useful, and controllable.
+
+
+
+
+---
+
+🤖 PART 10 — MCP & TOOL ECOSYSTEMS
+
+Modern AI applications increasingly connect models to external tools and data sources through standardized interfaces.
+
+Conceptually:
+
+AI AGENT
+                    │
+                    ▼
+              Tool Interface
+             /      |       \
+            ↓       ↓        ↓
+        Database   GitHub   Files
+
+Instead of writing completely different integration logic for every model/tool combination, a standardized interface can make tool and resource integration more reusable.
+
+
+---
+
+🏗️ PART 11 — PRODUCTION AGENT OBSERVABILITY
+
+You cannot reliably operate an agent if you cannot see what it did.
+
+Log:
+
+Request ID
+ ↓
+Agent decision
+ ↓
+Tool selected
+ ↓
+Tool arguments
+ ↓
+Tool latency
+ ↓
+Tool result
+ ↓
+Token usage
+ ↓
+Final result
+
+Track:
+
+Performance
+
+Latency
+
+Success rate
+
+Tool failure rate
+
+
+Cost
+
+Input tokens
+
+Output tokens
+
+Number of tool calls
+
+
+Quality
+
+Task completion
+
+Evaluation score
+
+Human feedback
+
+
+
+---
+
+🚨 PART 12 — AGENT FAILURE MODES
+
+1. Tool Failure
+
+Agent → API
+         ↓
+      Timeout
+
+Solution:
+
+Retry → Backoff → Alternative → Fail safely
+
+
+---
+
+2. Infinite Loop
+
+Agent → Tool → Agent → Tool → ...
+
+Solution:
+
+Max iterations
+
+
+---
+
+3. Wrong Tool
+
+Agent calls:
+
+delete_database()
+
+when it should call:
+
+query_database()
+
+Solution:
+
+Tool descriptions
++
+Strict schemas
++
+Authorization
++
+Policy checks
+
+
+---
+
+4. Hallucinated Tool Result
+
+The model must not invent tool results.
+
+Correct architecture:
+
+Tool result
+     ↓
+Application
+     ↓
+LLM
+
+The model should only claim actions/results supported by actual tool responses.
+
+
+---
+
+🛡️ PART 13 — HUMAN APPROVAL
+
+High-risk actions:
+
+Delete production data
+Transfer money
+Deploy production
+Send legal communication
+
+should often follow:
+
+Agent
+ ↓
+Proposed Action
+ ↓
+Risk Check
+ ↓
+Human Approval
+ ↓
+Execute
+
+
+---
+
+🏆 TODAY'S BIG SYSTEM DESIGN
+
+AI Coding Agent
+
+User:
+
+> "Fix the bug in my repository."
+
+
+
+Architecture:
+
+USER
+                           │
+                           ▼
+                     CODING AGENT
+                           │
+                        PLANNER
+                           │
+            ┌──────────────┼──────────────┐
+            ↓              ↓              ↓
+        Git Tool       Search Tool     Test Tool
+            │              │              │
+            └──────────────┼──────────────┘
+                           ↓
+                       OBSERVER
+                           ↓
+                       EVALUATOR
+                           │
+                    Tests successful?
+                     /            \
+                   YES             NO
+                    ↓               ↓
+                 Create PR       Reflect
+                    ↓               ↓
+              Human Approval     Retry
+                    ↓
+                  MERGE
+
+Add:
+
+Max iterations
+Max cost
+Timeouts
+Permissions
+Audit logs
+Human approval
+
+Now you're thinking like a production AI engineer, not just someone building a chatbot.
+
+
+---
+
+🧪 TODAY'S CODING CHALLENGE
+
+🔥 Challenge 1
+
+Solve:
+
+Binary Tree Maximum Path Sum
+
+Target:
+
+O(n)
+
+
+---
+
+🔥 Challenge 2
+
+Solve:
+
+Balanced Binary Tree
+
+Target:
+
+O(n)
+
+
+---
+
+🔥 Challenge 3
+
+Design:
+
+AI Agent that debugs a Python program
+
+Tools:
+
+read_file()
+run_tests()
+search_code()
+apply_patch()
+
+Rules:
+
+Max 5 iterations
+Max 10 tool calls
+Human approval before applying final patch
+
+
+---
+
+🎤 INTERVIEW RAPID FIRE
+
+Q1. What is Tree DP?
+
+Using information computed from child subtrees to calculate the result for a parent node.
+
+Q2. Why is the diameter problem Tree DP?
+
+Because each node uses the heights returned by its children to determine the best path passing through that node.
+
+Q3. What is ReAct?
+
+An agent pattern combining reasoning and actions in an iterative observe → decide → act loop.
+
+Q4. Why are state machines useful for agents?
+
+They constrain execution into predictable states and make retries, failures, and termination easier to control.
+
+Q5. Why do production agents need observability?
+
+To measure quality, latency, cost, tool failures, and diagnose unexpected behavior.
+
+Q6. Should every agent action be autonomous?
+
+No. High-impact or irreversible operations may require authorization and human approval.
+
+
+---
+
+📚 DAY 91 CHECKLIST
+
+💻 DSA
+
+[ ] Maximum Path Sum
+
+[ ] Serialize / Deserialize
+
+[ ] Construct Tree
+
+[ ] Balanced Tree
+
+[ ] Tree DP
+
+[ ] Identify parent-return information
+
+
+🤖 AI
+
+[ ] ReAct
+
+[ ] Agent state machine
+
+[ ] Reflection
+
+[ ] Memory
+
+[ ] Tool ecosystem
+
+[ ] Observability
+
+[ ] Failure handling
+
+[ ] Human-in-the-loop
+
+[ ] Production agent architecture
+
+
+
+---
+
+📊 PROGRESS
+
+DAY 91 / 150 → 60.7% COMPLETE
+
+██████████████████████████████░░░░░░░░░░ 60.7%
+
+🏁 Next milestone
+
+DAY 100 → 66.7%
+
+Only 9 learning days to go. 🔥
+
+
+---
+
+🔜 DAY 92
+
+💻 DSA
+
+Graphs — Advanced
+
+BFS/DFS revision
+
+Topological Sort
+
+Cycle Detection
+
+Union-Find
+
+Connected Components
+
+Shortest Path patterns
+
+
+🤖 AI Engineering
+
+Agent Evaluation & Reliability
+
+Agent benchmarks
+
+Tool-call evaluation
+
+Trace evaluation
+
+Guardrails
+
+Red teaming
+
+Cost/latency optimization
+
+Production reliability
+
+
+> 🔥 Today's takeaway:
+Trees teach you to solve upward from smaller subproblems. Agents teach you to solve forward through actions and observations. Master both, and your problem-solving level jumps significantly.
