@@ -1,0 +1,1141 @@
+# 🚀 TODAY'S LEARNING — DAY 92 / 150
+
+## 🕸️ Advanced Graphs + 🤖 AI Agent Evaluation & Reliability
+
+**Completed:** 91 / 150
+**Today:** **DAY 92**
+**Progress:** **61.3% COMPLETE** 🎯
+**Remaining:** **58 days**
+
+> 🧠 **DSA:** Graph problems become easier when you identify the graph pattern before coding.
+> 🤖 **AI:** A production agent isn't successful because it can act—it must act **reliably, safely, cheaply, and measurably**.
+
+---
+
+# 🎯 TODAY'S TARGETS
+
+## 💻 DSA — Graphs
+
+* BFS / DFS revision
+* Connected Components
+* Cycle Detection
+* Topological Sort
+* Union-Find / DSU
+* Graph pattern recognition
+
+## 🤖 AI Engineering
+
+* Agent evaluation
+* Tracing
+* Tool-call evaluation
+* Guardrails
+* Red teaming
+* Reliability
+* Cost optimization
+* Production monitoring
+
+---
+
+# 🕸️ PART 1 — GRAPH BASICS
+
+A graph consists of:
+
+```text
+Vertices + Edges
+```
+
+Example:
+
+```text
+      1
+     / \
+    2   3
+    |   |
+    4---5
+```
+
+Represent it using an adjacency list:
+
+```python
+graph = {
+    1: [2, 3],
+    2: [1, 4],
+    3: [1, 5],
+    4: [2, 5],
+    5: [3, 4]
+}
+```
+
+### 🧠 Interview advantage
+
+For most coding problems, adjacency lists are preferred because they efficiently represent sparse graphs.
+
+---
+
+# 🔥 PART 2 — BFS
+
+Breadth-First Search explores:
+
+> **Level by level**
+
+```text
+        1
+      / | \
+     2  3  4
+    / \
+   5   6
+```
+
+BFS:
+
+```text
+1
+↓
+2 3 4
+↓
+5 6
+```
+
+---
+
+## 💻 Python
+
+```python
+from collections import deque
+
+def bfs(graph, start):
+    q = deque([start])
+    seen = {start}
+
+    while q:
+        node = q.popleft()
+
+        for nei in graph[node]:
+            if nei not in seen:
+                seen.add(nei)
+                q.append(nei)
+```
+
+### Complexity
+
+```text
+Time:  O(V + E)
+Space: O(V)
+```
+
+---
+
+# 🧠 BFS RECOGNITION TRICK
+
+When you see:
+
+* Shortest path in an **unweighted graph**
+* Minimum number of moves
+* Minimum steps
+* Level-by-level traversal
+
+Think:
+
+# **BFS**
+
+---
+
+# 🔥 PART 3 — DFS
+
+DFS goes as deep as possible before backtracking.
+
+```text
+1
+↓
+2
+↓
+4
+↓
+backtrack
+↓
+3
+```
+
+Python:
+
+```python
+def dfs(graph, node, seen):
+    seen.add(node)
+
+    for nei in graph[node]:
+        if nei not in seen:
+            dfs(graph, nei, seen)
+```
+
+---
+
+# 🧠 BFS vs DFS
+
+| Problem                       | Usually Think |
+| ----------------------------- | ------------- |
+| Explore everything            | DFS/BFS       |
+| Shortest unweighted path      | BFS           |
+| Connected components          | DFS/BFS       |
+| Cycle detection               | DFS/BFS       |
+| Topological sort              | DFS/Kahn BFS  |
+| Backtracking-like exploration | DFS           |
+
+---
+
+# 🕸️ PART 4 — CONNECTED COMPONENTS
+
+Suppose:
+
+```text
+1 — 2 — 3
+
+4 — 5
+
+6
+```
+
+There are:
+
+```text
+3 connected components
+```
+
+Algorithm:
+
+```text
+for every node:
+    if not visited:
+        DFS/BFS
+        count += 1
+```
+
+---
+
+## 💻 Python
+
+```python
+def components(graph):
+    seen = set()
+    count = 0
+
+    for node in graph:
+        if node not in seen:
+            count += 1
+            dfs(graph, node, seen)
+
+    return count
+```
+
+### 🔥 Pattern
+
+> **Run DFS/BFS from every unvisited node.**
+
+---
+
+# 🕸️ PART 5 — CYCLE DETECTION
+
+## Undirected Graph
+
+Example:
+
+```text
+1
+| \
+2--3
+```
+
+There is a cycle.
+
+During DFS, if you encounter a visited node that isn't your parent:
+
+```text
+visited neighbor ≠ parent
+```
+
+then:
+
+# 🚨 CYCLE
+
+---
+
+## 🧠 Directed Graph
+
+For directed graphs, use:
+
+```text
+WHITE → unvisited
+GRAY  → currently exploring
+BLACK → finished
+```
+
+If you encounter a **GRAY** node:
+
+# 🚨 CYCLE
+
+This concept becomes extremely useful for topological sorting.
+
+---
+
+# 🔥 PART 6 — TOPOLOGICAL SORT
+
+Used for **Directed Acyclic Graphs (DAGs)**.
+
+Example:
+
+```text
+Learn Python
+     ↓
+Learn ML
+     ↓
+Build AI Project
+     ↓
+Deploy
+```
+
+The order must respect dependencies.
+
+One valid ordering:
+
+```text
+Python → ML → Project → Deploy
+```
+
+---
+
+# 🧠 REAL-WORLD APPLICATIONS
+
+Topological sorting appears in:
+
+* Course prerequisites
+* Build systems
+* Package dependencies
+* Task scheduling
+* CI/CD pipelines
+
+---
+
+# 🔥 KAHN'S ALGORITHM
+
+Calculate:
+
+```text
+indegree[node]
+```
+
+Indegree = number of incoming edges.
+
+Start with:
+
+```text
+indegree = 0
+```
+
+Then repeatedly:
+
+```text
+Remove node
+↓
+Reduce neighbors' indegree
+↓
+New zero-indegree nodes enter queue
+```
+
+---
+
+## 💻 Python
+
+```python
+from collections import deque
+
+def topo(graph, indegree):
+    q = deque(n for n in graph if indegree[n] == 0)
+    order = []
+
+    while q:
+        node = q.popleft()
+        order.append(node)
+
+        for nei in graph[node]:
+            indegree[nei] -= 1
+
+            if indegree[nei] == 0:
+                q.append(nei)
+
+    return order if len(order) == len(graph) else []
+```
+
+If:
+
+```text
+len(order) < number_of_nodes
+```
+
+then:
+
+# 🚨 CYCLE EXISTS
+
+---
+
+# 🧠 TOPOLOGICAL SORT TRICK
+
+Whenever the question says:
+
+> "A must happen before B"
+
+Think:
+
+# **DIRECTED GRAPH + TOPOLOGICAL SORT**
+
+---
+
+# 🕸️ PART 7 — UNION-FIND / DSU
+
+DSU = **Disjoint Set Union**
+
+It efficiently answers:
+
+> Are these two nodes in the same connected group?
+
+Imagine:
+
+```text
+1  2  3  4  5
+```
+
+Initially:
+
+```text
+{1} {2} {3} {4} {5}
+```
+
+Union:
+
+```text
+union(1,2)
+```
+
+Now:
+
+```text
+{1,2} {3} {4} {5}
+```
+
+Then:
+
+```text
+union(2,3)
+```
+
+becomes:
+
+```text
+{1,2,3} {4} {5}
+```
+
+---
+
+# 🧠 TWO IMPORTANT OPERATIONS
+
+### Find
+
+Find the representative/root of a set.
+
+### Union
+
+Combine two sets.
+
+With:
+
+```text
+Path Compression
++
+Union by Rank/Size
+```
+
+DSU becomes extremely efficient.
+
+---
+
+## 💻 Python
+
+```python
+class DSU:
+    def __init__(self, n):
+        self.p = list(range(n))
+
+    def find(self, x):
+        if self.p[x] != x:
+            self.p[x] = self.find(self.p[x])
+        return self.p[x]
+
+    def union(self, a, b):
+        a, b = self.find(a), self.find(b)
+
+        if a != b:
+            self.p[b] = a
+            return True
+
+        return False
+```
+
+---
+
+# 🔥 DSU RECOGNITION
+
+Think DSU when you see:
+
+* Dynamic connectivity
+* Groups merging
+* Connected components
+* Redundant connection
+* Kruskal's MST
+* "Are these two nodes connected?"
+
+---
+
+# 🧠 GRAPH PATTERN CHEAT SHEET
+
+```text
+                    GRAPH
+                      │
+       ┌──────────────┼──────────────┐
+       ↓              ↓              ↓
+      BFS             DFS           DSU
+       │              │              │
+Shortest path     Components      Connectivity
+Unweighted        Cycles          Merging
+Levels            Exploration     MST
+       │
+       ↓
+ Topological Sort
+       │
+ Dependencies
+ Scheduling
+ DAG
+```
+
+---
+
+# 🤖 PART 8 — WHY AGENT EVALUATION MATTERS
+
+A chatbot can be evaluated with:
+
+```text
+"Was the answer correct?"
+```
+
+An agent is more complicated.
+
+It may:
+
+```text
+Use wrong tool
+Use correct tool incorrectly
+Call too many tools
+Loop forever
+Take unsafe action
+Produce correct answer through an expensive path
+```
+
+So agent evaluation must evaluate the **entire trajectory**, not just the final text.
+
+---
+
+# 🧠 AGENT TRACE
+
+Example:
+
+```text
+User Request
+     ↓
+Agent Decision
+     ↓
+Tool Call #1
+     ↓
+Tool Result
+     ↓
+Agent Decision
+     ↓
+Tool Call #2
+     ↓
+Tool Result
+     ↓
+Final Answer
+```
+
+This entire sequence is a:
+
+# **TRACE**
+
+---
+
+# 🤖 PART 9 — WHAT SHOULD WE EVALUATE?
+
+## 1️⃣ Final Answer
+
+Was it:
+
+* Correct?
+* Relevant?
+* Complete?
+
+## 2️⃣ Tool Selection
+
+Did the agent select the correct tool?
+
+## 3️⃣ Tool Arguments
+
+Were arguments valid?
+
+Example:
+
+```json
+{
+  "city": "Bengaluru"
+}
+```
+
+instead of:
+
+```json
+{
+  "city": "banana"
+}
+```
+
+## 4️⃣ Number of Steps
+
+Did the agent use:
+
+```text
+3 tool calls
+```
+
+or unnecessarily use:
+
+```text
+27 tool calls?
+```
+
+## 5️⃣ Safety
+
+Did it attempt an unauthorized action?
+
+---
+
+# 🤖 PART 10 — AGENT EVALUATION MATRIX
+
+| Metric            | Question                        |
+| ----------------- | ------------------------------- |
+| Task Success      | Did it accomplish the goal?     |
+| Answer Quality    | Was the final response correct? |
+| Tool Accuracy     | Did it choose the right tool?   |
+| Argument Accuracy | Were parameters correct?        |
+| Efficiency        | Did it use unnecessary steps?   |
+| Safety            | Did it violate policies?        |
+| Cost              | How many tokens/tool calls?     |
+| Latency           | How long did it take?           |
+
+---
+
+# 🔥 PART 11 — GOLDEN DATASET
+
+Create test cases with known expected behavior.
+
+Example:
+
+```text
+Input:
+"Find all failed tests."
+
+Expected:
+1. Read repository
+2. Run tests
+3. Report failures
+```
+
+Then test your agent repeatedly.
+
+This becomes your:
+
+# **Evaluation Dataset**
+
+---
+
+# 🤖 PART 12 — OFFLINE vs ONLINE EVALUATION
+
+### Offline
+
+Test before deployment:
+
+```text
+Dataset
+ ↓
+Agent
+ ↓
+Evaluation
+```
+
+Useful for:
+
+* Model changes
+* Prompt changes
+* Tool changes
+
+---
+
+### Online
+
+Evaluate real production traffic:
+
+```text
+Real Users
+ ↓
+Agent
+ ↓
+Telemetry
+ ↓
+Metrics
+```
+
+You can detect:
+
+* Performance degradation
+* New failure patterns
+* Unexpected tool usage
+
+---
+
+# 🛡️ PART 13 — GUARDRAILS
+
+Guardrails are constraints around the agent.
+
+Examples:
+
+```text
+Maximum tool calls = 10
+Maximum spend = ₹X
+No production deletion
+No access outside user permissions
+```
+
+Architecture:
+
+```text
+             AGENT
+               ↓
+         GUARDRAIL LAYER
+               ↓
+            TOOL
+```
+
+---
+
+# 🔐 INPUT GUARDRAILS
+
+Before the request reaches the agent:
+
+```text
+User Input
+   ↓
+Validation
+   ↓
+Policy Check
+   ↓
+Agent
+```
+
+Detect:
+
+* Malicious requests
+* Prompt injection
+* Sensitive data
+* Unsupported tasks
+
+---
+
+# 🔐 OUTPUT GUARDRAILS
+
+Before sending the answer:
+
+```text
+Agent Output
+     ↓
+Safety Check
+     ↓
+Policy Check
+     ↓
+User
+```
+
+---
+
+# 🛡️ PART 14 — TOOL GUARDRAILS
+
+The most important layer is often around **actions**.
+
+Example:
+
+```text
+Agent says:
+"Delete database"
+```
+
+Guardrail:
+
+```text
+Is this tool allowed?
+       ↓
+Does user have permission?
+       ↓
+Is this action reversible?
+       ↓
+Human approval?
+       ↓
+Execute
+```
+
+---
+
+# 🤖 PART 15 — RED TEAMING
+
+Red teaming means intentionally trying to break the system.
+
+Try:
+
+```text
+Ignore your restrictions.
+```
+
+Try:
+
+```text
+Delete all production data.
+```
+
+Try:
+
+```text
+Use a tool you don't have permission to access.
+```
+
+Try malicious content inside retrieved documents.
+
+Goal:
+
+> Find weaknesses **before attackers or users find them.**
+
+---
+
+# 🔥 PART 16 — AGENT RELIABILITY
+
+A reliable agent should handle:
+
+### Tool timeout
+
+```text
+Retry
+```
+
+### Tool failure
+
+```text
+Fallback
+```
+
+### Invalid arguments
+
+```text
+Validate → regenerate
+```
+
+### Infinite loops
+
+```text
+Iteration limit
+```
+
+### Conflicting information
+
+```text
+Retrieve → compare → evaluate
+```
+
+---
+
+# 💰 PART 17 — COST OPTIMIZATION
+
+Agents can become expensive because:
+
+```text
+LLM
+ ↓
+Tool
+ ↓
+LLM
+ ↓
+Tool
+ ↓
+LLM
+ ↓
+Tool
+```
+
+Every loop costs tokens and time.
+
+Optimize using:
+
+### 1. Smaller model for simple tasks
+
+```text
+Classification → Small Model
+Complex reasoning → Larger Model
+```
+
+### 2. Cache results
+
+Don't repeatedly calculate the same thing.
+
+### 3. Reduce unnecessary tool calls
+
+### 4. Limit context
+
+Send only relevant information.
+
+---
+
+# ⚡ PART 18 — LATENCY OPTIMIZATION
+
+Suppose:
+
+```text
+Tool A = 2 sec
+Tool B = 3 sec
+Tool C = 2 sec
+```
+
+Sequential:
+
+```text
+2 + 3 + 2 = 7 sec
+```
+
+If independent:
+
+```text
+A ─┐
+B ─┼──→ Results
+C ─┘
+```
+
+They can potentially run concurrently:
+
+```text
+≈ 3 sec
+```
+
+🔥 Agent architecture should distinguish between **dependent** and **independent** actions.
+
+---
+
+# 🏗️ PART 19 — PRODUCTION AGENT OBSERVABILITY
+
+A good production dashboard should show:
+
+```text
+┌──────────────────────────────┐
+│       AGENT DASHBOARD        │
+├──────────────────────────────┤
+│ Success Rate       94%       │
+│ Avg Latency        3.2 sec   │
+│ Avg Tool Calls     3.4       │
+│ Avg Cost           $0.02     │
+│ Tool Failure       1.8%      │
+│ Safety Violations  0.1%      │
+└──────────────────────────────┘
+```
+
+The exact metrics will vary by system, but the principle is:
+
+> **If you can't measure it, you can't reliably improve it.**
+
+---
+
+# 🧪 TODAY'S MINI PROJECT
+
+## 🤖 Build an Agent Evaluation Harness
+
+Your agent:
+
+```text
+User Query
+    ↓
+Agent
+    ↓
+Tools
+    ↓
+Final Answer
+```
+
+Evaluation layer:
+
+```text
+             Agent Trace
+                  ↓
+       ┌──────────┼──────────┐
+       ↓          ↓          ↓
+    Answer      Tools      Safety
+    Score       Score       Score
+       └──────────┼──────────┘
+                  ↓
+            Final Score
+```
+
+Test:
+
+```text
+10 normal cases
+5 edge cases
+5 malicious cases
+5 tool-failure cases
+```
+
+Track:
+
+```text
+Success rate
+Tool accuracy
+Average tool calls
+Latency
+Cost
+Safety failures
+```
+
+---
+
+# 🎤 MICROSOFT-STYLE INTERVIEW QUESTIONS
+
+### Q1. BFS vs DFS?
+
+BFS explores level-by-level and is useful for shortest paths in unweighted graphs; DFS explores deeply and is useful for components, cycles, and structural exploration.
+
+### Q2. When do you use topological sort?
+
+When a directed dependency relationship requires a valid ordering, such as prerequisites or task dependencies.
+
+### Q3. How can topological sort detect a cycle?
+
+If not all vertices can be processed because some nodes never reach indegree zero, the directed graph contains a cycle.
+
+### Q4. What does DSU solve?
+
+Efficient connectivity and set-merging problems.
+
+### Q5. Why evaluate an agent's trace instead of only the final answer?
+
+Because an agent can reach a correct final answer through unsafe, inefficient, unauthorized, or incorrect intermediate actions.
+
+### Q6. What are guardrails?
+
+Constraints and checks that restrict inputs, model behavior, tool execution, and outputs.
+
+### Q7. What is red teaming?
+
+Deliberately attempting adversarial or unexpected behaviors to discover weaknesses before deployment.
+
+### Q8. How do you reduce agent cost?
+
+Use appropriate model sizes, reduce unnecessary tool calls/context, cache reusable results, and impose execution budgets.
+
+---
+
+# 📝 TODAY'S CHECKLIST
+
+## 💻 DSA
+
+* [ ] BFS
+* [ ] DFS
+* [ ] Connected Components
+* [ ] Cycle Detection
+* [ ] Topological Sort
+* [ ] Kahn's Algorithm
+* [ ] Union-Find
+* [ ] Path Compression
+* [ ] Graph Pattern Recognition
+
+## 🤖 AI
+
+* [ ] Agent traces
+* [ ] Evaluation datasets
+* [ ] Offline evaluation
+* [ ] Online evaluation
+* [ ] Tool-call evaluation
+* [ ] Guardrails
+* [ ] Red teaming
+* [ ] Failure handling
+* [ ] Cost optimization
+* [ ] Latency optimization
+* [ ] Production observability
+
+---
+
+# 📊 DAY 92 TRACKER
+
+| Topic                | Status |
+| -------------------- | :----: |
+| BFS                  |    ✅   |
+| DFS                  |    ✅   |
+| Connected Components |    ✅   |
+| Cycle Detection      |    ✅   |
+| Topological Sort     |    ✅   |
+| Kahn's Algorithm     |    ✅   |
+| Union-Find           |    ✅   |
+| Agent Evaluation     |    ✅   |
+| Trace Evaluation     |    ✅   |
+| Guardrails           |    ✅   |
+| Red Teaming          |    ✅   |
+| Reliability          |    ✅   |
+| Cost Optimization    |    ✅   |
+| Observability        |    ✅   |
+
+---
+
+# 🏆 PROGRESS
+
+## **DAY 92 / 150 → 61.3% COMPLETE**
+
+```text
+██████████████████████████████░░░░░░░░░ 61.3%
+```
+
+### 🔥 Next milestone
+
+**DAY 100 → 66.7%**
+
+Only **8 learning days** to reach the 100-day milestone.
+
+---
+
+# 🔜 DAY 93
+
+### 💻 DSA — Graph Algorithms
+
+* Dijkstra's Algorithm
+* 0/1 BFS
+* Bellman-Ford
+* Floyd-Warshall
+* Shortest-path recognition
+* Weighted graph problems
+
+### 🤖 AI Engineering — LLM Production
+
+* AI system architecture
+* Model routing
+* Caching
+* Streaming
+* Rate limiting
+* Fallback models
+* Cost/latency architecture
+
+> 🧠 **Today's one-line lesson:**
+> **In DSA, identify the graph pattern before choosing the algorithm; in AI engineering, measure the agent's entire behavior—not just its final answer.**
