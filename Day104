@@ -1,0 +1,1378 @@
+# 🚀 TODAY'S LEARNING — DAY 104 / 150
+
+**Completed:** 103 / 150
+**Today:** **DAY 104**
+**Progress:** **69.3%** 🎯
+**Remaining:** **46 days**
+
+Today we move into a very important combination for your **AI/ML Engineer + placement preparation**:
+
+> 💻 **DSA: Advanced Graph Algorithms**
+> 🤖 **AI Engineering: Production LLM System Design**
+
+---
+
+# 🎯 DAY 104 OBJECTIVES
+
+### 💻 DSA
+
+* Strongly Connected Components
+* Kosaraju's Algorithm
+* Tarjan's Algorithm concept
+* Bridges
+* Articulation Points
+* Advanced graph recognition
+
+### 🤖 AI Engineering
+
+* LLM application architecture
+* Model gateway
+* Prompt management
+* Memory
+* Tool layer
+* Caching
+* Rate limiting
+* Fault tolerance
+* Production system design
+
+---
+
+# 🕸️ PART 1 — STRONGLY CONNECTED COMPONENTS
+
+This applies to **directed graphs**.
+
+Consider:
+
+```text
+A → B
+↑   ↓
+D ← C
+```
+
+You can travel:
+
+```text
+A → B → C → D → A
+```
+
+Every vertex can reach every other vertex.
+
+This group is called a:
+
+# **Strongly Connected Component (SCC)**
+
+---
+
+## 🧠 SIMPLE DEFINITION
+
+In a directed graph:
+
+> A strongly connected component is a maximal group of vertices where every vertex can reach every other vertex.
+
+---
+
+# 🌍 REAL-WORLD ANALOGY
+
+Imagine cities with **one-way roads**.
+
+If:
+
+```text
+City A → B
+B → C
+C → A
+```
+
+you can start from any city and eventually reach every other city.
+
+Therefore:
+
+```text
+{A, B, C}
+```
+
+forms one SCC.
+
+---
+
+# 🧠 WHY SCCs MATTER
+
+SCCs are useful for:
+
+* Dependency analysis
+* Deadlock analysis
+* Web-page link analysis
+* Network structure
+* Compiler analysis
+* Detecting cyclic dependencies
+
+---
+
+# 🔥 PART 2 — KOSARAJU'S ALGORITHM
+
+Kosaraju finds all SCCs in:
+
+```text
+O(V + E)
+```
+
+It uses **DFS twice**.
+
+The idea:
+
+```text
+Original Graph
+      ↓
+DFS
+      ↓
+Finishing Order
+      ↓
+Reverse all edges
+      ↓
+DFS in reverse finishing order
+      ↓
+SCCs
+```
+
+---
+
+# 🧠 STEP 1 — DFS ON ORIGINAL GRAPH
+
+Perform DFS.
+
+When a node is completely finished:
+
+```text
+push(node)
+```
+
+Example:
+
+```text
+DFS finishes:
+
+C
+B
+A
+```
+
+Stack:
+
+```text
+[A, B, C]
+```
+
+---
+
+# 🔄 STEP 2 — REVERSE THE GRAPH
+
+Every edge:
+
+```text
+A → B
+```
+
+becomes:
+
+```text
+B → A
+```
+
+---
+
+# 🔥 STEP 3 — DFS IN REVERSE FINISHING ORDER
+
+Pop nodes from the stack.
+
+Every DFS traversal now gives one SCC.
+
+---
+
+# 💻 KOSARAJU TEMPLATE
+
+```python
+def dfs1(u, graph, seen, order):
+    seen.add(u)
+
+    for v in graph[u]:
+        if v not in seen:
+            dfs1(v, graph, seen, order)
+
+    order.append(u)
+```
+
+Then construct the reversed graph and run DFS again in reverse order.
+
+---
+
+# 🧠 INTERVIEW TRICK
+
+If you see:
+
+> **Directed graph + groups where every node can reach every other node**
+
+Think:
+
+# 🔥 SCC
+
+Then:
+
+```text
+Kosaraju
+or
+Tarjan
+```
+
+---
+
+# 🌉 PART 3 — BRIDGES
+
+Now consider an **undirected graph**:
+
+```text
+A ─ B ─ C
+    │
+    D
+```
+
+Suppose edge:
+
+```text
+A ─ B
+```
+
+is removed.
+
+A becomes disconnected.
+
+That edge is a:
+
+# **Bridge**
+
+---
+
+## 🧠 DEFINITION
+
+An edge is a bridge if:
+
+> Removing it increases the number of connected components.
+
+---
+
+# 🌍 REAL-WORLD ANALOGY
+
+Imagine:
+
+```text
+Building A ── Bridge ── Building B
+```
+
+If that bridge is the **only connection** between two regions, destroying it disconnects the regions.
+
+That's a bridge.
+
+---
+
+# 🔥 PART 4 — ARTICULATION POINT
+
+Now instead of an edge, consider a **vertex**.
+
+Example:
+
+```text
+A ─ B ─ C
+    │
+    D
+```
+
+If removing:
+
+```text
+B
+```
+
+disconnects the graph, B is an:
+
+# **Articulation Point**
+
+Also called:
+
+> Cut Vertex
+
+---
+
+# 🧠 BRIDGE VS ARTICULATION POINT
+
+| Concept            | Remove | Result                          |
+| ------------------ | ------ | ------------------------------- |
+| Bridge             | Edge   | Graph becomes more disconnected |
+| Articulation Point | Vertex | Graph becomes more disconnected |
+
+🔥 Very common interview question.
+
+---
+
+# 🧠 PART 5 — DFS DISCOVERY TIME
+
+To detect bridges/articulation points, DFS maintains:
+
+```text
+tin[u]
+low[u]
+```
+
+### `tin[u]`
+
+Time when node `u` was first visited.
+
+### `low[u]`
+
+The earliest discovery time reachable from `u` through DFS tree edges and at most one back edge.
+
+---
+
+# 🌉 BRIDGE CONDITION
+
+For DFS tree edge:
+
+```text
+u → v
+```
+
+If:
+
+```text
+low[v] > tin[u]
+```
+
+then:
+
+# 🚨 `u — v` IS A BRIDGE
+
+Why?
+
+Because the subtree rooted at `v` cannot reach `u` or anything above `u` without using this edge.
+
+---
+
+# 🧠 ARTICULATION POINT CONDITION
+
+For a non-root DFS vertex `u`:
+
+```text
+low[v] >= tin[u]
+```
+
+means `u` can be an articulation point.
+
+For the DFS root:
+
+```text
+number of children > 1
+```
+
+means the root is an articulation point.
+
+---
+
+# 🔥 GRAPH MASTER MAP
+
+You now have:
+
+```text
+GRAPH
+│
+├── Shortest Path
+│   ├── BFS
+│   ├── 0–1 BFS
+│   ├── Dijkstra
+│   ├── Bellman-Ford
+│   └── Floyd-Warshall
+│
+├── MST
+│   ├── Kruskal
+│   └── Prim
+│
+├── Connectivity
+│   ├── DFS/BFS
+│   └── DSU
+│
+├── Directed Connectivity
+│   └── SCC
+│       ├── Kosaraju
+│       └── Tarjan
+│
+└── Critical Structures
+    ├── Bridges
+    └── Articulation Points
+```
+
+🔥 You are now covering the majority of important graph patterns for technical interviews.
+
+---
+
+# 🤖 PART 6 — PRODUCTION LLM SYSTEM DESIGN
+
+Now let's shift to AI engineering.
+
+Imagine you're building:
+
+> **An AI customer-support assistant used by 1 million users.**
+
+A simple architecture:
+
+```text
+User
+ ↓
+LLM
+ ↓
+Answer
+```
+
+This isn't enough for production.
+
+---
+
+# 🏗️ PRODUCTION ARCHITECTURE
+
+```text
+                         USERS
+                           │
+                           ▼
+                    API GATEWAY
+                           │
+                    Rate Limiting
+                           │
+                           ▼
+                    AUTHENTICATION
+                           │
+                           ▼
+                    REQUEST ROUTER
+                           │
+              ┌────────────┼────────────┐
+              ↓            ↓            ↓
+           Cache         Model        RAG
+                          Gateway      System
+              │            │            │
+              └────────────┼────────────┘
+                           ↓
+                     TOOL / AGENT
+                         LAYER
+                           │
+                           ▼
+                    OUTPUT GUARDRAIL
+                           │
+                           ▼
+                         USER
+```
+
+And across the whole system:
+
+```text
+Logging
+Tracing
+Metrics
+Monitoring
+```
+
+---
+
+# 🔌 PART 7 — MODEL GATEWAY
+
+Suppose your application uses:
+
+```text
+Model A
+Model B
+Model C
+```
+
+Don't scatter model-specific code throughout your application.
+
+Instead:
+
+```text
+Application
+     ↓
+Model Gateway
+     ↓
+┌────┼────┐
+↓    ↓    ↓
+A    B    C
+```
+
+The gateway can handle:
+
+* Model selection
+* Retries
+* Rate limits
+* Authentication
+* Logging
+* Cost tracking
+* Fallbacks
+
+---
+
+# 🧠 WHY MODEL GATEWAY?
+
+Imagine your application directly calls one provider everywhere.
+
+Later you want to change the model.
+
+You may need to modify:
+
+```text
+50 different places
+```
+
+With a gateway:
+
+```text
+Application
+     ↓
+One interface
+     ↓
+Model Gateway
+     ↓
+Provider
+```
+
+Much easier to maintain.
+
+---
+
+# 🔥 PART 8 — MODEL ROUTING
+
+Not every task needs the largest model.
+
+Example:
+
+```text
+Simple classification
+        ↓
+Small/fast model
+
+Complex reasoning
+        ↓
+Powerful model
+```
+
+Architecture:
+
+```text
+                  Request
+                     ↓
+                 Router
+                /      \
+               /        \
+          Simple        Complex
+             ↓             ↓
+         Model A         Model B
+```
+
+This can reduce:
+
+```text
+Cost
+Latency
+```
+
+while preserving quality for tasks that need more reasoning.
+
+---
+
+# 💾 PART 9 — CACHING
+
+Suppose 10,000 users ask:
+
+> "What are your opening hours?"
+
+Calling the LLM 10,000 times is wasteful.
+
+Instead:
+
+```text
+Question
+   ↓
+Cache?
+ /   \
+YES   NO
+ ↓     ↓
+Answer LLM
+         ↓
+       Cache
+```
+
+---
+
+# 🧠 TYPES OF CACHING
+
+### Exact-match cache
+
+Same input:
+
+```text
+"What are your opening hours?"
+```
+
+→ return stored answer.
+
+### Semantic cache
+
+Different wording:
+
+```text
+"When are you open?"
+```
+
+and:
+
+```text
+"What are your working hours?"
+```
+
+may map to the same cached answer if semantically equivalent.
+
+---
+
+# ⚠️ CACHE INVALIDATION
+
+One classic engineering problem:
+
+> **When should cached information expire?**
+
+For frequently changing information:
+
+```text
+Short TTL
+```
+
+For stable information:
+
+```text
+Longer TTL
+```
+
+---
+
+# 🚦 PART 10 — RATE LIMITING
+
+Suppose one user sends:
+
+```text
+10,000 requests/second
+```
+
+Your system could collapse.
+
+Rate limiting controls traffic.
+
+Example:
+
+```text
+User
+ ↓
+10 requests/minute
+```
+
+After the limit:
+
+```text
+429 Too Many Requests
+```
+
+---
+
+# 🧠 WHY RATE LIMIT?
+
+Protect:
+
+* Infrastructure
+* Budget
+* Model quota
+* Availability
+* Other users
+
+---
+
+# 🔄 PART 11 — RETRIES
+
+AI APIs can fail temporarily.
+
+Example:
+
+```text
+Request
+ ↓
+Timeout
+ ↓
+Retry
+```
+
+But don't retry forever.
+
+Use:
+
+```text
+max retries
++
+exponential backoff
+```
+
+Example:
+
+```text
+1 sec
+2 sec
+4 sec
+8 sec
+```
+
+---
+
+# ⚠️ RETRY TRAP
+
+Not every error should be retried.
+
+For example:
+
+```text
+Invalid API key
+```
+
+Retrying won't fix it.
+
+But:
+
+```text
+Temporary network failure
+```
+
+might recover.
+
+---
+
+# 🧠 PART 12 — FALLBACK MODELS
+
+Suppose:
+
+```text
+Primary Model
+     ↓
+Unavailable
+```
+
+Use:
+
+```text
+Fallback Model
+```
+
+Architecture:
+
+```text
+Request
+  ↓
+Primary Model
+  │
+  ├── Success → Response
+  │
+  └── Failure
+        ↓
+   Fallback Model
+        ↓
+     Response
+```
+
+This improves availability, though fallback quality/cost must be evaluated.
+
+---
+
+# 🛡️ PART 13 — GUARDRAIL LAYERS
+
+Production AI should have multiple defenses:
+
+```text
+User Input
+    ↓
+Input Guardrail
+    ↓
+Prompt / Agent
+    ↓
+Tool Authorization
+    ↓
+LLM
+    ↓
+Output Validation
+    ↓
+User
+```
+
+For tools:
+
+```text
+Agent says:
+"Delete account"
+```
+
+The system shouldn't blindly execute it.
+
+Check:
+
+```text
+Is user authorized?
+Is the action allowed?
+Does it require confirmation?
+```
+
+---
+
+# 🔐 PART 14 — HUMAN-IN-THE-LOOP
+
+Some actions should require human approval.
+
+Example:
+
+```text
+AI
+ ↓
+Refund ₹50,000
+ ↓
+Approval Required
+ ↓
+Human
+ ↓
+Approve / Reject
+```
+
+This is especially useful for:
+
+* Financial transactions
+* Account deletion
+* Production deployments
+* Sensitive operations
+* High-impact decisions
+
+---
+
+# 🧠 PART 15 — MEMORY
+
+An AI application may need to remember relevant conversation context.
+
+Basic:
+
+```text
+Conversation
+ ↓
+Recent messages
+ ↓
+Prompt
+ ↓
+LLM
+```
+
+For longer-term memory:
+
+```text
+User information
+       ↓
+Memory Store
+       ↓
+Retrieve relevant memories
+       ↓
+LLM
+```
+
+But don't store everything blindly.
+
+You need:
+
+```text
+Relevance
+Privacy
+Retention policies
+Access control
+```
+
+---
+
+# 🤖 PART 16 — AGENT TOOL ARCHITECTURE
+
+Suppose your AI assistant has:
+
+```text
+search_products()
+get_order()
+cancel_order()
+create_ticket()
+```
+
+Don't let the model directly access databases.
+
+Use a controlled tool layer:
+
+```text
+LLM
+ ↓
+Tool Request
+ ↓
+Tool Gateway
+ ↓
+Authorization
+ ↓
+Validation
+ ↓
+Tool
+ ↓
+Result
+```
+
+🔥 This separation is extremely important.
+
+---
+
+# 📊 PART 17 — OBSERVABILITY
+
+Track every important request.
+
+Example:
+
+```text
+trace_id: 83921
+
+query → 30ms
+retrieval → 100ms
+LLM → 1200ms
+tool → 250ms
+validation → 50ms
+total → 1630ms
+```
+
+Also track:
+
+```text
+Success rate
+Error rate
+Token usage
+Cost
+Latency
+Tool failures
+Hallucination rate
+```
+
+---
+
+# 🧠 PART 18 — PRODUCTION FAILURE SCENARIOS
+
+An interviewer may ask:
+
+> "What happens if the LLM provider goes down?"
+
+Possible design:
+
+```text
+Primary Model
+     ↓
+Failure
+     ↓
+Retry
+     ↓
+Fallback Model
+     ↓
+If still unavailable
+     ↓
+Graceful error
+```
+
+Another:
+
+> "What if retrieval returns nothing?"
+
+System should not invent an answer.
+
+Instead:
+
+```text
+No reliable context
+        ↓
+Abstain / ask clarification
+```
+
+---
+
+# 🏗️ PART 19 — COMPLETE AI SYSTEM
+
+Here's the architecture you should be able to explain in an interview:
+
+```text
+                         USER
+                           │
+                           ▼
+                     API GATEWAY
+                           │
+                  ┌────────┴────────┐
+                  │                 │
+             Auth/Rate          Validation
+                  │                 │
+                  └────────┬────────┘
+                           ▼
+                    REQUEST ROUTER
+                           │
+             ┌─────────────┼─────────────┐
+             ↓             ↓             ↓
+           Cache          RAG         Agent
+                           │             │
+                           ↓             ↓
+                       Retriever      Tools
+                           │             │
+                        Reranker      Tool Gateway
+                           │             │
+                           └──────┬──────┘
+                                  ↓
+                             MODEL GATEWAY
+                                  │
+                         ┌────────┼────────┐
+                         ↓        ↓        ↓
+                       Model A  Model B  Model C
+                                  │
+                                  ↓
+                          OUTPUT VALIDATOR
+                                  │
+                                  ↓
+                               USER
+
+          ┌─────────────────────────────────────┐
+          │ Logs • Metrics • Traces • Evaluation│
+          └─────────────────────────────────────┘
+```
+
+---
+
+# 🎯 PART 20 — DESIGN QUESTION
+
+Imagine Microsoft asks:
+
+> **"Design an AI customer-support system."**
+
+Your answer structure:
+
+### 1. Requirements
+
+```text
+Users
+Queries
+Expected latency
+Availability
+Security
+```
+
+### 2. API layer
+
+```text
+Gateway
+Authentication
+Rate limiting
+```
+
+### 3. AI layer
+
+```text
+Router
+LLM
+RAG
+Agent
+Tools
+```
+
+### 4. Data layer
+
+```text
+Database
+Vector DB
+Cache
+Memory
+```
+
+### 5. Reliability
+
+```text
+Retries
+Timeouts
+Fallbacks
+Circuit breakers
+```
+
+### 6. Safety
+
+```text
+Input validation
+Tool authorization
+Output validation
+Human approval
+```
+
+### 7. Observability
+
+```text
+Logs
+Metrics
+Traces
+Evaluation
+```
+
+### 8. Cost
+
+```text
+Caching
+Model routing
+Token limits
+Batching where appropriate
+```
+
+🔥 This structure will make your system-design answers much more organized.
+
+---
+
+# 💻 TODAY'S DSA PRACTICE
+
+### 🟢 Problem 1
+
+Find Strongly Connected Components.
+
+**Hint:** Kosaraju.
+
+### 🟡 Problem 2
+
+Find all Bridges in a graph.
+
+**Hint:**
+
+```text
+low[v] > tin[u]
+```
+
+### 🟡 Problem 3
+
+Find Articulation Points.
+
+**Hint:**
+
+```text
+low[v] >= tin[u]
+```
+
+### 🔴 Problem 4
+
+Critical Connections in a Network.
+
+This is a classic **bridge-finding** problem.
+
+---
+
+# 🤖 TODAY'S AI MINI PROJECT
+
+Design a production architecture for:
+
+## **Farm Marketplace AI Assistant**
+
+Requirements:
+
+```text
+Farmers ask questions
+        ↓
+AI answers agricultural questions
+        ↓
+Product information from database
+        ↓
+Orders from backend
+        ↓
+AI can retrieve order status
+```
+
+Design:
+
+```text
+API Gateway
+     ↓
+Authentication
+     ↓
+AI Router
+     ↓
+RAG + Agent
+     ↓
+Tool Gateway
+     ↓
+Backend / Database
+```
+
+Then add:
+
+```text
+Cache
+Rate limiting
+Guardrails
+Tracing
+Evaluation
+Fallback
+```
+
+---
+
+# 🎤 INTERVIEW RAPID FIRE
+
+### Q1. What is an SCC?
+
+A maximal set of vertices in a directed graph where every vertex can reach every other vertex.
+
+### Q2. Kosaraju's complexity?
+
+```text
+O(V + E)
+```
+
+### Q3. What is a bridge?
+
+An edge whose removal increases the number of connected components.
+
+### Q4. What is an articulation point?
+
+A vertex whose removal increases the number of connected components.
+
+### Q5. What does `low[v] > tin[u]` indicate?
+
+For DFS edge `u → v` in an undirected graph, it indicates that `u-v` is a bridge.
+
+### Q6. Why use a model gateway?
+
+To centralize model access, routing, retries, logging, cost tracking, and provider abstraction.
+
+### Q7. Why is caching important for LLM applications?
+
+It can reduce repeated model calls, latency, and cost.
+
+### Q8. What happens when an LLM provider fails?
+
+Use appropriate retry/backoff for transient errors, then a fallback or graceful failure when necessary.
+
+### Q9. Why shouldn't an LLM directly access your database?
+
+A controlled tool layer provides validation, authorization, auditing, and safer access boundaries.
+
+### Q10. What should you monitor in production?
+
+At minimum:
+
+```text
+Latency
+Errors
+Success rate
+Tokens
+Cost
+Tool failures
+Quality/evaluation metrics
+```
+
+---
+
+# 🧠 DAY 104 MASTER REVISION
+
+```text
+ADVANCED GRAPH
+│
+├── SCC
+│   ├── Kosaraju
+│   └── Tarjan
+│
+├── Bridges
+│   └── low[v] > tin[u]
+│
+└── Articulation Points
+    └── low[v] >= tin[u]
+```
+
+And:
+
+```text
+PRODUCTION LLM
+│
+├── API Gateway
+├── Authentication
+├── Rate Limiting
+├── Router
+├── Cache
+├── RAG
+├── Agent
+├── Tool Gateway
+├── Model Gateway
+├── Guardrails
+├── Retry / Fallback
+├── Memory
+└── Observability
+    ├── Logs
+    ├── Metrics
+    └── Traces
+```
+
+---
+
+# ✅ DAY 104 CHECKLIST
+
+### 💻 DSA
+
+* [ ] SCC
+* [ ] Kosaraju
+* [ ] Tarjan concept
+* [ ] Bridges
+* [ ] Articulation Points
+* [ ] `tin[]`
+* [ ] `low[]`
+* [ ] Solve 3–4 graph problems
+
+### 🤖 AI Engineering
+
+* [ ] Production LLM architecture
+* [ ] Model gateway
+* [ ] Model routing
+* [ ] Caching
+* [ ] Rate limiting
+* [ ] Retry/backoff
+* [ ] Fallback models
+* [ ] Memory
+* [ ] Tool gateway
+* [ ] Human-in-the-loop
+* [ ] Guardrails
+* [ ] Observability
+* [ ] AI system design
+
+---
+
+# 📊 150-DAY JOURNEY
+
+## **DAY 104 / 150**
+
+```text
+████████████████████████████████████░░░░░ 69.3%
+```
+
+**104 completed**
+**46 remaining**
+
+### 🔥 Next milestone
+
+**DAY 110 → 73.3%**
+
+### 🏆 Major milestone
+
+**DAY 125 → 83.3%**
+
+### 🚀 Final
+
+**DAY 150 → 100%**
+
+---
+
+# 🧠 TODAY'S GOLDEN LESSON
+
+> **Advanced engineering is about finding critical points. In graphs, bridges and articulation points reveal where connectivity can fail. In AI systems, gateways, guardrails, fallbacks, and observability reveal and protect the critical points of a production system.**
+
+**Next → DAY 105: Advanced Graph Problem Patterns + LLM Serving, Scaling & Distributed AI Systems.**
