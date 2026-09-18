@@ -1,0 +1,1374 @@
+# 🚀 TODAY'S LEARNING — DAY 105 / 150
+
+## ⚡ Advanced Graph Problem Solving + 🤖 LLM Serving, Scaling & Distributed AI
+
+**Completed:** 104 / 150
+**Today:** **DAY 105**
+**Progress:** **70% COMPLETE** 🎯
+**Remaining:** **45 days**
+
+# 🎉 70% MILESTONE UNLOCKED!
+
+You have now completed **105 days** of the 150-day journey.
+
+Today's theme moves from:
+
+> **"Can I solve the algorithm?"**
+
+to:
+
+> **"Can I build and scale the AI system that uses the algorithm?"**
+
+---
+
+# 🎯 TODAY'S TARGETS
+
+### 💻 DSA
+
+* Advanced graph problem-solving patterns
+* Bipartite graphs
+* Graph coloring
+* Union-Find applications
+* MST recognition
+* Shortest-path decision making
+* How to approach unseen graph problems
+
+### 🤖 AI Engineering
+
+* LLM inference
+* Model serving
+* Batching
+* Continuous batching
+* KV cache
+* Quantization
+* Model parallelism
+* GPU memory
+* Scaling inference
+* Production LLM architecture
+
+---
+
+# 🕸️ PART 1 — BIPARTITE GRAPH
+
+A graph is **bipartite** if we can divide its vertices into two groups such that:
+
+> No edge connects two vertices within the same group.
+
+Example:
+
+```text
+        A
+       / \
+      B   C
+       \ /
+        D
+```
+
+Possible groups:
+
+```text
+Group 1 → A, D
+Group 2 → B, C
+```
+
+Every edge goes between the two groups.
+
+---
+
+# 🧠 THE COLORING IDEA
+
+Give each node one of two colors:
+
+```text
+Color 0
+Color 1
+```
+
+For every edge:
+
+```text
+u ─ v
+```
+
+we require:
+
+```text
+color[u] != color[v]
+```
+
+---
+
+# 💻 PYTHON — BIPARTITE CHECK
+
+```python
+from collections import deque
+
+def is_bipartite(graph):
+    color = {}
+
+    for start in graph:
+        if start in color:
+            continue
+
+        color[start] = 0
+        q = deque([start])
+
+        while q:
+            u = q.popleft()
+
+            for v in graph[u]:
+                if v not in color:
+                    color[v] = 1 - color[u]
+                    q.append(v)
+
+                elif color[v] == color[u]:
+                    return False
+
+    return True
+```
+
+### Complexity
+
+```text
+Time  → O(V + E)
+Space → O(V)
+```
+
+---
+
+# 🔥 INTERVIEW TRICK
+
+If you see:
+
+> "Divide people into two groups such that enemies cannot be in the same group."
+
+Think:
+
+# **BIPARTITE GRAPH**
+
+If the graph contains an **odd cycle**, it cannot be bipartite.
+
+Example:
+
+```text
+A
+/ \
+B---C
+```
+
+This is a 3-cycle.
+
+You need:
+
+```text
+A ≠ B
+B ≠ C
+C ≠ A
+```
+
+With only two colors, that's impossible.
+
+Therefore:
+
+> **Odd cycle → not bipartite**
+
+---
+
+# 🧠 PART 2 — GRAPH COLORING
+
+Bipartite checking is essentially:
+
+# **2-coloring**
+
+General graph coloring asks:
+
+> Can we color a graph using `K` colors so that adjacent vertices have different colors?
+
+For interviews, distinguish:
+
+```text
+2 colors
+   ↓
+Bipartite
+```
+
+from:
+
+```text
+K colors
+   ↓
+General graph coloring
+```
+
+General graph coloring can become computationally difficult, so interview questions often add constraints or use special graph structures.
+
+---
+
+# 🔗 PART 3 — DSU REVISITED
+
+Yesterday you learned:
+
+```text
+find()
+union()
+```
+
+Now understand an important application.
+
+Suppose edges arrive:
+
+```text
+A-B
+B-C
+C-D
+D-A
+```
+
+Initially:
+
+```text
+{A} {B} {C} {D}
+```
+
+After:
+
+```text
+union(A,B)
+```
+
+we have:
+
+```text
+{A,B} {C} {D}
+```
+
+Eventually:
+
+```text
+{A,B,C,D}
+```
+
+When processing:
+
+```text
+D-A
+```
+
+if:
+
+```python
+find(D) == find(A)
+```
+
+then both already belong to the same component.
+
+Adding the edge creates:
+
+# 🚨 A CYCLE
+
+---
+
+# 🧠 DSU CYCLE DETECTION
+
+```python
+def has_cycle(edges, n):
+    dsu = DSU(n)
+
+    for u, v in edges:
+        if dsu.find(u) == dsu.find(v):
+            return True
+
+        dsu.union(u, v)
+
+    return False
+```
+
+🔥 This is particularly useful for **undirected graphs**.
+
+---
+
+# 🌲 PART 4 — KRUSKAL AS A DSU PROBLEM
+
+Remember:
+
+```text
+MST
+ ↓
+Kruskal
+ ↓
+Sort edges
+ ↓
+DSU
+```
+
+Example:
+
+```text
+Edges:
+
+A-B = 1
+B-C = 2
+A-C = 3
+```
+
+Sort:
+
+```text
+1, 2, 3
+```
+
+Take:
+
+```text
+A-B
+```
+
+Then:
+
+```text
+B-C
+```
+
+Now A, B, C are connected.
+
+Next:
+
+```text
+A-C
+```
+
+would create a cycle.
+
+Skip it.
+
+MST:
+
+```text
+A-B + B-C
+= 3
+```
+
+---
+
+# 🧠 PART 5 — THE GRAPH INTERVIEW FRAMEWORK
+
+When the interviewer gives you an unfamiliar graph problem, **don't immediately code**.
+
+Ask these questions:
+
+### 1️⃣ Directed or undirected?
+
+```text
+A → B
+```
+
+vs.
+
+```text
+A — B
+```
+
+---
+
+### 2️⃣ Weighted or unweighted?
+
+```text
+A → B
+```
+
+or:
+
+```text
+A --5--> B
+```
+
+---
+
+### 3️⃣ What is the objective?
+
+```text
+Connectivity?
+Shortest path?
+Ordering?
+Minimum total cost?
+Cycle?
+Grouping?
+```
+
+---
+
+### 4️⃣ Are negative weights possible?
+
+If yes:
+
+```text
+Bellman-Ford
+```
+
+---
+
+### 5️⃣ Are weights only 0/1?
+
+```text
+0–1 BFS
+```
+
+---
+
+### 6️⃣ Is it all-pairs?
+
+```text
+Floyd-Warshall
+```
+
+---
+
+### 7️⃣ Is it a dependency problem?
+
+```text
+Topological Sort
+```
+
+---
+
+### 8️⃣ Are we repeatedly merging components?
+
+```text
+DSU
+```
+
+---
+
+# 🧠 GRAPH ALGORITHM DECISION TREE
+
+```text
+                    GRAPH
+                      │
+       ┌──────────────┼──────────────┐
+       ↓              ↓              ↓
+   Shortest        Connectivity    Ordering
+      Path             │              │
+       │               │              ↓
+       │          ┌────┴────┐      Topological
+       │          ↓         ↓
+       │         DFS       DSU
+       │
+ ┌─────┼───────────────┐
+ ↓     ↓       ↓       ↓
+BFS   0-1   Dijkstra  Negative?
+      BFS                │
+                         ↓
+                  Bellman-Ford
+```
+
+---
+
+# 🤖 PART 6 — WHAT ACTUALLY HAPPENS WHEN AN LLM GENERATES TEXT?
+
+Suppose you send:
+
+```text
+"Explain recursion."
+```
+
+The model doesn't retrieve a complete answer from a database.
+
+Conceptually:
+
+```text
+Prompt
+  ↓
+Tokenizer
+  ↓
+Token IDs
+  ↓
+Embeddings
+  ↓
+Transformer
+  ↓
+Next-token probabilities
+  ↓
+Select token
+  ↓
+Repeat
+  ↓
+Response
+```
+
+---
+
+# 🧠 PART 7 — AUTOREGRESSIVE GENERATION
+
+Suppose:
+
+```text
+Input:
+"Python is"
+```
+
+The model predicts:
+
+```text
+"popular"
+```
+
+Now input becomes:
+
+```text
+"Python is popular"
+```
+
+Predict next token:
+
+```text
+"because"
+```
+
+Then:
+
+```text
+"Python is popular because"
+```
+
+and so on.
+
+This happens repeatedly.
+
+---
+
+# ⚡ PART 8 — WHY LLM INFERENCE IS EXPENSIVE
+
+During generation, the model performs huge amounts of computation.
+
+Two major phases:
+
+```text
+Prompt processing
+       ↓
+   Prefill
+       ↓
+Token generation
+       ↓
+  Decode
+```
+
+---
+
+# 🧠 PREFILL
+
+The entire input prompt can be processed together.
+
+Example:
+
+```text
+1000 input tokens
+```
+
+The model processes them to establish the context needed for generation.
+
+---
+
+# 🧠 DECODE
+
+Then tokens are generated sequentially:
+
+```text
+Token 1
+ ↓
+Token 2
+ ↓
+Token 3
+ ↓
+...
+```
+
+This sequential nature makes generation challenging to accelerate.
+
+---
+
+# 💾 PART 9 — KV CACHE
+
+This is one of the most important concepts in LLM serving.
+
+Transformer attention uses:
+
+```text
+Q = Query
+K = Key
+V = Value
+```
+
+During autoregressive generation, previously computed keys and values don't need to be recomputed from scratch every time.
+
+So the system stores them:
+
+# **KV Cache**
+
+Conceptually:
+
+```text
+Previous tokens
+      ↓
+Key / Value representations
+      ↓
+     CACHE
+      ↓
+Reuse during next-token generation
+```
+
+---
+
+# 🧠 WHY KV CACHE?
+
+Without KV caching:
+
+```text
+Every new token
+    ↓
+Recompute previous context
+```
+
+Very wasteful.
+
+With KV cache:
+
+```text
+Previous K/V → reuse
+New token → compute new K/V
+```
+
+This can dramatically improve decoding efficiency.
+
+---
+
+# ⚠️ BUT KV CACHE COSTS GPU MEMORY
+
+Longer context:
+
+```text
+More tokens
+   ↓
+More KV cache
+   ↓
+More GPU memory
+```
+
+Large number of simultaneous users:
+
+```text
+More requests
+   ↓
+More KV caches
+   ↓
+More memory pressure
+```
+
+This becomes a major LLM serving challenge.
+
+---
+
+# 🚀 PART 10 — BATCHING
+
+Suppose users send:
+
+```text
+User A → Request
+User B → Request
+User C → Request
+```
+
+Instead of processing each completely separately:
+
+```text
+A → GPU
+B → GPU
+C → GPU
+```
+
+we can batch requests:
+
+```text
+A ─┐
+B ─┼→ GPU
+C ─┘
+```
+
+This improves hardware utilization.
+
+---
+
+# 🔥 CONTINUOUS BATCHING
+
+Traditional batching waits for a fixed group:
+
+```text
+Wait
+ ↓
+Collect requests
+ ↓
+Batch
+ ↓
+Process
+```
+
+But LLM requests have different generation lengths.
+
+One request may finish quickly while another continues.
+
+Continuous batching allows the serving system to dynamically manage requests as they enter and finish.
+
+Conceptually:
+
+```text
+Request A ────────────────→ finish
+Request B ───────→ finish
+Request C ───────────────→ finish
+
+Request D arrives
+      ↓
+Can enter available batch capacity
+```
+
+🔥 This is a major production LLM serving concept.
+
+---
+
+# 🤖 PART 11 — LLM SERVING SYSTEM
+
+A production setup looks like:
+
+```text
+                    USERS
+                      │
+                      ▼
+                 API Gateway
+                      │
+                      ▼
+               Load Balancer
+                      │
+             ┌────────┼────────┐
+             ↓        ↓        ↓
+          Server 1 Server 2 Server 3
+             │        │        │
+             └────────┼────────┘
+                      ↓
+                 Model Runtime
+                      │
+                      ▼
+                     GPU
+```
+
+The runtime handles things like:
+
+```text
+Batching
+KV cache
+Scheduling
+Memory management
+Token generation
+```
+
+---
+
+# ⚡ PART 12 — QUANTIZATION
+
+Suppose model weights are stored using:
+
+```text
+FP32
+```
+
+That's:
+
+```text
+32 bits
+```
+
+We can sometimes represent weights using fewer bits:
+
+```text
+FP16
+INT8
+INT4
+```
+
+This is called:
+
+# **Quantization**
+
+---
+
+# 🧠 WHY QUANTIZE?
+
+Potential benefits:
+
+```text
+Lower memory
++
+Higher throughput
++
+Lower inference cost
+```
+
+But there can be a tradeoff:
+
+```text
+Lower precision
+       ↓
+Potential quality degradation
+```
+
+The actual effect depends on the model and quantization method.
+
+---
+
+# 📊 SIMPLE MEMORY INTUITION
+
+Suppose a model has:
+
+```text
+10 billion parameters
+```
+
+Very roughly, ignoring overhead:
+
+### FP16
+
+```text
+10B × 2 bytes
+≈ 20 GB
+```
+
+### INT8
+
+```text
+10B × 1 byte
+≈ 10 GB
+```
+
+### INT4
+
+```text
+10B × 0.5 bytes
+≈ 5 GB
+```
+
+Real deployments require additional memory for activations, KV cache, runtime overhead, and other structures.
+
+---
+
+# 🧠 PART 13 — MODEL PARALLELISM
+
+What if the model doesn't fit on one GPU?
+
+Example:
+
+```text
+Model = 80 GB
+GPU = 40 GB
+```
+
+One GPU isn't enough.
+
+We can distribute computation across multiple GPUs.
+
+---
+
+## Tensor Parallelism
+
+Split parts of a layer across GPUs.
+
+```text
+                Layer
+                  │
+          ┌───────┴───────┐
+          ↓               ↓
+        GPU 1            GPU 2
+        Part A           Part B
+```
+
+---
+
+## Pipeline Parallelism
+
+Split layers:
+
+```text
+GPU 1 → Layers 1–10
+GPU 2 → Layers 11–20
+GPU 3 → Layers 21–30
+```
+
+Data flows through the pipeline.
+
+---
+
+# 🧠 TENSOR VS PIPELINE
+
+|                | Tensor Parallelism | Pipeline Parallelism |
+| -------------- | ------------------ | -------------------- |
+| Split          | Layer computation  | Layers               |
+| GPUs cooperate | Within layers      | Across layer stages  |
+| Main challenge | Communication      | Pipeline utilization |
+
+---
+
+# 🚀 PART 14 — LLM SCALING
+
+Suppose:
+
+```text
+100 users
+```
+
+becomes:
+
+```text
+1,000,000 users
+```
+
+One model server isn't enough.
+
+We scale horizontally:
+
+```text
+             Load Balancer
+                  │
+       ┌──────────┼──────────┐
+       ↓          ↓          ↓
+    GPU #1      GPU #2      GPU #3
+       │          │          │
+     Model      Model      Model
+```
+
+---
+
+# 🧠 WHAT SHOULD WE SCALE?
+
+Not just GPUs.
+
+We need to think about:
+
+```text
+API servers
+Inference servers
+Vector DB
+Database
+Cache
+Queues
+Observability
+```
+
+This is the difference between:
+
+> **model development**
+
+and:
+
+> **AI engineering.**
+
+---
+
+# ⚡ PART 15 — LATENCY VS THROUGHPUT
+
+### Latency
+
+How long one request takes.
+
+```text
+Request → 1.5 seconds
+```
+
+### Throughput
+
+How many requests/tokens the system handles per unit time.
+
+```text
+100 requests/sec
+```
+
+You often have to balance:
+
+```text
+Low latency
+vs
+High throughput
+vs
+Cost
+```
+
+---
+
+# 🧠 INTERVIEW QUESTION
+
+> "How would you reduce LLM latency?"
+
+Possible approaches:
+
+```text
+1. Smaller model
+2. Quantization
+3. Better batching
+4. KV caching
+5. Faster inference runtime
+6. Prompt reduction
+7. Caching
+8. Parallelize independent operations
+9. Appropriate hardware
+```
+
+Don't simply say:
+
+> "Use a faster GPU."
+
+Think about the **entire pipeline**.
+
+---
+
+# 🏗️ PART 16 — PRODUCTION LLM ARCHITECTURE
+
+```text
+                         USER
+                           │
+                           ▼
+                     API GATEWAY
+                           │
+                    Authentication
+                           │
+                    Rate Limiting
+                           │
+                           ▼
+                     Load Balancer
+                           │
+            ┌──────────────┼──────────────┐
+            ↓              ↓              ↓
+       Inference 1    Inference 2    Inference 3
+            │              │              │
+            └──────────────┼──────────────┘
+                           ↓
+                    Model Runtime
+                           │
+              ┌────────────┼────────────┐
+              ↓            ↓            ↓
+          Batching      KV Cache    Quantization
+              │            │            │
+              └────────────┼────────────┘
+                           ↓
+                          GPU
+                           │
+                           ▼
+                       Response
+                           │
+                           ▼
+                         USER
+
+        ┌──────────────────────────────────┐
+        │ Metrics • Logs • Traces • Costs │
+        └──────────────────────────────────┘
+```
+
+---
+
+# 🧪 TODAY'S MINI PROJECT
+
+## ⚡ Design an LLM Inference Service
+
+Imagine you're serving a:
+
+```text
+7B parameter model
+```
+
+Requirements:
+
+```text
+10,000 concurrent users
+Low latency
+Limited GPU budget
+High availability
+```
+
+Your architecture should include:
+
+```text
+API Gateway
+      ↓
+Load Balancer
+      ↓
+Inference Servers
+      ↓
+GPU
+```
+
+And optimize using:
+
+```text
+KV Cache
+Continuous Batching
+Quantization
+Caching
+Autoscaling
+```
+
+Monitor:
+
+```text
+Latency
+Throughput
+GPU utilization
+GPU memory
+Tokens/sec
+Error rate
+Cost/request
+```
+
+---
+
+# 🎤 MICROSOFT-STYLE INTERVIEW QUESTIONS
+
+## DSA
+
+### Q1. How do you check whether a graph is bipartite?
+
+Use BFS/DFS two-coloring. Every edge must connect nodes of opposite colors.
+
+### Q2. How can you detect an odd cycle?
+
+If a graph fails two-coloring, it contains an odd cycle.
+
+### Q3. Why does Kruskal use DSU?
+
+To efficiently determine whether adding an edge would connect vertices already in the same component and therefore create a cycle.
+
+### Q4. What's the difference between MST and shortest path?
+
+MST minimizes the total cost of connecting all vertices. Shortest path minimizes the cost between particular source/destination vertices.
+
+---
+
+## 🤖 AI ENGINEERING
+
+### Q5. What is KV cache?
+
+A memory structure that stores previously computed attention keys and values during autoregressive generation so they can be reused for subsequent tokens.
+
+### Q6. What is continuous batching?
+
+A serving technique that dynamically adds and removes requests from batches as requests progress, improving GPU utilization for variable-length generation workloads.
+
+### Q7. Why quantize an LLM?
+
+To reduce memory usage and potentially improve inference efficiency/cost, with possible accuracy-quality tradeoffs.
+
+### Q8. What is model parallelism?
+
+Distributing a model's computation or layers across multiple devices so models that are too large for one device can be served.
+
+### Q9. Latency vs throughput?
+
+Latency measures time per request; throughput measures work completed per unit time.
+
+### Q10. How would you scale an LLM service?
+
+Use multiple inference replicas behind load balancing, efficient batching and caching, appropriate model optimization, autoscaling, and monitoring of GPU/system capacity.
+
+---
+
+# 🧠 INTERVIEW DEEP-DIVE
+
+If they ask:
+
+> **"A 70B model doesn't fit on one GPU. What would you do?"**
+
+Don't immediately answer:
+
+> "Use more GPUs."
+
+Structure your answer:
+
+```text
+1. Measure model memory requirement
+            ↓
+2. Consider quantization
+            ↓
+3. Determine available GPU memory
+            ↓
+4. Use model parallelism
+       ┌────┴────┐
+       ↓         ↓
+ Tensor       Pipeline
+ Parallel     Parallel
+       │         │
+       └────┬────┘
+            ↓
+5. Benchmark latency/throughput
+            ↓
+6. Scale replicas if necessary
+```
+
+🔥 That's a much stronger engineering answer.
+
+---
+
+# 📝 DAY 105 PRACTICE
+
+### 💻 DSA
+
+Solve:
+
+1. **Is Graph Bipartite?**
+2. **Possible Bipartition**
+3. **Redundant Connection**
+4. **Min Cost to Connect All Points**
+5. **Network Delay Time**
+
+For every problem, write down:
+
+```text
+Graph type:
+Algorithm:
+Why?
+Time complexity:
+Space complexity:
+```
+
+Don't just solve it.
+
+---
+
+# 🤖 AI PRACTICAL
+
+Build a small experiment comparing:
+
+```text
+Normal inference
+vs
+Cached inference
+```
+
+Measure:
+
+```text
+Latency
+Tokens
+Cost
+```
+
+Then design how you would add:
+
+```text
+Batching
++
+Quantization
++
+Multiple GPUs
+```
+
+to the architecture.
+
+---
+
+# 🔄 ACTIVE RECALL — CLOSE YOUR NOTES
+
+Try answering these without looking:
+
+### 1.
+
+When do you use:
+
+```text
+BFS?
+0–1 BFS?
+Dijkstra?
+Bellman-Ford?
+Floyd-Warshall?
+```
+
+### 2.
+
+What makes a graph bipartite?
+
+### 3.
+
+Why does DSU detect cycles?
+
+### 4.
+
+Why is KV cache needed?
+
+### 5.
+
+What is continuous batching?
+
+### 6.
+
+Why quantize an LLM?
+
+### 7.
+
+Tensor parallelism vs pipeline parallelism?
+
+### 8.
+
+Latency vs throughput?
+
+If you can answer these from memory, **today's core concepts are solid.**
+
+---
+
+# 📊 DAY 105 PROGRESS
+
+## 🏆 **70% COMPLETE**
+
+```text
+██████████████████████████████████████░░░░░ 70%
+```
+
+**105 / 150 completed**
+
+**45 days remaining**
+
+### Milestones:
+
+```text
+Day 100  ✅ 66.7%
+Day 105  ✅ 70%
+Day 110  ⏳ 73.3%
+Day 125  ⏳ 83.3%
+Day 140  ⏳ 93.3%
+Day 150  🏆 100%
+```
+
+---
+
+# 🧠 TODAY'S GOLDEN LESSON
+
+> **An algorithm solves a computational problem; AI engineering solves the entire system problem.**
+> Knowing Dijkstra is useful. Knowing how to serve a 70B model across GPUs, manage KV cache, batch requests, control latency, and monitor cost is what turns that knowledge into production engineering.
+
+---
+
+# 🔜 DAY 106 PREVIEW
+
+### 💻 DSA — Advanced Graphs
+
+* Network Flow
+* Max Flow
+* Min Cut
+* Ford–Fulkerson
+* Edmonds–Karp
+* Bipartite Matching
+* Flow problem recognition
+
+### 🤖 AI Engineering — LLM Optimization
+
+* Quantization in depth
+* LoRA/QLoRA inference considerations
+* Speculative decoding
+* Prefix caching
+* Prompt caching
+* Distillation
+* Model compression
+* Cost-performance optimization
+
+**DAY 105 COMPLETE → NEXT TARGET: DAY 106.**
