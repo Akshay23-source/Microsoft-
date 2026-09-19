@@ -1,0 +1,1379 @@
+# 🚀 TODAY'S LEARNING — DAY 106 / 150
+
+## 🌊 Network Flow + 🤖 LLM Optimization & Cost Engineering
+
+**Completed:** 105 / 150
+**Today:** **DAY 106**
+**Progress:** **70.7% COMPLETE** 🎯
+**Remaining:** **44 days**
+
+> 🔥 **Today's theme:** Learn to recognize problems where resources must flow through a network, and learn how production AI systems reduce inference cost and latency without blindly sacrificing quality.
+
+---
+
+# 🎯 TODAY'S OBJECTIVES
+
+### 💻 DSA
+
+* Network Flow intuition
+* Flow networks
+* Capacity
+* Source and sink
+* Residual graphs
+* Augmenting paths
+* Ford–Fulkerson
+* Edmonds–Karp
+* Max Flow / Min Cut
+* Bipartite matching
+
+### 🤖 AI Engineering
+
+* LLM optimization
+* Quantization
+* INT8 / INT4
+* Prefix/prompt caching
+* Speculative decoding
+* Distillation
+* Model compression
+* LoRA/QLoRA inference considerations
+* Cost-performance engineering
+
+---
+
+# 🌊 PART 1 — WHAT IS NETWORK FLOW?
+
+Imagine a water network:
+
+```text id="flow1"
+SOURCE
+  │
+  ▼
+┌─────┐
+│ Pipe│ capacity = 10
+└─────┘
+  │
+  ▼
+┌─────┐
+│Pipe │ capacity = 5
+└─────┘
+  │
+  ▼
+SINK
+```
+
+The question is:
+
+> **What is the maximum amount of flow we can send from source to sink?**
+
+That's the **Maximum Flow** problem.
+
+---
+
+# 🧠 FOUR IMPORTANT COMPONENTS
+
+A flow network contains:
+
+### Source
+
+```text
+S
+```
+
+Where flow starts.
+
+### Sink
+
+```text
+T
+```
+
+Where flow ends.
+
+### Edges
+
+Connections:
+
+```text
+u → v
+```
+
+### Capacity
+
+Maximum flow allowed through an edge.
+
+Example:
+
+```text id="e8qf2m"
+A ── capacity 10 ──> B
+```
+
+At most:
+
+```text
+10 units
+```
+
+can flow through that edge.
+
+---
+
+# 🔥 REAL-WORLD USE CASES
+
+Network Flow appears in:
+
+* Internet bandwidth allocation
+* Transportation networks
+* Job assignment
+* Resource allocation
+* Supply chains
+* Bipartite matching
+* Scheduling
+* Image segmentation
+* Network routing
+
+---
+
+# 🌊 PART 2 — FLOW RULES
+
+For every edge:
+
+```text
+0 ≤ flow ≤ capacity
+```
+
+And for intermediate nodes:
+
+> Flow entering = Flow leaving.
+
+This is called:
+
+# **Flow Conservation**
+
+Only source and sink can have net flow imbalance.
+
+---
+
+# 🧠 SIMPLE EXAMPLE
+
+```text id="flow2"
+S ──10──> A ──10──> T
+```
+
+Maximum flow:
+
+```text id="flow3"
+10
+```
+
+Now:
+
+```text id="flow4"
+S ──10──> A ──5──> T
+```
+
+Maximum flow becomes:
+
+```text id="flow5"
+5
+```
+
+because the bottleneck is:
+
+```text
+A → T = 5
+```
+
+---
+
+# 🚧 PART 3 — BOTTLENECK
+
+Consider:
+
+```text id="flow6"
+S ──10──> A ──4──> B ──8──> T
+```
+
+Although the first edge can carry:
+
+```text
+10
+```
+
+the path can carry only:
+
+```text
+4
+```
+
+because:
+
+```text
+min(10, 4, 8) = 4
+```
+
+The smallest capacity is the:
+
+# **Bottleneck Capacity**
+
+---
+
+# 🌊 PART 4 — AUGMENTING PATH
+
+An augmenting path is a path:
+
+```text
+S → ... → T
+```
+
+through which we can send additional flow.
+
+Example:
+
+```text id="flow7"
+S ──10──> A ──4──> B ──8──> T
+```
+
+Send:
+
+```text
+4
+```
+
+Then:
+
+```text id="flow8"
+S → A → B → T
+flow = 4
+```
+
+Remaining capacity:
+
+```text
+S-A = 6
+A-B = 0
+B-T = 4
+```
+
+If another path exists, we can potentially send more flow.
+
+---
+
+# 🧠 PART 5 — RESIDUAL GRAPH
+
+This is the key idea behind max-flow algorithms.
+
+Suppose:
+
+```text id="flow9"
+A → B
+capacity = 10
+flow = 4
+```
+
+Forward residual capacity:
+
+```text id="flow10"
+10 - 4 = 6
+```
+
+We also create a reverse edge:
+
+```text id="flow11"
+B → A
+capacity = 4
+```
+
+Why?
+
+Because the algorithm may later want to **undo part of the previous flow** and reroute it.
+
+---
+
+# 🔥 MENTAL MODEL
+
+Residual graph means:
+
+> **"What flow can I still add or undo?"**
+
+---
+
+# 🌊 PART 6 — FORD–FULKERSON
+
+Core algorithm:
+
+```text id="flow12"
+Start flow = 0
+
+while augmenting path exists:
+
+    find path S → T
+
+    find bottleneck
+
+    increase flow
+
+    update residual graph
+```
+
+Eventually:
+
+```text id="flow13"
+No augmenting path
+```
+
+Then:
+
+# **Maximum flow has been reached**
+
+---
+
+# 🧠 FORD–FULKERSON PSEUDOCODE
+
+```text id="flow14"
+flow = 0
+
+while path exists:
+    path_flow = minimum residual capacity
+    update residual capacities
+    flow += path_flow
+
+return flow
+```
+
+---
+
+# 🌊 PART 7 — EDMONDS–KARP
+
+Ford–Fulkerson doesn't specify exactly how to find the augmenting path.
+
+Edmonds–Karp chooses:
+
+# **BFS**
+
+to find the augmenting path.
+
+Therefore:
+
+```text id="flow15"
+Ford–Fulkerson
+       +
+      BFS
+       ↓
+Edmonds–Karp
+```
+
+For integral capacities:
+
+```text id="flow16"
+O(VE²)
+```
+
+---
+
+# 🧠 INTERVIEW RECOGNITION
+
+If you see:
+
+> **"Maximum amount that can pass from A to B through capacity-limited connections."**
+
+Think:
+
+# 🌊 MAX FLOW
+
+If you see:
+
+> **"Which minimum set of edges separates source from destination?"**
+
+Think:
+
+# ✂️ MIN CUT
+
+---
+
+# ✂️ PART 8 — MAX-FLOW MIN-CUT THEOREM
+
+One of the most important results:
+
+> **Maximum flow = Minimum cut capacity**
+
+Conceptually:
+
+```text id="flow17"
+SOURCE
+  │
+  │
+  ▼
+──── CUT ────
+  │
+  ▼
+ SINK
+```
+
+A cut separates:
+
+```text
+SOURCE
+```
+
+from:
+
+```text
+SINK
+```
+
+The capacity of the cut is the total capacity of edges crossing from the source side to the sink side.
+
+---
+
+# 🧠 REAL-WORLD ANALOGY
+
+Imagine highways connecting two cities.
+
+If the maximum traffic you can move is:
+
+```text
+10,000 vehicles/hour
+```
+
+there must be a bottleneck/cut limiting the network to that capacity.
+
+Max-flow/min-cut gives two views of the same limitation:
+
+```text
+Maximum possible flow
+=
+Minimum separating capacity
+```
+
+---
+
+# 👥 PART 9 — BIPARTITE MATCHING
+
+This is a very important application.
+
+Suppose:
+
+```text
+Students              Projects
+
+A ────────────────→ P1
+A ────────────────→ P2
+
+B ────────────────→ P2
+B ────────────────→ P3
+
+C ────────────────→ P1
+```
+
+Question:
+
+> Assign students to projects so that each student gets at most one project and each project gets at most one student.
+
+This is:
+
+# **Bipartite Matching**
+
+---
+
+# 🌊 CONVERT MATCHING → FLOW
+
+Create:
+
+```text id="flow18"
+SOURCE
+  │
+  ▼
+Students
+  │
+  ▼
+Projects
+  │
+  ▼
+SINK
+```
+
+Capacities:
+
+```text id="flow19"
+Source → Student = 1
+Student → Project = 1
+Project → Sink = 1
+```
+
+Then:
+
+> Maximum flow = Maximum matching.
+
+🔥 This conversion is a classic interview insight.
+
+---
+
+# 🧠 FLOW PROBLEM RECOGNITION
+
+Look for:
+
+```text id="flow20"
+Capacity
+Resource
+Allocation
+Assignment
+Matching
+Transportation
+Bandwidth
+```
+
+Then ask:
+
+> **Can this be modeled as flow?**
+
+---
+
+# 🤖 PART 10 — LLM OPTIMIZATION
+
+Now let's shift to production AI.
+
+Imagine your AI application has:
+
+```text id="ai1"
+100,000 requests/day
+```
+
+Every request calls an expensive model.
+
+You need:
+
+```text id="ai2"
+Quality
++
+Latency
++
+Cost
+```
+
+not just quality.
+
+---
+
+# ⚡ PART 11 — QUANTIZATION
+
+Earlier we introduced quantization.
+
+Let's go deeper.
+
+A neural network may store weights using:
+
+```text id="ai3"
+FP32
+FP16
+BF16
+INT8
+INT4
+```
+
+Lower precision means fewer bits per value.
+
+---
+
+# 🧠 MEMORY INTUITION
+
+Suppose:
+
+```text
+10 billion parameters
+```
+
+Approximate weight storage:
+
+```text
+FP32 → 40 GB
+FP16 → 20 GB
+INT8 → 10 GB
+INT4 → 5 GB
+```
+
+These are simplified estimates for weights only.
+
+Actual runtime memory is higher.
+
+---
+
+# 🔥 WHY THIS MATTERS
+
+If your model requires:
+
+```text id="ai4"
+20 GB
+```
+
+but your available GPU has:
+
+```text id="ai5"
+16 GB
+```
+
+you may not be able to serve it in FP16.
+
+Quantization can potentially make deployment possible.
+
+---
+
+# ⚠️ TRADE-OFF
+
+```text
+Precision ↓
+   ↓
+Memory ↓
+   ↓
+Cost ↓
+   ↓
+Potential quality impact ↑
+```
+
+So never say:
+
+> "INT4 is always better."
+
+Instead:
+
+> **Benchmark quality and performance for the target workload.**
+
+---
+
+# 🤖 PART 12 — WEIGHT VS ACTIVATION QUANTIZATION
+
+### Weight quantization
+
+Quantize model weights.
+
+```text id="ai6"
+Weights → lower precision
+```
+
+### Activation quantization
+
+Quantize intermediate activations.
+
+```text id="ai7"
+Layer output → lower precision
+```
+
+The engineering trade-offs differ.
+
+---
+
+# 🧠 PART 13 — PROMPT / PREFIX CACHING
+
+Suppose every request starts with:
+
+```text id="ai8"
+You are an AI customer support agent...
+
+[large system instructions]
+
+[large policy document]
+```
+
+and only the user's question changes.
+
+Repeatedly processing the same prefix is wasteful.
+
+A serving system can cache reusable computation associated with that prefix.
+
+Conceptually:
+
+```text id="ai9"
+Shared Prefix
+     ↓
+Computed representation
+     ↓
+CACHE
+     ↓
+Reuse across requests
+```
+
+This can reduce repeated work for workloads with shared prompts.
+
+---
+
+# 🔥 PREFIX CACHING USE CASES
+
+Especially useful when many requests share:
+
+```text id="ai10"
+System prompt
+Large policy
+Few-shot examples
+Common context
+```
+
+Example:
+
+```text
+System Prompt
++
+Company Policy
++
+User Question
+```
+
+The first two components are shared.
+
+---
+
+# 🚀 PART 14 — SPECULATIVE DECODING
+
+This is a fascinating optimization.
+
+Normally:
+
+```text id="ai11"
+Large Model
+ ↓
+Token 1
+ ↓
+Token 2
+ ↓
+Token 3
+```
+
+Instead:
+
+```text id="ai12"
+Small Model
+ ↓
+Predict several tokens
+ ↓
+Large Model verifies them
+```
+
+Conceptually:
+
+```text id="ai13"
+                Small Model
+                    ↓
+             Draft tokens
+                    ↓
+             Large Model
+                    ↓
+              Verify/reject
+```
+
+If many draft tokens are accepted:
+
+```text
+Several tokens
+```
+
+can effectively be processed more efficiently than generating every token independently with the large model.
+
+---
+
+# 🧠 WHY IT WORKS
+
+The small model is:
+
+```text
+Fast
+```
+
+The large model is:
+
+```text
+Accurate
+```
+
+So:
+
+```text
+Small model → propose
+Large model → verify
+```
+
+---
+
+# ⚠️ SPECULATIVE DECODING TRADE-OFF
+
+If the small model's guesses are poor:
+
+```text
+Low acceptance
+ ↓
+Less speedup
+```
+
+Therefore:
+
+> Performance improvement depends on workload and model pairing.
+
+---
+
+# 🧠 PART 15 — KNOWLEDGE DISTILLATION
+
+Suppose:
+
+```text id="ai14"
+Large Teacher Model
+```
+
+is expensive.
+
+We want:
+
+```text id="ai15"
+Smaller Student Model
+```
+
+that behaves similarly on the target tasks.
+
+Training:
+
+```text id="ai16"
+Teacher
+  ↓
+Soft outputs / knowledge
+  ↓
+Student
+```
+
+This is:
+
+# **Knowledge Distillation**
+
+---
+
+# 🌍 REAL-WORLD IDEA
+
+Instead of deploying:
+
+```text id="ai17"
+Huge model
+```
+
+for every request, you may deploy:
+
+```text id="ai18"
+Smaller specialized model
+```
+
+if it achieves sufficient quality.
+
+---
+
+# 🤖 PART 16 — MODEL CASCADING
+
+A related production strategy:
+
+```text id="ai19"
+Request
+   ↓
+Small Model
+   │
+   ├── Easy → answer
+   │
+   └── Difficult
+          ↓
+       Large Model
+```
+
+Example:
+
+```text id="ai20"
+Simple FAQ → Small model
+Complex reasoning → Large model
+```
+
+This can reduce average cost.
+
+---
+
+# 💰 PART 17 — COST OPTIMIZATION STACK
+
+A production AI engineer should think in layers:
+
+```text id="ai21"
+                 COST
+                  │
+       ┌──────────┼──────────┐
+       ↓          ↓          ↓
+    Prompt      Model      Serving
+ Optimization  Choice    Optimization
+       │          │          │
+    Shorter    Routing     Batching
+    Context    Cascade     KV Cache
+    Caching    Distill.    Quantization
+                           Prefix Cache
+```
+
+---
+
+# 🔥 PART 18 — DON'T OPTIMIZE BLINDLY
+
+Suppose:
+
+```text id="ai22"
+Latency = 2 seconds
+```
+
+Don't immediately change the model.
+
+First trace the request:
+
+```text id="ai23"
+API        = 50ms
+Retrieval  = 300ms
+Reranking  = 250ms
+LLM        = 1,300ms
+Validation = 100ms
+```
+
+Total:
+
+```text id="ai24"
+2 seconds
+```
+
+Clearly:
+
+```text
+LLM inference
+```
+
+is the largest component.
+
+Optimization should target the actual bottleneck.
+
+🔥 This is the **observability → optimization** connection.
+
+---
+
+# 📊 PART 19 — KEY LLM SERVING METRICS
+
+Track:
+
+### TTFT
+
+**Time To First Token**
+
+How long until the first generated token appears.
+
+Important for:
+
+> User-perceived responsiveness.
+
+---
+
+### TPOT
+
+**Time Per Output Token**
+
+How quickly subsequent tokens are generated.
+
+---
+
+### Throughput
+
+Tokens/second or requests/second.
+
+---
+
+### GPU Utilization
+
+How effectively the GPU is being used.
+
+---
+
+### GPU Memory
+
+Important because:
+
+```text
+Model weights
++
+KV cache
++
+Runtime overhead
+```
+
+must fit.
+
+---
+
+# 🧠 LATENCY BREAKDOWN
+
+```text id="ai25"
+Total latency
+      │
+ ┌────┴──────────┐
+ ↓               ↓
+TTFT           Generation
+ ↓               ↓
+Prefill        Decode
+```
+
+This is useful when debugging LLM performance.
+
+---
+
+# 🏗️ PART 20 — PRODUCTION OPTIMIZATION ARCHITECTURE
+
+```text id="ai26"
+                         USER
+                           │
+                           ▼
+                     API GATEWAY
+                           │
+                           ▼
+                      CACHE CHECK
+                       /       \
+                    HIT         MISS
+                     │            │
+                     │            ▼
+                     │       MODEL ROUTER
+                     │          /     \
+                     │         /       \
+                     │     Small       Large
+                     │       │           │
+                     │       └─────┬─────┘
+                     │             ↓
+                     │       INFERENCE SERVER
+                     │             │
+                     │    ┌────────┼────────┐
+                     │    ↓        ↓        ↓
+                     │ Batching  KV Cache  Quantization
+                     │
+                     └─────────────┬─────────
+                                   ↓
+                                RESPONSE
+```
+
+Additional optimizations:
+
+```text
+Prefix caching
+Speculative decoding
+Distillation
+Model cascading
+```
+
+---
+
+# 🧪 TODAY'S MINI PROJECT
+
+## ⚡ LLM Cost & Latency Optimizer
+
+Imagine your current system:
+
+```text
+Model: Large LLM
+Average latency: 3.2 sec
+Cost/request: $0.020
+Traffic: 100,000 requests/day
+```
+
+Design an optimization plan.
+
+### Step 1 — Measure
+
+Track:
+
+```text
+TTFT
+TPOT
+tokens/request
+GPU utilization
+cache hit rate
+model latency
+```
+
+### Step 2 — Optimize easy wins
+
+```text
+Prompt reduction
+Caching
+```
+
+### Step 3 — Serving optimization
+
+```text
+Continuous batching
+KV cache
+Prefix caching
+Quantization
+```
+
+### Step 4 — Model optimization
+
+```text
+Model routing
+Distillation
+Speculative decoding
+```
+
+### Step 5 — Benchmark
+
+Compare:
+
+```text
+Quality
+Latency
+Throughput
+Cost
+```
+
+Never optimize only one metric.
+
+---
+
+# 🎤 MICROSOFT-STYLE INTERVIEW QUESTIONS
+
+### Q1. What is Maximum Flow?
+
+The maximum amount of flow that can be sent from a source to a sink while respecting edge capacities and flow conservation.
+
+### Q2. What is a residual graph?
+
+A graph representing remaining forward capacity and the ability to reverse previously sent flow.
+
+### Q3. Ford–Fulkerson vs Edmonds–Karp?
+
+Ford–Fulkerson is a general augmenting-path framework; Edmonds–Karp specifically uses BFS to choose augmenting paths.
+
+### Q4. What is the Max-Flow Min-Cut theorem?
+
+The maximum flow from source to sink equals the capacity of the minimum source-sink cut.
+
+### Q5. How can bipartite matching be solved using flow?
+
+Create source → left nodes → right nodes → sink, with capacity 1 on each edge. Maximum flow corresponds to maximum matching.
+
+### Q6. Why quantize an LLM?
+
+To reduce model memory requirements and potentially improve serving efficiency and cost, subject to quality/performance trade-offs.
+
+### Q7. What is speculative decoding?
+
+A smaller model proposes tokens and a larger model verifies them, potentially reducing generation latency when draft tokens have high acceptance.
+
+### Q8. What is knowledge distillation?
+
+Training a smaller student model to reproduce useful behavior/knowledge of a larger teacher model.
+
+### Q9. What is prefix caching?
+
+Caching reusable computation associated with a shared prompt prefix so repeated requests can avoid recomputing that portion.
+
+### Q10. What is TTFT?
+
+Time To First Token—the latency from request initiation until the first generated token is produced.
+
+---
+
+# 🧠 ACTIVE RECALL
+
+Close your notes and answer:
+
+### DSA
+
+**1.** What are the four components of a flow network?
+
+**2.** What is a bottleneck?
+
+**3.** Why do we need reverse edges in a residual graph?
+
+**4.** What does Edmonds–Karp use to find augmenting paths?
+
+**5.** How can maximum matching become a max-flow problem?
+
+### AI
+
+**6.** Why does quantization reduce memory?
+
+**7.** What problem does KV/prefix caching solve?
+
+**8.** How does speculative decoding work?
+
+**9.** Teacher vs student in distillation?
+
+**10.** What metrics would you monitor before optimizing an LLM system?
+
+---
+
+# 📝 TODAY'S CODING PRACTICE
+
+### 🟡 Problem 1
+
+Implement **Max Flow** using Edmonds–Karp.
+
+### 🟡 Problem 2
+
+Solve **Maximum Bipartite Matching**.
+
+### 🔴 Problem 3
+
+Solve a problem involving **minimum cut / network flow**.
+
+For every solution, write:
+
+```text
+Problem type:
+Graph model:
+Algorithm:
+Why this algorithm?
+Complexity:
+Bottleneck:
+```
+
+---
+
+# 🔄 DSA RECOGNITION CHEAT SHEET
+
+```text id="dsacheat"
+GRAPH
+│
+├── Connectivity
+│   ├── DFS/BFS
+│   └── DSU
+│
+├── Shortest Path
+│   ├── BFS → unweighted
+│   ├── 0–1 BFS → 0/1
+│   ├── Dijkstra → non-negative
+│   ├── Bellman-Ford → negative
+│   └── Floyd-Warshall → all pairs
+│
+├── Ordering
+│   └── Topological Sort
+│
+├── MST
+│   ├── Kruskal
+│   └── Prim
+│
+├── Directed Connectivity
+│   └── SCC
+│
+├── Critical Connectivity
+│   ├── Bridges
+│   └── Articulation Points
+│
+└── Capacity / Allocation
+    └── Max Flow
+        ├── Min Cut
+        └── Bipartite Matching
+```
+
+---
+
+# 🤖 AI OPTIMIZATION CHEAT SHEET
+
+```text id="ai-cheat"
+LLM OPTIMIZATION
+│
+├── Reduce work
+│   ├── Prompt optimization
+│   ├── Caching
+│   └── Prefix caching
+│
+├── Reduce model size
+│   ├── Quantization
+│   └── Distillation
+│
+├── Improve serving
+│   ├── Batching
+│   ├── KV cache
+│   └── Efficient runtimes
+│
+├── Improve generation
+│   └── Speculative decoding
+│
+└── Reduce expensive calls
+    ├── Model routing
+    └── Cascading
+```
+
+---
+
+# ✅ DAY 106 CHECKLIST
+
+### 💻 DSA
+
+* [ ] Flow network
+* [ ] Capacity
+* [ ] Flow conservation
+* [ ] Bottleneck
+* [ ] Residual graph
+* [ ] Augmenting path
+* [ ] Ford–Fulkerson
+* [ ] Edmonds–Karp
+* [ ] Max Flow / Min Cut
+* [ ] Bipartite Matching
+
+### 🤖 AI Engineering
+
+* [ ] Quantization
+* [ ] Weight vs activation quantization
+* [ ] Prefix caching
+* [ ] Speculative decoding
+* [ ] Knowledge distillation
+* [ ] Model cascading
+* [ ] Cost optimization
+* [ ] TTFT
+* [ ] TPOT
+* [ ] Throughput
+* [ ] GPU utilization
+* [ ] LLM optimization architecture
+
+---
+
+# 📊 YOUR 150-DAY JOURNEY
+
+## **DAY 106 / 150 → 70.7% COMPLETE**
+
+```text
+████████████████████████████████████░░░░░░ 70.7%
+```
+
+**106 days completed**
+**44 days remaining**
+
+### Milestones
+
+```text
+Day 100  ✅
+Day 105  ✅
+Day 110  ⏳ 73.3%
+Day 125  ⏳ 83.3%
+Day 140  ⏳ 93.3%
+Day 150  🏆 100%
+```
+
+---
+
+# 🧠 TODAY'S GOLDEN LESSON
+
+> **The best algorithm depends on the structure of the problem. The same principle applies to AI systems: don't blindly use the biggest model or the most expensive infrastructure. Measure the bottleneck, then choose the optimization—caching, quantization, batching, routing, distillation, or speculative decoding—that addresses it.**
+
+## 🔜 DAY 107 PREVIEW
+
+### 💻 DSA
+
+**Advanced Graphs → Advanced Shortest Path + Graph State Problems**
+
+* State-space graphs
+* Multi-state Dijkstra
+* Bidirectional BFS
+* A* intuition
+* Shortest path with constraints
+* Graph modeling for real-world problems
+
+### 🤖 AI Engineering
+
+**LLM Infrastructure → Distributed AI Systems**
+
+* GPU architecture basics
+* Distributed inference
+* Tensor/pipeline parallelism deeper
+* Load balancing
+* Autoscaling
+* Queues
+* Fault tolerance
+* Production inference architecture
