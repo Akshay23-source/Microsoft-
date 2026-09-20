@@ -1,0 +1,1411 @@
+# 🚀 TODAY'S LEARNING — DAY 107 / 150
+
+## 🧭 Advanced Graph Problem Solving + 🤖 Distributed LLM Systems
+
+**Completed:** 106 / 150
+**Today:** **DAY 107**
+**Progress:** **71.3% COMPLETE** 🎯
+**Remaining:** **43 days**
+
+> 🔥 **Today's theme:** Learn how to model difficult problems as graphs, then understand how large-scale AI systems distribute inference across machines and GPUs.
+
+---
+
+# 🎯 TODAY'S OBJECTIVES
+
+### 💻 DSA
+
+* State-space graphs
+* Multi-state shortest paths
+* Shortest path with constraints
+* Bidirectional BFS
+* A* intuition
+* Graph modeling
+* Real-world graph problem recognition
+
+### 🤖 AI Engineering
+
+* Distributed inference
+* GPU architecture basics
+* Tensor parallelism
+* Pipeline parallelism
+* Load balancing
+* Queues
+* Autoscaling
+* Fault tolerance
+* Production inference architecture
+
+---
+
+# 🧠 PART 1 — THE MOST IMPORTANT GRAPH SKILL
+
+Most difficult graph questions aren't difficult because BFS or Dijkstra is complicated.
+
+They're difficult because:
+
+# **You need to decide what a "node" actually represents.**
+
+Consider:
+
+> "Find the cheapest route from A to B, but you can use one free highway."
+
+A normal graph node:
+
+```text id="g1"
+city
+```
+
+isn't enough.
+
+Why?
+
+Because being at:
+
+```text id="g2"
+City A
+```
+
+is different depending on whether you've already used your free highway.
+
+So represent the state as:
+
+```text id="g3"
+(city, free_pass_used)
+```
+
+Now:
+
+```text id="g4"
+(A, 0)
+(A, 1)
+```
+
+are two different states.
+
+🔥 This is called a:
+
+# **State-Space Graph**
+
+---
+
+# 🧩 PART 2 — MULTI-STATE DIJKSTRA
+
+Suppose:
+
+```text id="g5"
+A ──5── B
+│       │
+2       3
+│       │
+C ─────D
+```
+
+You get **one free edge**.
+
+Instead of:
+
+```python id="g6"
+dist[node]
+```
+
+we maintain:
+
+```python id="g7"
+dist[node][used]
+```
+
+where:
+
+```text id="g8"
+used = 0 → free edge still available
+used = 1 → already used
+```
+
+---
+
+# 💻 TEMPLATE
+
+```python id="g9"
+import heapq
+
+def solve(graph, start, target):
+    pq = [(0, start, 0)]
+    dist = {(start, 0): 0}
+
+    while pq:
+        cost, u, used = heapq.heappop(pq)
+
+        if u == target:
+            return cost
+
+        for v, w in graph[u]:
+            # Normal edge
+            new = cost + w
+
+            if new < dist.get((v, used), float('inf')):
+                dist[(v, used)] = new
+                heapq.heappush(pq, (new, v, used))
+
+            # Use free pass
+            if not used:
+                new = cost
+
+                if new < dist.get((v, 1), float('inf')):
+                    dist[(v, 1)] = new
+                    heapq.heappush(pq, (new, v, 1))
+```
+
+---
+
+# 🔥 THE INTERVIEW INSIGHT
+
+When you see:
+
+> "You may do X at most once."
+
+Think:
+
+```text id="g10"
+Add a state variable.
+```
+
+Examples:
+
+```text id="g11"
+One free edge
+One coupon
+One obstacle removal
+One teleport
+One flight discount
+One special move
+```
+
+Usually:
+
+```text id="g12"
+(node, state)
+```
+
+---
+
+# 🧠 PART 3 — SHORTEST PATH WITH CONSTRAINTS
+
+Consider:
+
+> Find the cheapest flight from Bangalore to Delhi using at most 2 stops.
+
+This isn't ordinary shortest path.
+
+The state becomes:
+
+```text id="g13"
+(city, stops)
+```
+
+So:
+
+```text id="g14"
+(Bangalore, 0)
+(Bangalore, 1)
+(Bangalore, 2)
+```
+
+are different states.
+
+---
+
+# 🧠 GENERAL FORMULA
+
+Normal shortest path:
+
+```text id="g15"
+state = node
+```
+
+Constrained shortest path:
+
+```text id="g16"
+state = (node, constraint)
+```
+
+Examples:
+
+```text id="g17"
+(node, stops)
+(node, fuel)
+(node, keys)
+(node, mask)
+(node, coupons_used)
+(node, time)
+```
+
+🔥 This concept appears constantly in advanced interview problems.
+
+---
+
+# 🗺️ PART 4 — STATE-SPACE GRAPH
+
+Suppose you're navigating a maze.
+
+Normal:
+
+```text id="g18"
+(x, y)
+```
+
+But you have a key:
+
+```text id="g19"
+(x, y, key)
+```
+
+If you have:
+
+```text id="g20"
+key = 0
+```
+
+you can't pass through a locked door.
+
+If:
+
+```text id="g21"
+key = 1
+```
+
+you can.
+
+Therefore the same physical location can represent multiple states.
+
+---
+
+# 🎯 PART 5 — BIDIRECTIONAL BFS
+
+Suppose:
+
+```text id="g22"
+Start ---------------- Target
+```
+
+Normal BFS explores outward from:
+
+```text id="g23"
+Start
+```
+
+Bidirectional BFS searches from both:
+
+```text id="g24"
+Start → → → ← ← ← Target
+```
+
+until the two searches meet.
+
+---
+
+# 🧠 WHY CAN IT BE FASTER?
+
+Suppose the branching factor is `b`.
+
+Normal BFS roughly explores:
+
+```text id="g25"
+b^d
+```
+
+Bidirectional BFS can reduce the effective depth:
+
+```text id="g26"
+2 × b^(d/2)
+```
+
+This can be dramatically smaller when the graph is large and the search depth is high.
+
+---
+
+# 🔥 WHEN TO CONSIDER IT
+
+Good candidate when:
+
+```text id="g27"
+Unweighted graph
++
+Known start
++
+Known target
++
+Need shortest path
+```
+
+Examples:
+
+* Word Ladder
+* Maze shortest path
+* State transformations
+
+---
+
+# 🧠 PART 6 — A* INTUITION
+
+A* is another shortest-path technique.
+
+Instead of considering only:
+
+```text id="g28"
+distance_so_far
+```
+
+it considers:
+
+```text id="g29"
+distance_so_far
++
+estimated_distance_to_target
+```
+
+Where:
+
+```text id="g30"
+g(n) = cost already travelled
+h(n) = estimated remaining cost
+```
+
+---
+
+# 🌍 REAL-WORLD EXAMPLE
+
+GPS navigation.
+
+Suppose you're choosing between:
+
+```text id="g31"
+Route A → 5 km travelled
+Route B → 3 km travelled
+```
+
+But Route A is heading directly toward the destination while Route B goes away from it.
+
+A* uses an estimate of remaining distance to guide the search.
+
+---
+
+# 🧠 HEURISTIC
+
+The function:
+
+```text id="g32"
+h(n)
+```
+
+is called the **heuristic**.
+
+For grid movement, a common heuristic is:
+
+```text id="g33"
+Manhattan distance
+```
+
+for four-direction movement.
+
+---
+
+# ⚠️ IMPORTANT
+
+A* can produce an optimal shortest path when the heuristic satisfies appropriate conditions, commonly that it is **admissible**—it doesn't overestimate the remaining cost.
+
+So don't think:
+
+> "A* is always faster."
+
+Its performance depends heavily on the graph and heuristic.
+
+---
+
+# 🧠 PART 7 — GRAPH MODELING MASTER TRICK
+
+When faced with a weird problem, ask:
+
+> **What are the states?**
+
+Examples:
+
+| Real problem           | Graph node                  |
+| ---------------------- | --------------------------- |
+| Normal city route      | City                        |
+| Maze                   | `(row, col)`                |
+| Flight with stop limit | `(city, stops)`             |
+| One free highway       | `(city, used)`              |
+| Keys and doors         | `(position, keys)`          |
+| Chess-like movement    | `(position, configuration)` |
+| Word transformation    | Word                        |
+| Task dependency        | Task                        |
+
+🔥 **Model first. Algorithm second.**
+
+---
+
+# 💻 PART 8 — INTERVIEW EXAMPLE
+
+Question:
+
+> You can remove one wall in a grid. Find the shortest path from top-left to bottom-right.
+
+Bad representation:
+
+```text id="g34"
+dist[row][col]
+```
+
+Better:
+
+```text id="g35"
+dist[row][col][wall_removed]
+```
+
+Because:
+
+```text id="g36"
+(row, col, 0)
+```
+
+and:
+
+```text id="g37"
+(row, col, 1)
+```
+
+are different states.
+
+---
+
+# 🤖 PART 9 — DISTRIBUTED LLM SYSTEMS
+
+Now let's move to AI infrastructure.
+
+Imagine:
+
+```text id="a1"
+1 user
+```
+
+Easy.
+
+But now:
+
+```text id="a2"
+1,000,000 users
+```
+
+You cannot simply run:
+
+```text id="a3"
+one model → one GPU
+```
+
+You need distributed infrastructure.
+
+---
+
+# 🏗️ PART 10 — BASIC DISTRIBUTED ARCHITECTURE
+
+```text id="a4"
+                    USERS
+                      │
+                      ▼
+                 API GATEWAY
+                      │
+                      ▼
+                 LOAD BALANCER
+                      │
+          ┌───────────┼───────────┐
+          ↓           ↓           ↓
+      Server 1    Server 2    Server 3
+          │           │           │
+          ▼           ▼           ▼
+        GPU         GPU         GPU
+          │           │           │
+          └───────────┼───────────┘
+                      ↓
+                    MODEL
+```
+
+This is **horizontal scaling**.
+
+---
+
+# ⚡ PART 11 — HORIZONTAL VS VERTICAL SCALING
+
+### Vertical scaling
+
+Use a bigger machine:
+
+```text id="a5"
+GPU 1
+ ↓
+Bigger GPU
+```
+
+### Horizontal scaling
+
+Add machines:
+
+```text id="a6"
+GPU 1
+GPU 2
+GPU 3
+GPU 4
+```
+
+For large AI systems, both approaches can be used depending on the workload.
+
+---
+
+# 🧠 PART 12 — LOAD BALANCING
+
+Suppose:
+
+```text id="a7"
+Server 1 → 95% busy
+Server 2 → 20% busy
+Server 3 → 30% busy
+```
+
+That's poor distribution.
+
+The load balancer distributes requests.
+
+Common strategies include:
+
+### Round Robin
+
+```text id="a8"
+Request 1 → Server 1
+Request 2 → Server 2
+Request 3 → Server 3
+Request 4 → Server 1
+```
+
+### Least Connections
+
+Send the next request to the server handling fewer active requests.
+
+### Weighted Routing
+
+More powerful servers receive more traffic.
+
+---
+
+# 🤖 PART 13 — GPU BASICS
+
+A CPU:
+
+```text id="a9"
+Few powerful general-purpose cores
+```
+
+A GPU:
+
+```text id="a10"
+Many parallel compute units
+```
+
+LLMs perform huge numbers of matrix operations.
+
+GPUs are highly suited to this workload.
+
+---
+
+# 🧠 GPU MEMORY
+
+An inference server needs memory for:
+
+```text id="a11"
+Model weights
++
+KV cache
++
+Activations
++
+Runtime overhead
+```
+
+If these don't fit:
+
+```text id="a12"
+🚨 Out of GPU memory
+```
+
+That's why:
+
+```text id="a13"
+Quantization
++
+Model parallelism
++
+Memory optimization
+```
+
+matter.
+
+---
+
+# 🔀 PART 14 — TENSOR PARALLELISM
+
+Suppose one layer is too large for one GPU.
+
+Split the computation:
+
+```text id="a14"
+              Layer
+                │
+       ┌────────┴────────┐
+       ↓                 ↓
+     GPU 1              GPU 2
+     Part A             Part B
+       │                 │
+       └────────┬────────┘
+                ↓
+             Combine
+```
+
+This is:
+
+# **Tensor Parallelism**
+
+The GPUs cooperate on the same layer computation.
+
+---
+
+# 🚚 PART 15 — PIPELINE PARALLELISM
+
+Instead of splitting one layer:
+
+```text id="a15"
+GPU 1 → Layers 1–10
+GPU 2 → Layers 11–20
+GPU 3 → Layers 21–30
+```
+
+Input flows through the stages:
+
+```text id="a16"
+GPU 1
+ ↓
+GPU 2
+ ↓
+GPU 3
+```
+
+This is:
+
+# **Pipeline Parallelism**
+
+---
+
+# 🧠 TENSOR VS PIPELINE
+
+```text id="a17"
+Tensor Parallelism
+→ Split computation within layers
+
+Pipeline Parallelism
+→ Split layers across GPUs
+```
+
+---
+
+# ⚠️ PART 16 — DISTRIBUTED COMMUNICATION
+
+Multiple GPUs need to communicate.
+
+For example:
+
+```text id="a18"
+GPU 1 ←→ GPU 2
+GPU 2 ←→ GPU 3
+GPU 1 ←→ GPU 3
+```
+
+Communication itself costs time.
+
+Therefore:
+
+> Adding GPUs doesn't automatically give linear performance improvement.
+
+You have:
+
+```text id="a19"
+Computation
++
+Communication
+```
+
+to optimize.
+
+---
+
+# 🚦 PART 17 — REQUEST QUEUES
+
+Suppose 10,000 requests arrive.
+
+Don't necessarily send all directly to GPUs.
+
+Use a queue:
+
+```text id="a20"
+Requests
+   ↓
+┌─────────────┐
+│   QUEUE     │
+└─────────────┘
+   ↓
+Scheduler
+   ↓
+Inference Workers
+```
+
+The scheduler can decide:
+
+```text id="a21"
+Which request?
+Which GPU?
+When?
+Which batch?
+```
+
+---
+
+# 🧠 WHY QUEUES?
+
+Queues help absorb traffic spikes.
+
+Example:
+
+Normal:
+
+```text id="a22"
+100 req/sec
+```
+
+Sudden spike:
+
+```text id="a23"
+5,000 req/sec
+```
+
+Instead of immediately overwhelming inference servers:
+
+```text id="a24"
+Requests → Queue → Workers
+```
+
+The queue acts as a buffer.
+
+---
+
+# ⚡ PART 18 — AUTOSCALING
+
+Suppose:
+
+```text id="a25"
+GPU utilization = 90%
+Queue length = increasing
+```
+
+The system can add more inference workers:
+
+```text id="a26"
+3 GPUs
+ ↓
+5 GPUs
+ ↓
+8 GPUs
+```
+
+When traffic falls:
+
+```text id="a27"
+8 GPUs
+ ↓
+5 GPUs
+```
+
+This is:
+
+# **Autoscaling**
+
+---
+
+# 🧠 WHAT SHOULD TRIGGER AUTOSCALING?
+
+Possible signals:
+
+```text id="a28"
+GPU utilization
+Queue depth
+Requests/sec
+Latency
+Active requests
+```
+
+Don't rely on only one metric.
+
+---
+
+# 🚨 PART 19 — FAULT TOLERANCE
+
+What happens if:
+
+```text id="a29"
+GPU Server 2
+      ↓
+    FAILS
+```
+
+A production system should recover.
+
+Possible architecture:
+
+```text id="a30"
+Load Balancer
+      │
+ ┌────┼────┐
+ ↓    ↓    ↓
+ S1   S2   S3
+      ❌
+       ↓
+ Requests → S1/S3
+```
+
+The failed server is removed from healthy routing.
+
+---
+
+# 🧠 HEALTH CHECKS
+
+Periodically test:
+
+```text id="a31"
+Is server alive?
+Is model loaded?
+Can it respond?
+Is GPU healthy?
+```
+
+If not:
+
+```text id="a32"
+Remove from load balancer
+```
+
+---
+
+# 🔄 PART 20 — RETRIES + IDEMPOTENCY
+
+Suppose a request fails.
+
+You retry.
+
+But what if the first request actually succeeded and only the response was lost?
+
+For pure inference:
+
+```text id="a33"
+Retry → usually safe
+```
+
+But for actions:
+
+```text id="a34"
+charge_card()
+delete_account()
+```
+
+retrying blindly could cause duplicate effects.
+
+Therefore production systems need:
+
+```text id="a35"
+Idempotency
++
+Request IDs
++
+Safe retry policies
+```
+
+---
+
+# 🏗️ PART 21 — DISTRIBUTED LLM ARCHITECTURE
+
+Put everything together:
+
+```text id="a36"
+                         USERS
+                           │
+                           ▼
+                      API GATEWAY
+                           │
+                ┌──────────┴──────────┐
+                │                     │
+           Authentication        Rate Limit
+                │                     │
+                └──────────┬──────────┘
+                           ▼
+                     LOAD BALANCER
+                           │
+                           ▼
+                      REQUEST QUEUE
+                           │
+                           ▼
+                       SCHEDULER
+                           │
+              ┌────────────┼────────────┐
+              ↓            ↓            ↓
+          GPU Worker   GPU Worker   GPU Worker
+              │            │            │
+              └────────────┼────────────┘
+                           ↓
+                    MODEL SERVING
+                           │
+            ┌──────────────┼──────────────┐
+            ↓              ↓              ↓
+       KV Cache       Batching       Quantization
+                           │
+                           ▼
+                     MODEL / GPUs
+                           │
+                           ▼
+                       RESPONSE
+                           │
+                           ▼
+                          USER
+
+          ┌─────────────────────────────────┐
+          │ Logs • Metrics • Traces • Alerts│
+          └─────────────────────────────────┘
+```
+
+---
+
+# 🧠 PART 22 — PRODUCTION FAILURE SCENARIO
+
+### Interviewer:
+
+> "Traffic suddenly becomes 10× higher. What happens?"
+
+Your answer should be structured:
+
+```text id="a37"
+Traffic spike
+     ↓
+Rate limiting
+     ↓
+Queue absorbs burst
+     ↓
+Autoscaling triggered
+     ↓
+New inference workers
+     ↓
+Load balancer distributes traffic
+     ↓
+Monitor latency/GPU utilization
+```
+
+If capacity is still insufficient:
+
+```text id="a38"
+Graceful degradation
+```
+
+For example:
+
+```text id="a39"
+Route simple requests
+→ smaller model
+```
+
+while preserving larger models for complex requests.
+
+---
+
+# 🎯 PART 23 — SYSTEM DESIGN INTERVIEW FRAMEWORK
+
+When asked:
+
+> **"Design a scalable AI system."**
+
+Use:
+
+## 1. Requirements
+
+```text
+Users
+Traffic
+Latency
+Availability
+Quality
+Security
+Cost
+```
+
+## 2. API Layer
+
+```text
+Gateway
+Authentication
+Rate limiting
+```
+
+## 3. Processing
+
+```text
+Queue
+Scheduler
+Inference
+```
+
+## 4. Scaling
+
+```text
+Load balancing
+Autoscaling
+Multiple replicas
+```
+
+## 5. Model Optimization
+
+```text
+Quantization
+Batching
+KV cache
+Model parallelism
+```
+
+## 6. Reliability
+
+```text
+Retries
+Timeouts
+Health checks
+Failover
+```
+
+## 7. Observability
+
+```text
+Metrics
+Logs
+Traces
+Alerts
+```
+
+🔥 This structure will stop you from becoming blank during system-design interviews.
+
+---
+
+# 🧪 TODAY'S MINI PROJECT
+
+## 🚀 Design a Scalable AI Chat API
+
+Assume:
+
+```text
+100,000 users
+10,000 concurrent requests
+Target first-token latency < 2 sec
+```
+
+Design:
+
+```text id="a40"
+Users
+ ↓
+API Gateway
+ ↓
+Rate Limiter
+ ↓
+Load Balancer
+ ↓
+Queue
+ ↓
+Scheduler
+ ↓
+GPU Workers
+ ↓
+LLM
+ ↓
+Response
+```
+
+Then add:
+
+```text id="a41"
+Caching
+Batching
+KV cache
+Quantization
+Autoscaling
+Health checks
+Fallback
+Tracing
+```
+
+### Write down:
+
+```text
+Bottleneck:
+Scaling strategy:
+Failure strategy:
+Cost optimization:
+Latency optimization:
+Monitoring metrics:
+```
+
+This is exactly the kind of structured thinking you need for AI engineering interviews.
+
+---
+
+# 💻 TODAY'S DSA PRACTICE
+
+### 🟢 Problem 1
+
+**Is Graph Bipartite?**
+
+Focus on:
+
+```text
+2-coloring
+```
+
+### 🟡 Problem 2
+
+**Cheapest Flights Within K Stops**
+
+Focus on:
+
+```text
+(city, stops)
+```
+
+### 🟡 Problem 3
+
+**Shortest Path in a Grid with Obstacles Elimination**
+
+Focus on:
+
+```text
+(row, col, obstacles_removed)
+```
+
+### 🔴 Problem 4
+
+**Word Ladder**
+
+Think:
+
+```text
+State = word
+Algorithm = BFS
+```
+
+### 🔴 Problem 5
+
+Design a shortest-path solution where:
+
+> You can use one road for free.
+
+Think:
+
+```text
+(node, used_free_road)
+```
+
+---
+
+# 🎤 INTERVIEW RAPID FIRE
+
+### Q1. What is a state-space graph?
+
+A graph where each node represents the complete state needed to determine future transitions, not necessarily just a physical location/entity.
+
+### Q2. Why use `(node, state)` instead of just `node`?
+
+Because reaching the same node under different conditions can lead to different future possibilities.
+
+### Q3. When is bidirectional BFS useful?
+
+For suitable unweighted shortest-path problems where both the start and target are known, especially when search depth is large.
+
+### Q4. What is A*?
+
+A shortest-path search that prioritizes nodes using both cost-so-far and an estimate of remaining cost.
+
+### Q5. Tensor vs pipeline parallelism?
+
+Tensor parallelism splits computation within layers across GPUs; pipeline parallelism distributes different model layers/stages across GPUs.
+
+### Q6. Why use a queue in distributed inference?
+
+To buffer bursts, smooth traffic, and allow a scheduler to manage work efficiently.
+
+### Q7. Why doesn't adding GPUs always give linear speedup?
+
+Because communication, synchronization, scheduling, memory constraints, and other overheads increase as the system becomes distributed.
+
+### Q8. What is autoscaling?
+
+Dynamically adjusting compute capacity based on workload and system metrics.
+
+### Q9. What happens if an inference server fails?
+
+Health checks detect the failure, the load balancer removes the unhealthy instance, and traffic is routed to healthy workers while replacement capacity can be provisioned.
+
+### Q10. Why is idempotency important?
+
+It prevents retries from accidentally performing the same side effect multiple times.
+
+---
+
+# 🧠 ACTIVE RECALL
+
+Close the lesson and answer these from memory:
+
+### DSA
+
+1. What is the difference between a normal graph state and a state-space graph?
+2. Why does `(city, stops)` solve the flight constraint problem?
+3. What is the advantage of bidirectional BFS?
+4. What does `f(n) = g(n) + h(n)` mean?
+5. Give 3 examples where you would add a state variable.
+
+### AI
+
+6. Why do LLMs need distributed inference?
+7. Tensor vs pipeline parallelism?
+8. Why do we need a request queue?
+9. What signals can trigger autoscaling?
+10. What happens when a GPU server fails?
+11. Why doesn't 4 GPUs necessarily give 4× performance?
+12. What would you monitor in a production inference system?
+
+---
+
+# 📌 THE BIG CONNECTION
+
+Today's DSA and AI topics are actually connected.
+
+In DSA:
+
+```text
+Hard problem
+ ↓
+Find the correct state
+ ↓
+Choose algorithm
+```
+
+In AI system design:
+
+```text
+Hard production problem
+ ↓
+Find the correct system state
+ ↓
+Choose architecture
+```
+
+For example:
+
+```text
+DSA:
+(node, fuel)
+
+AI:
+(request, queue_state, GPU_capacity)
+```
+
+The common skill is:
+
+# **MODEL THE STATE CORRECTLY.**
+
+---
+
+# 📝 DAY 107 CHECKLIST
+
+### 💻 DSA
+
+* [ ] State-space graphs
+* [ ] Multi-state Dijkstra
+* [ ] Constrained shortest path
+* [ ] Bidirectional BFS
+* [ ] A* intuition
+* [ ] Graph modeling
+* [ ] Solve 4–5 graph problems
+
+### 🤖 AI Engineering
+
+* [ ] Distributed inference
+* [ ] GPU basics
+* [ ] Horizontal scaling
+* [ ] Load balancing
+* [ ] Request queues
+* [ ] Scheduling
+* [ ] Autoscaling
+* [ ] Tensor parallelism
+* [ ] Pipeline parallelism
+* [ ] Fault tolerance
+* [ ] Health checks
+* [ ] Retry/idempotency
+* [ ] Production inference architecture
+
+---
+
+# 📊 YOUR 150-DAY JOURNEY
+
+## **DAY 107 / 150 → 71.3% COMPLETE**
+
+```text id="progress107"
+████████████████████████████████████░░░░░░ 71.3%
+```
+
+**107 days completed**
+**43 days remaining**
+
+### Milestones
+
+```text
+Day 100  ✅
+Day 105  ✅
+Day 107  ✅
+Day 110  ⏳ 73.3%
+Day 125  ⏳ 83.3%
+Day 140  ⏳ 93.3%
+Day 150  🏆 100%
+```
+
+---
+
+# 🧠 TODAY'S GOLDEN LESSON
+
+> **In advanced DSA, the biggest breakthrough is learning to model the right state. In distributed AI, the same principle applies: model requests, resources, queues, GPUs, failures, and constraints correctly before choosing the architecture.**
+
+## 🔜 DAY 108 PREVIEW
+
+### 💻 DSA — Advanced Graphs
+
+* Graph state + bitmask techniques
+* Multi-source BFS
+* 0–1 BFS deeper
+* Shortest path with multiple constraints
+* Advanced graph interview patterns
+
+### 🤖 AI Engineering — Production AI Reliability
+
+* Circuit breakers
+* Backpressure
+* Graceful degradation
+* Distributed caching
+* Message queues
+* Exactly-once vs at-least-once concepts
+* AI service SLOs/SLIs
+* Production incident handling
