@@ -1,0 +1,1383 @@
+# 🚀 TODAY'S LEARNING — DAY 108/150
+
+**Progress:** 108 / 150 → **72% complete**
+**Remaining:** 42 days
+**Phase:** Advanced DSA + Production AI Engineering
+**Today's mission:** Learn how real production AI systems remain reliable when traffic spikes, services fail, and dependencies become slow.
+
+---
+
+# 🎯 DAY 108 OBJECTIVES
+
+By the end of today, you should be able to:
+
+### DSA
+
+* Recognize **state + bitmask graph problems**
+* Understand **multi-source BFS**
+* Understand when to use **0–1 BFS**
+* Handle shortest paths with **multiple constraints**
+* Identify advanced graph patterns quickly in interviews
+
+### AI Engineering
+
+* Understand **circuit breakers**
+* Understand **backpressure**
+* Understand **graceful degradation**
+* Use **distributed caching**
+* Understand **message queues**
+* Distinguish **at-most-once / at-least-once / exactly-once**
+* Design **SLIs, SLOs and SLAs**
+* Handle production AI incidents systematically
+
+---
+
+# 🧠 PART 1 — DSA
+
+# 1. State + Bitmask Graphs
+
+This is an important jump from ordinary graphs.
+
+Previously:
+
+```text
+State = node
+```
+
+But sometimes reaching the same node with different information means you're actually in **different states**.
+
+For example:
+
+> Visit all 4 cities.
+
+Being at city `A` isn't enough information.
+
+You also need to know:
+
+```text
+Which cities have already been visited?
+```
+
+So:
+
+```text
+State = (current_node, visited_mask)
+```
+
+---
+
+## 🔢 What is a Bitmask?
+
+Suppose we have 4 nodes:
+
+```text
+A B C D
+0 1 2 3
+```
+
+Represent visited nodes using bits.
+
+```text
+0000 → none visited
+0001 → A visited
+0011 → A,B visited
+0111 → A,B,C visited
+1111 → all visited
+```
+
+So:
+
+```python
+mask = 0
+```
+
+Visit node `i`:
+
+```python
+mask |= (1 << i)
+```
+
+Check whether node `i` was visited:
+
+```python
+mask & (1 << i)
+```
+
+---
+
+# 🔥 Why is this useful?
+
+Imagine:
+
+```text
+A ---- B
+|      |
+C ---- D
+```
+
+Question:
+
+> Find the shortest route that visits every node.
+
+Normal BFS isn't enough.
+
+We need:
+
+```text
+(node, visited_mask)
+```
+
+For example:
+
+```text
+(A, 0001)
+(B, 0011)
+(C, 0101)
+...
+```
+
+This is called a **state-space graph**.
+
+---
+
+# 🧩 Interview Recognition Trick
+
+Whenever you see:
+
+> "Visit all..."
+
+> "Collect all..."
+
+> "Use each..."
+
+> "Visit every..."
+
+> "Have you already collected..."
+
+think:
+
+### 🚨 Bitmask + BFS/DP
+
+---
+
+# 2. Multi-Source BFS
+
+Normal BFS starts from:
+
+```text
+ONE source
+```
+
+Multi-source BFS starts from:
+
+```text
+MANY sources simultaneously
+```
+
+Example:
+
+```text
+1  0  0  0
+0  0  0  1
+0  0  0  0
+```
+
+Suppose `1` represents hospitals.
+
+We want the distance from every cell to the **nearest hospital**.
+
+Instead of running BFS from every hospital separately:
+
+```text
+Hospital 1 ─┐
+            ├── BFS
+Hospital 2 ─┘
+```
+
+Put **all hospitals into the queue initially**.
+
+```python
+from collections import deque
+
+q = deque()
+
+for source in sources:
+    q.append(source)
+```
+
+Then normal BFS.
+
+---
+
+## 💡 Key idea
+
+Imagine multiple fires spreading simultaneously.
+
+```text
+🔥        🔥
+ ↓        ↓
+ ↓        ↓
+    🔥
+```
+
+The first fire to reach a cell determines the shortest distance.
+
+That's exactly what multi-source BFS models.
+
+---
+
+# 🚨 Recognition Trick
+
+If the question asks:
+
+> nearest X
+
+> distance from all X
+
+> spreading simultaneously
+
+> rotten oranges
+
+> nearest zero
+
+> nearest hospital
+
+> nearest police station
+
+think:
+
+# **MULTI-SOURCE BFS**
+
+Classic example:
+
+**LeetCode 994 — Rotting Oranges**
+
+---
+
+# 3. 0–1 BFS — Deeper Understanding
+
+You learned this earlier.
+
+Now understand **why** it works.
+
+Suppose edges have only:
+
+```text
+weight = 0
+weight = 1
+```
+
+Example:
+
+```text
+A --0--> B
+A --1--> C
+```
+
+We need shortest path.
+
+Normal Dijkstra uses a priority queue.
+
+But because weights are only `0` and `1`, we can use a deque.
+
+### Rule:
+
+If edge weight = `0`:
+
+```python
+dq.appendleft(next_node)
+```
+
+If edge weight = `1`:
+
+```python
+dq.append(next_node)
+```
+
+Why?
+
+Because a zero-cost transition should be processed **before** higher-cost transitions.
+
+---
+
+## Core implementation
+
+```python
+from collections import deque
+
+dq = deque([start])
+dist = [float('inf')] * n
+dist[start] = 0
+
+while dq:
+    u = dq.popleft()
+
+    for v, w in graph[u]:
+        if dist[u] + w < dist[v]:
+            dist[v] = dist[u] + w
+
+            if w == 0:
+                dq.appendleft(v)
+            else:
+                dq.append(v)
+```
+
+---
+
+# 🧠 0–1 BFS Recognition
+
+If you see:
+
+```text
+edge cost is either 0 or 1
+```
+
+Immediately think:
+
+```text
+0–1 BFS
+```
+
+Not:
+
+```text
+BFS
+```
+
+and usually not:
+
+```text
+Dijkstra
+```
+
+---
+
+# 4. Multiple Constraints in Shortest Path
+
+This is one of the most important advanced graph concepts.
+
+Suppose:
+
+> Find the cheapest flight from A to B using at most K stops.
+
+Normal state:
+
+```text
+city
+```
+
+is insufficient.
+
+We need:
+
+```text
+(city, stops)
+```
+
+For example:
+
+```text
+(A, 0)
+(B, 1)
+(C, 2)
+```
+
+---
+
+## General Pattern
+
+If a problem says:
+
+> shortest path + additional restriction
+
+ask:
+
+### "What information changes the state?"
+
+Examples:
+
+| Problem              | State                       |
+| -------------------- | --------------------------- |
+| Normal shortest path | `(node)`                    |
+| K stops              | `(node, stops)`             |
+| One free edge        | `(node, used_free_edge)`    |
+| Keys and doors       | `(node, key_mask)`          |
+| Visit all nodes      | `(node, mask)`              |
+| Remaining fuel       | `(node, fuel)`              |
+| Wall removal         | `(row, col, walls_removed)` |
+
+🔥 This is a **very high-value interview pattern**.
+
+---
+
+# 🧠 THE MASTER GRAPH QUESTION
+
+Whenever you get a difficult graph problem:
+
+Ask these 5 questions:
+
+```text
+1. What is the state?
+2. Is the graph weighted?
+3. What are the edge weights?
+4. Are there constraints?
+5. What information must travel with the node?
+```
+
+Then select:
+
+```text
+Unweighted → BFS
+Weighted positive → Dijkstra
+0/1 weights → 0–1 BFS
+Negative edges → Bellman-Ford
+DAG → Topological DP
+Connectivity → DSU
+All pairs → Floyd-Warshall
+State-dependent → State-space BFS/DP
+```
+
+---
+
+# 🧪 DSA PRACTICE FOR TODAY
+
+Solve these in this order:
+
+### 🟢 Foundation
+
+1. **LeetCode 994 — Rotting Oranges**
+
+   * Multi-source BFS
+
+2. **LeetCode 542 — 01 Matrix**
+
+   * Multi-source BFS
+
+### 🟡 Intermediate
+
+3. **LeetCode 847 — Shortest Path Visiting All Nodes**
+
+   * BFS + bitmask
+
+4. **LeetCode 787 — Cheapest Flights Within K Stops**
+
+   * State + constraint
+
+### 🔴 Advanced
+
+5. **LeetCode 1368 — Minimum Cost to Make at Least One Valid Path in a Grid**
+
+   * 0–1 BFS
+
+### 🎯 Your goal
+
+Don't just solve them.
+
+For every question write:
+
+```text
+Pattern:
+State:
+Why BFS/Dijkstra/0-1 BFS?
+Time complexity:
+Space complexity:
+```
+
+That develops **pattern recognition**, which is what you currently need most for coding rounds.
+
+---
+
+# 🤖 PART 2 — AI ENGINEERING
+
+# Production AI Reliability
+
+You've now learned how to build AI systems.
+
+Today we move to:
+
+> **What happens when the AI system starts failing?**
+
+Real production systems don't fail because Python syntax is wrong.
+
+They fail because:
+
+```text
+Traffic increases
+↓
+Database becomes slow
+↓
+AI service waits
+↓
+Requests pile up
+↓
+Memory increases
+↓
+Latency increases
+↓
+Timeouts happen
+↓
+Retries happen
+↓
+Traffic increases further
+↓
+🔥 SYSTEM COLLAPSE
+```
+
+This is called a **cascading failure**.
+
+Today's concepts are designed to prevent this.
+
+---
+
+# 1. Circuit Breaker
+
+Imagine your AI API calls:
+
+```text
+Payment Service
+```
+
+Payment service becomes unhealthy.
+
+Without protection:
+
+```text
+AI API
+ ↓
+Payment
+ ↓ timeout
+retry
+ ↓
+Payment
+ ↓ timeout
+retry
+ ↓
+Payment
+```
+
+Thousands of requests can keep hammering an already failing service.
+
+---
+
+## Circuit Breaker
+
+Think of an electrical circuit breaker.
+
+When something becomes dangerous:
+
+```text
+BREAK THE CIRCUIT
+```
+
+Similarly:
+
+```text
+Healthy
+   ↓
+Requests allowed
+   ↓
+Failures increase
+   ↓
+Circuit OPEN
+   ↓
+Requests blocked
+```
+
+Then after some time:
+
+```text
+OPEN
+ ↓
+HALF-OPEN
+ ↓
+Test request
+ ↓
+Healthy → CLOSED
+Unhealthy → OPEN
+```
+
+### Three states
+
+```text
+CLOSED
+  ↓ failures
+OPEN
+  ↓ waiting
+HALF-OPEN
+```
+
+---
+
+# 🧠 Real AI Example
+
+Your AI assistant calls:
+
+```text
+Weather API
+Maps API
+Payment API
+Inventory API
+```
+
+If Maps API is down, the AI shouldn't continuously call it.
+
+Instead:
+
+```text
+Circuit Breaker
+       ↓
+Maps unavailable
+       ↓
+Return fallback
+```
+
+---
+
+# 2. Backpressure
+
+Imagine a restaurant.
+
+Kitchen can prepare:
+
+```text
+100 meals/minute
+```
+
+But customers arrive at:
+
+```text
+500/minute
+```
+
+If everyone enters the kitchen:
+
+🔥 chaos.
+
+Instead:
+
+```text
+Customers
+    ↓
+Queue
+    ↓
+Kitchen
+```
+
+That's backpressure.
+
+---
+
+## AI system
+
+Suppose:
+
+```text
+Incoming requests = 10,000/sec
+AI workers = 1,000/sec
+```
+
+Don't allow unlimited requests into the workers.
+
+Use:
+
+```text
+Load Balancer
+      ↓
+Queue
+      ↓
+AI Workers
+```
+
+If queue becomes too large:
+
+```text
+Reject
+Throttle
+Degrade
+```
+
+---
+
+# 3. Graceful Degradation
+
+This is extremely important in production.
+
+Suppose your AI assistant normally provides:
+
+```text
+AI answer
++
+recommendations
++
+personalization
++
+analytics
++
+translation
+```
+
+But the recommendation service fails.
+
+Don't necessarily shut down everything.
+
+Instead:
+
+```text
+Full functionality
+       ↓ failure
+Reduced functionality
+```
+
+For example:
+
+```text
+AI answer ✅
+Recommendations ❌
+Personalization ❌
+```
+
+The user still gets a response.
+
+That's:
+
+# Graceful degradation
+
+---
+
+# 4. Distributed Cache
+
+Suppose 100,000 users ask:
+
+> "What are today's tomato prices?"
+
+Without caching:
+
+```text
+100,000 requests
+        ↓
+Database
+        ↓
+100,000 queries
+```
+
+With cache:
+
+```text
+100,000 requests
+        ↓
+      Cache
+        ↓
+   most requests served
+        ↓
+Database only when necessary
+```
+
+Common architecture:
+
+```text
+User
+ ↓
+API
+ ↓
+Redis
+ ↓ cache miss
+Database
+```
+
+---
+
+# 🧠 Cache Types
+
+### Cache-aside
+
+Most common pattern:
+
+```text
+Request
+ ↓
+Check cache
+ ↓
+Hit → return
+ ↓
+Miss
+ ↓
+Database
+ ↓
+Store result in cache
+```
+
+Python-style pseudocode:
+
+```python
+data = cache.get(key)
+
+if data:
+    return data
+
+data = database.get(key)
+cache.set(key, data)
+
+return data
+```
+
+---
+
+# 5. Message Queues
+
+Some tasks don't need to happen immediately.
+
+Example:
+
+User uploads:
+
+```text
+10,000 documents
+```
+
+Don't make the HTTP request wait for:
+
+```text
+OCR
+ ↓
+embedding
+ ↓
+chunking
+ ↓
+vector DB
+```
+
+Instead:
+
+```text
+Upload
+ ↓
+Queue
+ ↓
+Worker
+ ↓
+OCR
+ ↓
+Embedding
+ ↓
+Vector DB
+```
+
+Technologies include:
+
+```text
+Kafka
+RabbitMQ
+AWS SQS
+Azure Service Bus
+Google Pub/Sub
+```
+
+---
+
+# 6. At-Most-Once vs At-Least-Once vs Exactly-Once
+
+Very important distributed-systems interview topic.
+
+### At-most-once
+
+Message:
+
+```text
+0 or 1 delivery
+```
+
+Possible:
+
+```text
+message lost
+```
+
+But no duplicate processing.
+
+---
+
+### At-least-once
+
+Message:
+
+```text
+1 or more deliveries
+```
+
+Possible:
+
+```text
+duplicate
+```
+
+But message shouldn't silently disappear.
+
+Therefore workers should often be:
+
+# Idempotent
+
+Example:
+
+```text
+Process payment
+```
+
+If the same request arrives twice:
+
+```text
+Don't charge twice.
+```
+
+Use:
+
+```text
+idempotency_key
+```
+
+---
+
+### Exactly-once
+
+Conceptually:
+
+```text
+processed exactly one time
+```
+
+But distributed systems make true end-to-end exactly-once semantics difficult.
+
+In interviews, don't casually claim:
+
+> "Kafka guarantees exactly once for everything."
+
+Instead discuss the **scope and guarantees** of the specific system and application design.
+
+---
+
+# 7. SLI vs SLO vs SLA
+
+🔥 Extremely important for production engineering interviews.
+
+## SLI
+
+**Service Level Indicator**
+
+Actual measurement.
+
+Example:
+
+```text
+99.2% requests completed successfully
+```
+
+---
+
+## SLO
+
+**Service Level Objective**
+
+Target.
+
+Example:
+
+```text
+99.9% successful requests
+```
+
+---
+
+## SLA
+
+**Service Level Agreement**
+
+Formal commitment between provider and customer.
+
+May include consequences if commitments aren't met.
+
+---
+
+# 🤖 AI-Specific SLOs
+
+For an AI application:
+
+Don't only measure:
+
+```text
+CPU
+RAM
+```
+
+Measure:
+
+### Latency
+
+```text
+TTFT
+TPOT
+Total latency
+```
+
+### Reliability
+
+```text
+error rate
+timeout rate
+availability
+```
+
+### AI quality
+
+```text
+groundedness
+faithfulness
+answer relevance
+tool success rate
+```
+
+### Cost
+
+```text
+cost/request
+tokens/request
+GPU utilization
+```
+
+---
+
+# 🚨 8. Production AI Incident
+
+Imagine:
+
+```text
+9:00 AM
+AI API latency = 500 ms
+
+9:10 AM
+latency = 2 sec
+
+9:20 AM
+latency = 8 sec
+
+9:25 AM
+timeouts begin
+```
+
+Don't randomly restart everything.
+
+Use an incident process.
+
+---
+
+## Step 1 — Detect
+
+Monitoring detects:
+
+```text
+P95 latency > SLO
+```
+
+---
+
+## Step 2 — Triage
+
+Check:
+
+```text
+Application
+ ↓
+Database
+ ↓
+Cache
+ ↓
+Model server
+ ↓
+GPU
+ ↓
+External APIs
+```
+
+---
+
+## Step 3 — Mitigate
+
+Possible actions:
+
+```text
+Enable cache
+Reduce model
+Disable expensive feature
+Increase workers
+Rate limit
+Enable fallback model
+Rollback deployment
+```
+
+---
+
+## Step 4 — Recover
+
+Restore normal operation.
+
+---
+
+## Step 5 — Root Cause Analysis
+
+Ask:
+
+```text
+What failed?
+Why did it fail?
+Why wasn't it detected earlier?
+Why did the failure spread?
+How do we prevent recurrence?
+```
+
+---
+
+# 🏗️ DAY 108 MINI PROJECT
+
+# Production-Grade AI Assistant Reliability Layer
+
+Take your **Farm Marketplace AI Assistant**.
+
+Design:
+
+```text
+                    USERS
+                      │
+                      ▼
+                API Gateway
+                      │
+              ┌───────┴───────┐
+              ▼               ▼
+          Rate Limit        Cache
+                              │
+                              ▼
+                         AI Service
+                              │
+                ┌─────────────┼─────────────┐
+                ▼             ▼             ▼
+             LLM API       Vector DB      Tools
+                │             │             │
+                └─────────────┼─────────────┘
+                              │
+                         Circuit Breaker
+                              │
+                           Queue
+                              │
+                           Workers
+```
+
+Add:
+
+```text
+Redis
+Message Queue
+Circuit Breaker
+Retry with exponential backoff
+Rate limiting
+Fallback model
+Monitoring
+Logging
+Tracing
+SLO alerts
+```
+
+---
+
+# 💻 IMPLEMENTATION TASK
+
+Create:
+
+```text
+ai-reliability/
+│
+├── app.py
+├── cache.py
+├── circuit_breaker.py
+├── queue.py
+├── retry.py
+├── fallback.py
+├── monitoring.py
+└── README.md
+```
+
+Implement at minimum:
+
+### 1. Retry
+
+```text
+attempt 1
+ ↓
+wait 1 sec
+ ↓
+attempt 2
+ ↓
+wait 2 sec
+ ↓
+attempt 3
+```
+
+### 2. Circuit breaker
+
+```text
+CLOSED
+OPEN
+HALF_OPEN
+```
+
+### 3. Cache
+
+```text
+GET
+SET
+TTL
+```
+
+### 4. Fallback
+
+```text
+Primary LLM
+    ↓ failure
+Smaller/backup LLM
+    ↓ failure
+Safe predefined response
+```
+
+---
+
+# 🎤 INTERVIEW QUESTIONS
+
+Answer these **without looking above**.
+
+### DSA
+
+1. What is a state-space graph?
+2. Why can `(node, state)` be necessary?
+3. When would you use a bitmask?
+4. Explain multi-source BFS.
+5. Why is 0–1 BFS faster/simpler than Dijkstra for 0/1 edge weights?
+6. How would you model "shortest path with at most K stops?"
+
+### AI / System Design
+
+7. What problem does a circuit breaker solve?
+8. Explain the three circuit-breaker states.
+9. What is backpressure?
+10. Why are queues useful in AI systems?
+11. At-least-once vs at-most-once?
+12. Why is idempotency important?
+13. SLI vs SLO vs SLA?
+14. What would you monitor for an LLM API?
+15. What would you do if your primary LLM suddenly became unavailable?
+
+---
+
+# 🧠 ACTIVE RECALL CHALLENGE
+
+Close everything and complete this:
+
+### Scenario
+
+You have:
+
+```text
+100,000 users
+10,000 concurrent AI requests
+```
+
+Your LLM service starts returning:
+
+```text
+30% errors
+```
+
+Design the response.
+
+Think through:
+
+```text
+1. Detect
+2. Stop cascading failure
+3. Protect dependencies
+4. Queue requests
+5. Fallback
+6. Cache
+7. Monitor
+8. Recover
+9. Analyze root cause
+```
+
+Then explain your architecture verbally as if you're in a Microsoft interview.
+
+---
+
+# 🏆 DAY 108 CHECKLIST
+
+### DSA
+
+* [ ] Bitmask
+* [ ] State-space graph
+* [ ] Multi-source BFS
+* [ ] 0–1 BFS
+* [ ] Constraint-based shortest path
+* [ ] 5 LeetCode problems
+
+### AI Engineering
+
+* [ ] Circuit breaker
+* [ ] Backpressure
+* [ ] Graceful degradation
+* [ ] Distributed caching
+* [ ] Message queues
+* [ ] Delivery semantics
+* [ ] Idempotency
+* [ ] SLI/SLO/SLA
+* [ ] AI incident response
+
+### Practical
+
+* [ ] Build reliability layer
+* [ ] Push to GitHub
+* [ ] Write architecture in README
+* [ ] Document failure scenarios
+
+---
+
+# 📊 YOUR 150-DAY TRACK
+
+```text
+Day 101  ████████████████████░░░░░░ 67.3%
+Day 108  ██████████████████████░░░░ 72.0%
+Day 110  ██████████████████████░░░░ 73.3%
+Day 125  █████████████████████████░ 83.3%
+Day 150  ███████████████████████████ 100%
+```
+
+You've crossed **72%** of the program.
+
+The remaining 42 days should increasingly focus on **interview-level problem solving, production architecture, system design, AI engineering depth, and integration of everything you've learned** rather than isolated theory.
+
+---
+
+## 🔮 TOMORROW — DAY 109
+
+### DSA
+
+**Advanced Graphs → Minimum Spanning Trees + Advanced Shortest Path Problem Solving**
+
+### AI Engineering
+
+**Production AI Reliability II**
+
+* Distributed tracing
+* Observability architecture
+* Failure isolation
+* Retry storms
+* Timeouts
+* Bulkheads
+* Load shedding
+* AI-specific incident debugging
+* Production reliability architecture
+
+**Day 109 will start from here — no reset.**
