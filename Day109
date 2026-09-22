@@ -1,0 +1,1427 @@
+# 🚀 TODAY'S LEARNING — DAY 109/150
+
+**Progress:** 109 / 150 → **72.7% complete**
+**Remaining:** 41 days
+**Focus:** Advanced DSA + Production AI Reliability II
+**Today's goal:** Move from *“I know the concepts”* → *“I can recognize and design the solution in an interview.”*
+
+---
+
+# 🎯 DAY 109 OBJECTIVES
+
+### 🧠 DSA
+
+Today you'll strengthen:
+
+* Minimum Spanning Tree (MST)
+* Kruskal's Algorithm
+* Prim's Algorithm
+* DSU / Union-Find
+* Advanced shortest-path decision making
+* Graph pattern recognition
+
+### 🤖 AI Engineering
+
+You'll learn how production AI systems survive failures using:
+
+* Distributed tracing
+* Timeouts
+* Retry storms
+* Bulkheads
+* Load shedding
+* Failure isolation
+* Observability
+* AI incident debugging
+
+---
+
+# 🧠 PART 1 — DSA
+
+# 1. Minimum Spanning Tree
+
+Suppose you have:
+
+```text
+       4
+  A -------- B
+  | \        |
+ 2|  \5      |3
+  |    \     |
+  C -------- D
+       1
+```
+
+You want to connect **every node** while minimizing the total edge cost.
+
+That's a:
+
+# Minimum Spanning Tree
+
+An MST must:
+
+1. Include all vertices
+2. Have exactly `V - 1` edges
+3. Contain no cycle
+4. Have minimum possible total weight
+
+---
+
+# 🔥 Real-World Example
+
+Imagine connecting:
+
+```text
+College
+   │
+   ├── Hostel
+   │
+   ├── Library
+   │
+   ├── Admin
+   │
+   └── Labs
+```
+
+Each possible cable has a cost.
+
+You want:
+
+> Connect every building with minimum cable cost.
+
+That's MST.
+
+---
+
+# 2. Kruskal's Algorithm
+
+Kruskal's main idea:
+
+> **Take the cheapest edges first, but never create a cycle.**
+
+### Algorithm
+
+```text
+1. Sort edges by weight
+2. Start with no edges
+3. Take cheapest edge
+4. If it doesn't create a cycle → take it
+5. Continue until V-1 edges
+```
+
+Example:
+
+```text
+Edges:
+
+A-C = 1
+C-D = 2
+B-D = 3
+A-B = 4
+A-D = 5
+```
+
+Take:
+
+```text
+A-C → 1
+C-D → 2
+B-D → 3
+```
+
+Now all 4 nodes are connected.
+
+Total:
+
+```text
+1 + 2 + 3 = 6
+```
+
+---
+
+# 🧩 Where does DSU come in?
+
+We need to quickly answer:
+
+> Are these two nodes already connected?
+
+That's exactly what **Disjoint Set Union** does.
+
+---
+
+# 3. DSU / Union-Find
+
+Initially:
+
+```text
+A
+B
+C
+D
+```
+
+Every node is its own set.
+
+```python
+parent = [0, 1, 2, 3]
+```
+
+If we connect:
+
+```text
+A-B
+```
+
+we get:
+
+```text
+A
+└── B
+```
+
+Then:
+
+```text
+C-D
+```
+
+becomes:
+
+```text
+A-B       C-D
+```
+
+---
+
+# 🔥 Two Important DSU Operations
+
+### Find
+
+Find which component a node belongs to.
+
+```python
+find(x)
+```
+
+### Union
+
+Merge two components.
+
+```python
+union(a, b)
+```
+
+---
+
+# 🚀 Optimized DSU
+
+```python
+class DSU:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.rank = [0] * n
+
+    def find(self, x):
+        if self.parent[x] != x:
+            self.parent[x] = self.find(self.parent[x])
+        return self.parent[x]
+
+    def union(self, a, b):
+        ra = self.find(a)
+        rb = self.find(b)
+
+        if ra == rb:
+            return False
+
+        if self.rank[ra] < self.rank[rb]:
+            ra, rb = rb, ra
+
+        self.parent[rb] = ra
+
+        if self.rank[ra] == self.rank[rb]:
+            self.rank[ra] += 1
+
+        return True
+```
+
+Two optimizations:
+
+### Path Compression
+
+```python
+self.parent[x] = self.find(self.parent[x])
+```
+
+Makes future `find()` operations faster.
+
+### Union by Rank/Size
+
+Attach the smaller tree under the larger tree.
+
+---
+
+# 🧠 Kruskal Implementation
+
+```python
+def kruskal(n, edges):
+    edges.sort(key=lambda x: x[2])
+
+    dsu = DSU(n)
+    total = 0
+    count = 0
+
+    for u, v, weight in edges:
+        if dsu.union(u, v):
+            total += weight
+            count += 1
+
+            if count == n - 1:
+                break
+
+    return total
+```
+
+---
+
+# ⏱️ Complexity
+
+Sorting:
+
+```text
+O(E log E)
+```
+
+DSU operations are almost constant amortized time.
+
+Therefore:
+
+```text
+Time: O(E log E)
+Space: O(V)
+```
+
+---
+
+# 4. Prim's Algorithm
+
+Prim solves the same MST problem differently.
+
+### Kruskal
+
+Thinks:
+
+> Which **edge** should I choose next?
+
+### Prim
+
+Thinks:
+
+> From my current connected component, which **cheapest outgoing edge** should I choose?
+
+---
+
+Example:
+
+```text
+      2
+ A -------- B
+ |          |
+4|          |1
+ |          |
+ C -------- D
+      3
+```
+
+Start at A.
+
+Choose:
+
+```text
+A-B = 2
+```
+
+Now from `{A,B}`:
+
+```text
+B-D = 1
+```
+
+Choose it.
+
+Then:
+
+```text
+D-C = 3
+```
+
+Choose it.
+
+---
+
+# Prim's Algorithm
+
+Usually uses a **min-heap**.
+
+```python
+import heapq
+
+def prim(graph, n):
+    visited = [False] * n
+    heap = [(0, 0)]
+
+    total = 0
+
+    while heap:
+        weight, u = heapq.heappop(heap)
+
+        if visited[u]:
+            continue
+
+        visited[u] = True
+        total += weight
+
+        for v, w in graph[u]:
+            if not visited[v]:
+                heapq.heappush(heap, (w, v))
+
+    return total
+```
+
+---
+
+# ⚔️ Kruskal vs Prim
+
+|                 | Kruskal       | Prim                   |
+| --------------- | ------------- | ---------------------- |
+| Main idea       | Cheapest edge | Cheapest outgoing edge |
+| Main tool       | DSU           | Min-heap               |
+| Starts from     | Edges         | Vertex                 |
+| Sorting         | Yes           | Not necessarily        |
+| Great for       | Edge list     | Adjacency list         |
+| Cycle detection | DSU           | Visited                |
+| MST             | ✅             | ✅                      |
+
+---
+
+# 🚨 INTERVIEW RECOGNITION
+
+If you see:
+
+> Connect all cities with minimum cost
+
+> Minimum cable/network/road cost
+
+> Connect all points
+
+Think:
+
+# **MST**
+
+Then:
+
+```text
+Edge list → Kruskal
+Adjacency list + starting node → Prim
+```
+
+---
+
+# 5. MST vs Shortest Path
+
+🔥 This distinction is extremely important.
+
+Suppose:
+
+```text
+A → B → C
+```
+
+### Shortest Path
+
+Question:
+
+> What is the cheapest way from A to C?
+
+### MST
+
+Question:
+
+> What is the cheapest way to connect ALL nodes?
+
+These are completely different problems.
+
+---
+
+## Example
+
+```text
+        1
+ A -------- B
+ |          |
+10|         |1
+ |          |
+ C -------- D
+        10
+```
+
+Shortest path from A to D:
+
+```text
+A → B → D
+cost = 2
+```
+
+MST might choose:
+
+```text
+A-B = 1
+B-D = 1
+```
+
+and then connect C through A:
+
+```text
+A-C = 10
+```
+
+Total:
+
+```text
+12
+```
+
+The objective is different.
+
+---
+
+# 🧠 MASTER GRAPH DECISION TREE
+
+When you see a graph problem, ask:
+
+### Step 1 — What is the objective?
+
+```text
+Connectivity?
+Shortest path?
+Minimum total connection cost?
+Ordering?
+Cycle?
+Components?
+```
+
+### Step 2 — What are the edge weights?
+
+```text
+No weights → BFS
+0/1 → 0–1 BFS
+Positive → Dijkstra
+Negative → Bellman-Ford
+```
+
+### Step 3 — Is the goal to connect EVERYTHING?
+
+```text
+YES → MST
+```
+
+Then:
+
+```text
+Edge-centric → Kruskal
+Vertex-centric → Prim
+```
+
+---
+
+# 🔥 ADVANCED SHORTEST-PATH PATTERN
+
+Let's combine everything you've learned.
+
+| Problem                        | Algorithm                |
+| ------------------------------ | ------------------------ |
+| Unweighted shortest path       | BFS                      |
+| Multiple sources               | Multi-source BFS         |
+| Edge weights 0/1               | 0–1 BFS                  |
+| Positive weighted graph        | Dijkstra                 |
+| Negative edges                 | Bellman-Ford             |
+| All-pairs shortest path        | Floyd-Warshall           |
+| DAG shortest path              | Topological DP           |
+| Minimum total network cost     | MST                      |
+| Connectivity / cycle detection | DSU                      |
+| Shortest path + extra state    | State-space BFS/Dijkstra |
+| Shortest path + heuristic      | A*                       |
+
+This table should become **automatic recall**.
+
+---
+
+# 🧪 DAY 109 DSA PRACTICE
+
+Do these:
+
+### 🟢
+
+**LeetCode 1584 — Min Cost to Connect All Points**
+
+Primary pattern:
+
+```text
+MST
+```
+
+Try:
+
+1. Kruskal
+2. Prim
+
+---
+
+### 🟡
+
+**LeetCode 684 — Redundant Connection**
+
+Pattern:
+
+```text
+DSU + cycle detection
+```
+
+---
+
+### 🟡
+
+**LeetCode 1319 — Number of Operations to Make Network Connected**
+
+Pattern:
+
+```text
+DSU / connected components
+```
+
+---
+
+### 🔴
+
+**LeetCode 1489 — Find Critical and Pseudo-Critical Edges in Minimum Spanning Tree**
+
+Pattern:
+
+```text
+MST + edge analysis
+```
+
+This is a genuinely advanced MST problem.
+
+---
+
+# 🤖 PART 2 — AI ENGINEERING
+
+# Production AI Reliability II
+
+Yesterday:
+
+```text
+Circuit breaker
+Backpressure
+Caching
+Queues
+Graceful degradation
+SLOs
+```
+
+Today we're going deeper into:
+
+> **How do we actually find the failure?**
+
+---
+
+# 1. Observability
+
+Production system:
+
+```text
+User
+ ↓
+API Gateway
+ ↓
+AI Service
+ ↓
+Retriever
+ ↓
+Vector DB
+ ↓
+LLM
+ ↓
+Tool
+```
+
+User reports:
+
+> "AI is slow."
+
+That's not enough.
+
+You need to determine:
+
+```text
+Which component?
+Why?
+When?
+For which requests?
+```
+
+That's observability.
+
+---
+
+# 2. The Three Pillars
+
+## Logs
+
+Tell you:
+
+> **What happened?**
+
+Example:
+
+```text
+ERROR: Vector DB timeout
+```
+
+---
+
+## Metrics
+
+Tell you:
+
+> **How much / how often?**
+
+Examples:
+
+```text
+P95 latency = 4.2 sec
+Error rate = 8%
+CPU = 75%
+GPU = 91%
+```
+
+---
+
+## Traces
+
+Tell you:
+
+> **Where did the request spend its time?**
+
+Example:
+
+```text
+Request
+│
+├── API Gateway       20ms
+│
+├── Auth              10ms
+│
+├── Retrieval        700ms
+│
+├── Reranking        200ms
+│
+├── LLM             1800ms
+│
+└── Response          30ms
+```
+
+Now you immediately see:
+
+```text
+LLM = main bottleneck
+```
+
+---
+
+# 🔥 Distributed Tracing
+
+A single request may travel through:
+
+```text
+Service A
+ ↓
+Service B
+ ↓
+Service C
+ ↓
+Database
+ ↓
+LLM
+```
+
+A trace gives the entire journey.
+
+Each operation is a **span**.
+
+```text
+Trace
+ ├── Span: API
+ ├── Span: Retrieval
+ ├── Span: Vector DB
+ ├── Span: LLM
+ └── Span: Response
+```
+
+---
+
+# 3. AI-Specific Trace
+
+For an AI agent:
+
+```text
+User Request
+      │
+      ▼
+Planner
+      │
+      ▼
+Tool Selection
+      │
+      ├──── Search
+      │
+      ├──── Database
+      │
+      └──── Weather API
+      │
+      ▼
+LLM
+      │
+      ▼
+Final Response
+```
+
+A trace lets you answer:
+
+> Why did the agent take 8 seconds?
+
+Maybe:
+
+```text
+LLM = 1 sec
+Search = 0.5 sec
+Database = 0.2 sec
+Weather API = 6 sec
+```
+
+Now you know where to investigate.
+
+---
+
+# 4. Timeouts
+
+Never allow an external dependency to wait forever.
+
+Bad:
+
+```python
+response = api.call()
+```
+
+Better:
+
+```python
+response = api.call(timeout=3)
+```
+
+If it exceeds 3 seconds:
+
+```text
+TIMEOUT
+```
+
+Then:
+
+```text
+retry
+fallback
+degrade
+or fail fast
+```
+
+---
+
+# ⚠️ Timeout Without Proper Design
+
+Suppose:
+
+```text
+1000 requests
+```
+
+each waits:
+
+```text
+30 seconds
+```
+
+You can quickly exhaust:
+
+```text
+threads
+connections
+memory
+```
+
+This can cause cascading failures.
+
+---
+
+# 5. Retry Storm
+
+This is a classic production failure.
+
+Suppose the LLM fails.
+
+10,000 requests retry.
+
+```text
+10,000 original requests
+        ↓
+10,000 retries
+        ↓
+LLM gets even more overloaded
+        ↓
+fails again
+        ↓
+10,000 more retries
+```
+
+🔥 Disaster.
+
+---
+
+# Solution
+
+Use:
+
+### Exponential Backoff
+
+```text
+Retry 1 → 1 sec
+Retry 2 → 2 sec
+Retry 3 → 4 sec
+Retry 4 → 8 sec
+```
+
+And:
+
+### Jitter
+
+Add randomness:
+
+```text
+2 sec + random delay
+```
+
+This prevents thousands of clients retrying simultaneously.
+
+---
+
+# 6. Bulkhead Pattern
+
+Imagine a ship divided into compartments.
+
+If one compartment fills with water:
+
+```text
+Compartment A ❌
+Compartment B ✅
+Compartment C ✅
+```
+
+The entire ship doesn't sink.
+
+That's the idea of a **bulkhead**.
+
+---
+
+## AI Example
+
+Suppose your AI platform has:
+
+```text
+Customer Chat
+Document Processing
+Analytics
+Voice AI
+```
+
+Don't let document processing consume:
+
+```text
+100% CPU
+100% workers
+100% queue
+```
+
+while customer chat gets nothing.
+
+Give each workload isolated resources.
+
+```text
+Chat      → Worker Pool A
+Documents → Worker Pool B
+Analytics → Worker Pool C
+Voice     → Worker Pool D
+```
+
+Now one workload can fail without taking everything down.
+
+---
+
+# 7. Load Shedding
+
+Suppose your service can safely process:
+
+```text
+1,000 requests/sec
+```
+
+but receives:
+
+```text
+5,000 requests/sec
+```
+
+You can't process everything.
+
+Instead of allowing total collapse:
+
+```text
+Accept 1,000
+Reject/defer 4,000
+```
+
+This is:
+
+# Load shedding
+
+Possible strategies:
+
+```text
+Rate limiting
+Queue limits
+Reject low-priority requests
+Return cached responses
+Use smaller model
+Disable expensive features
+```
+
+---
+
+# 8. Production AI Failure Architecture
+
+A robust system:
+
+```text
+                     USERS
+                       │
+                       ▼
+                 Load Balancer
+                       │
+                       ▼
+                  API Gateway
+                       │
+               ┌───────┴───────┐
+               │               │
+          Rate Limit        Auth
+               │
+               ▼
+             Cache
+               │
+               ▼
+          AI Service
+               │
+        ┌──────┼──────┐
+        ▼      ▼      ▼
+     Queue   RAG     Tools
+        │      │      │
+        ▼      ▼      ▼
+     Workers Vector  APIs
+              DB
+               │
+               ▼
+          Model Gateway
+           /         \
+       Primary      Fallback
+        LLM           LLM
+```
+
+Around everything:
+
+```text
+Logs
+Metrics
+Traces
+Alerts
+SLOs
+Circuit breakers
+Timeouts
+Retries
+```
+
+---
+
+# 🚨 AI INCIDENT DEBUGGING
+
+Imagine Microsoft-style production interview:
+
+> "Your AI assistant suddenly became 5× slower. How do you investigate?"
+
+Don't say:
+
+> "Increase servers."
+
+Instead:
+
+### Step 1 — Confirm the problem
+
+Check:
+
+```text
+P50
+P95
+P99
+```
+
+Is latency really increasing?
+
+---
+
+### Step 2 — Identify scope
+
+Ask:
+
+```text
+All users?
+Specific region?
+Specific model?
+Specific endpoint?
+Specific request size?
+```
+
+---
+
+### Step 3 — Trace requests
+
+Look at:
+
+```text
+Gateway
+Retrieval
+Database
+LLM
+Tools
+```
+
+---
+
+### Step 4 — Check dependencies
+
+```text
+Vector DB?
+Database?
+External API?
+Model provider?
+Network?
+GPU?
+```
+
+---
+
+### Step 5 — Check recent changes
+
+```text
+Deployment?
+Model version?
+Prompt change?
+Database index?
+Traffic increase?
+Configuration?
+```
+
+---
+
+### Step 6 — Mitigate
+
+Depending on cause:
+
+```text
+Rollback
+Enable cache
+Switch model
+Rate limit
+Disable expensive feature
+Scale workers
+Circuit-break dependency
+```
+
+---
+
+### Step 7 — Prevent recurrence
+
+Add:
+
+```text
+Alert
+Test
+SLO
+Capacity planning
+Runbook
+Regression test
+```
+
+---
+
+# 🏗️ DAY 109 MINI PROJECT
+
+## 🔥 AI Production Observability System
+
+Build a small FastAPI service:
+
+```text
+User
+ ↓
+FastAPI
+ ↓
+AI Service
+ ↓
+Retriever
+ ↓
+LLM
+```
+
+Add:
+
+### Logging
+
+Record:
+
+```text
+request_id
+timestamp
+user_id
+latency
+model
+tokens
+status
+error
+```
+
+### Metrics
+
+Track:
+
+```text
+request count
+error rate
+P50 latency
+P95 latency
+P99 latency
+tokens/request
+cost/request
+```
+
+### Tracing
+
+Represent:
+
+```text
+Request
+ ├── Retrieval
+ ├── Vector DB
+ ├── LLM
+ └── Response
+```
+
+### Failure injection
+
+Intentionally make:
+
+```text
+LLM slow
+Vector DB fail
+External API timeout
+```
+
+Then observe how your reliability mechanisms respond.
+
+---
+
+# 🎤 MICROSOFT-STYLE INTERVIEW QUESTIONS
+
+### DSA
+
+1. What is the difference between MST and shortest path?
+2. Explain Kruskal's algorithm.
+3. Why does Kruskal use DSU?
+4. What is path compression?
+5. What is union by rank?
+6. Kruskal vs Prim?
+7. When would you prefer Prim?
+8. How do you detect a cycle using DSU?
+9. What is the complexity of Kruskal?
+10. What is a critical edge in an MST?
+
+### AI/System Design
+
+11. What are the three pillars of observability?
+12. Logs vs metrics vs traces?
+13. What is a distributed trace?
+14. Why are timeouts important?
+15. What is a retry storm?
+16. How does exponential backoff help?
+17. What is jitter?
+18. Explain the bulkhead pattern.
+19. What is load shedding?
+20. How would you debug a sudden 5× increase in LLM latency?
+
+---
+
+# 🧠 ACTIVE RECALL CHALLENGE
+
+Without looking back, answer this architecture question:
+
+> **Design an AI chatbot that must serve 100,000 users. The primary LLM occasionally becomes slow or unavailable. How would you make the system reliable?**
+
+Your answer should contain at least:
+
+```text
+Load Balancer
+API Gateway
+Rate Limiting
+Cache
+Queue
+Circuit Breaker
+Timeout
+Retry + Backoff
+Fallback Model
+Bulkhead
+Load Shedding
+Logs
+Metrics
+Traces
+SLO
+```
+
+Then explain **why each exists**.
+
+---
+
+# 🔥 TODAY'S INTERVIEW PATTERN CARD
+
+Memorize this:
+
+```text
+GRAPH
+│
+├── Shortest path
+│   ├── BFS
+│   ├── 0–1 BFS
+│   ├── Dijkstra
+│   ├── Bellman-Ford
+│   └── Floyd-Warshall
+│
+├── Connect everything cheaply
+│   └── MST
+│       ├── Kruskal → DSU
+│       └── Prim → Min Heap
+│
+├── Connectivity
+│   └── DSU
+│
+└── Shortest path + extra information
+    └── State-space graph
+```
+
+And for production AI:
+
+```text
+FAILURE
+│
+├── Protect
+│   ├── Timeout
+│   ├── Circuit Breaker
+│   ├── Bulkhead
+│   └── Rate Limit
+│
+├── Control traffic
+│   ├── Backpressure
+│   ├── Queue
+│   └── Load Shedding
+│
+├── Recover
+│   ├── Retry
+│   ├── Backoff
+│   ├── Jitter
+│   └── Fallback
+│
+└── Understand
+    ├── Logs
+    ├── Metrics
+    └── Traces
+```
+
+---
+
+# 📋 DAY 109 CHECKLIST
+
+### DSA
+
+* [ ] MST understood
+* [ ] Kruskal understood
+* [ ] Prim understood
+* [ ] DSU implemented from scratch
+* [ ] Path compression understood
+* [ ] Union by rank understood
+* [ ] MST vs shortest path understood
+* [ ] 4 LeetCode problems attempted
+
+### AI Engineering
+
+* [ ] Observability
+* [ ] Distributed tracing
+* [ ] Timeouts
+* [ ] Retry storms
+* [ ] Exponential backoff
+* [ ] Jitter
+* [ ] Bulkheads
+* [ ] Load shedding
+* [ ] Incident debugging
+* [ ] Production architecture
+
+### GitHub
+
+* [ ] Create `Microsoft-Day-109`
+* [ ] Upload DSU + MST implementations
+* [ ] Upload AI reliability/observability project
+* [ ] Add architecture diagram
+* [ ] Add README with failure scenarios
+
+---
+
+# 📈 YOUR PROGRESS
+
+```text
+107  █████████████████████░░░░░░░ 71.3%
+108  ██████████████████████░░░░░░ 72.0%
+109  ██████████████████████░░░░░░ 72.7%
+110  ██████████████████████░░░░░░ 73.3%
+125  █████████████████████████░░░ 83.3%
+150  █████████████████████████████ 100%
+```
+
+## 🎯 Next milestone: DAY 110
+
+At Day 110, you'll officially cross **73% of the 150-day program**.
+
+### 🔮 DAY 110 PREVIEW
+
+**DSA:** Advanced MST + graph optimization + critical/pseudo-critical edges + advanced graph interview problems.
+
+**AI Engineering:** **Production AI Security** — prompt injection, tool abuse, data leakage, RAG poisoning, authorization, sandboxing, secrets protection, and secure AI-agent architecture.
