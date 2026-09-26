@@ -1,0 +1,1570 @@
+# 🚀 TODAY'S LEARNING — DAY 113/150
+
+**Progress:** 113 / 150 → **75.3% complete** 🔥
+**Remaining:** **37 days**
+**Milestone:** 🏆 **75%+ of the program completed**
+
+Today we connect two important areas:
+
+> 🧠 **DSA: Advanced DAG DP + Graph Optimization**
+> 🔐 **AI Engineering: Privacy-Preserving & Secure RAG**
+
+The goal today is not just memorizing algorithms. You should be able to **recognize the pattern from the problem statement and explain your architecture in an interview.**
+
+---
+
+# 🎯 DAY 113 OBJECTIVES
+
+### 🧠 DSA
+
+You'll learn:
+
+* DAG shortest path
+* DAG longest path
+* Counting paths
+* DP on topological order
+* Weighted DAG problems
+* Path reconstruction
+* Graph DP pattern recognition
+* How SCC → DAG → DP connects together
+
+### 🤖 AI Engineering
+
+You'll learn:
+
+* AI data privacy
+* Data minimization
+* PII/PHI
+* Encryption
+* Privacy-preserving RAG
+* Data retention
+* Tenant isolation
+* Auditability
+* Secure enterprise AI architecture
+
+---
+
+# 🧠 PART 1 — DAG DP
+
+Yesterday we learned:
+
+```text
+Directed Graph
+      ↓
+SCC
+      ↓
+Compress SCCs
+      ↓
+DAG
+      ↓
+Topological Sort
+      ↓
+DP
+```
+
+Today we're going deeper into the **DP part**.
+
+---
+
+# 1. Why DAGs Are Perfect for DP
+
+Consider:
+
+```text
+A → B → D
+ \      ↑
+  → C ──┘
+```
+
+There are no cycles.
+
+Therefore, once we process:
+
+```text
+A
+```
+
+we can safely update:
+
+```text
+B
+C
+```
+
+and later:
+
+```text
+D
+```
+
+This gives us a natural dependency order.
+
+That's exactly what DP needs.
+
+---
+
+# 2. Topological Order
+
+A topological ordering places every node before its outgoing neighbors.
+
+For:
+
+```text
+A → B
+A → C
+B → D
+C → D
+```
+
+one valid ordering is:
+
+```text
+A → B → C → D
+```
+
+Another valid ordering could be:
+
+```text
+A → C → B → D
+```
+
+Both are correct.
+
+---
+
+# 🧠 Key Property
+
+For every edge:
+
+```text
+u → v
+```
+
+we guarantee:
+
+```text
+u appears before v
+```
+
+in the topological ordering.
+
+---
+
+# 3. Shortest Path in a DAG
+
+This is an important interview pattern.
+
+Suppose:
+
+```text
+A --2--> B
+|        |
+5        3
+|        |
+↓        ↓
+C --1--> D
+```
+
+We want shortest distance from `A`.
+
+Initialize:
+
+```python
+dist = [inf] * n
+dist[start] = 0
+```
+
+Then process nodes in topological order.
+
+For each edge:
+
+```text
+u → v
+```
+
+with weight `w`:
+
+```python
+dist[v] = min(dist[v], dist[u] + w)
+```
+
+---
+
+# 💻 Code
+
+```python
+def dag_shortest_path(graph, topo, start):
+    n = len(graph)
+    dist = [float('inf')] * n
+
+    dist[start] = 0
+
+    for u in topo:
+        if dist[u] == float('inf'):
+            continue
+
+        for v, w in graph[u]:
+            dist[v] = min(
+                dist[v],
+                dist[u] + w
+            )
+
+    return dist
+```
+
+---
+
+# 🔥 Why Not Dijkstra?
+
+Excellent interview question.
+
+Dijkstra is designed for:
+
+```text
+positive weighted graphs
+```
+
+But DAG shortest path can work with:
+
+```text
+negative edge weights
+```
+
+as long as the graph remains acyclic.
+
+Example:
+
+```text
+A → B (-5)
+```
+
+No negative cycle can exist in a DAG.
+
+So:
+
+```text
+DAG + weights
+→ Topological DP
+```
+
+is often the natural solution.
+
+---
+
+# 4. Complexity
+
+Topological sort:
+
+```text
+O(V + E)
+```
+
+DP traversal:
+
+```text
+O(V + E)
+```
+
+Total:
+
+# `O(V + E)`
+
+That's excellent.
+
+---
+
+# 🧠 Pattern Recognition
+
+If the problem says:
+
+> Directed graph
+
+and:
+
+> There are no cycles
+
+and:
+
+> Find shortest/longest path
+
+think:
+
+# **Topological DP**
+
+---
+
+# 5. Longest Path in a DAG
+
+Now change:
+
+```python
+min()
+```
+
+to:
+
+```python
+max()
+```
+
+Instead of:
+
+```python
+dist[v] = min(dist[v], dist[u] + w)
+```
+
+we use:
+
+```python
+dist[v] = max(dist[v], dist[u] + w)
+```
+
+---
+
+# 💻 Code
+
+```python
+def dag_longest_path(graph, topo, start):
+    n = len(graph)
+    dist = [float('-inf')] * n
+
+    dist[start] = 0
+
+    for u in topo:
+        if dist[u] == float('-inf'):
+            continue
+
+        for v, w in graph[u]:
+            dist[v] = max(
+                dist[v],
+                dist[u] + w
+            )
+
+    return dist
+```
+
+---
+
+# 🔥 Important Interview Concept
+
+Longest path in a **general graph** is difficult.
+
+But longest path in a:
+
+```text
+DAG
+```
+
+can be solved efficiently with:
+
+```text
+Topological ordering + DP
+```
+
+This is a classic example of how **graph structure changes algorithm complexity**.
+
+---
+
+# 6. Counting Paths
+
+Suppose:
+
+```text
+      B
+     / \
+A →     → D
+     \ /
+      C
+```
+
+There are:
+
+```text
+A → B → D
+A → C → D
+```
+
+So:
+
+```text
+ways[D] = 2
+```
+
+Initialize:
+
+```python
+ways[start] = 1
+```
+
+Then:
+
+```python
+ways[v] += ways[u]
+```
+
+for every edge.
+
+---
+
+# 💻 Code
+
+```python
+def count_paths(graph, topo, start):
+    ways = [0] * len(graph)
+    ways[start] = 1
+
+    for u in topo:
+        for v in graph[u]:
+            ways[v] += ways[u]
+
+    return ways
+```
+
+---
+
+# 🧠 Why `ways[start] = 1`?
+
+Because there is exactly **one way to be at the starting point**:
+
+```text
+Start → Start
+```
+
+Conceptually:
+
+```text
+1 empty path
+```
+
+from which all other paths originate.
+
+---
+
+# 7. Path Reconstruction
+
+Sometimes the interviewer asks:
+
+> Don't just give me the shortest distance. Give me the actual path.
+
+Suppose:
+
+```text
+A → B → D
+```
+
+is optimal.
+
+We can store:
+
+```python
+parent[v] = u
+```
+
+when updating the best distance.
+
+Example:
+
+```python
+if dist[u] + w < dist[v]:
+    dist[v] = dist[u] + w
+    parent[v] = u
+```
+
+Then reconstruct backwards:
+
+```python
+path = []
+
+cur = target
+
+while cur != -1:
+    path.append(cur)
+    cur = parent[cur]
+
+path.reverse()
+```
+
+---
+
+# 🔥 This Is a General DP Trick
+
+Whenever you need:
+
+```text
+Best value
++
+Actual choices
+```
+
+store:
+
+```text
+parent / choice
+```
+
+alongside your DP array.
+
+This appears in:
+
+* Shortest path
+* Knapsack
+* LCS
+* LIS
+* DAG DP
+
+---
+
+# 8. DAG DP Master Template
+
+Remember this structure:
+
+```python
+dp[start] = initial_value
+
+for u in topological_order:
+
+    for v, weight in graph[u]:
+
+        dp[v] = transition(
+            dp[v],
+            dp[u],
+            weight
+        )
+```
+
+The only thing that changes is the transition.
+
+---
+
+# 🧠 DAG DP TRANSITIONS
+
+### Shortest
+
+```python
+dp[v] = min(dp[v], dp[u] + w)
+```
+
+### Longest
+
+```python
+dp[v] = max(dp[v], dp[u] + w)
+```
+
+### Count paths
+
+```python
+dp[v] += dp[u]
+```
+
+### Boolean reachability
+
+```python
+dp[v] |= dp[u]
+```
+
+This is the important pattern.
+
+---
+
+# 9. Graph DP Recognition
+
+When you see:
+
+```text
+Directed
++
+No cycles
++
+Optimization/counting
+```
+
+immediately think:
+
+```text
+DAG
+ ↓
+Topological Sort
+ ↓
+DP
+```
+
+---
+
+# 🧠 COMPLETE GRAPH DECISION SYSTEM
+
+```text
+GRAPH
+ │
+ ├── Unweighted shortest path
+ │       ↓
+ │      BFS
+ │
+ ├── 0/1 weighted
+ │       ↓
+ │    0–1 BFS
+ │
+ ├── Positive weighted
+ │       ↓
+ │    Dijkstra
+ │
+ ├── Negative weighted
+ │       ↓
+ │  Bellman-Ford
+ │
+ ├── Directed + acyclic
+ │       ↓
+ │   Topological DP
+ │
+ ├── All pairs
+ │       ↓
+ │ Floyd-Warshall
+ │
+ ├── Minimum connection cost
+ │       ↓
+ │      MST
+ │
+ └── Directed + cycles + mutual reachability
+         ↓
+        SCC
+         ↓
+      Condense
+         ↓
+        DAG
+         ↓
+         DP
+```
+
+🔥 This is the kind of mental framework you want during coding rounds.
+
+---
+
+# 🧪 DAY 113 DSA PRACTICE
+
+### 🟢 1. Course Schedule
+
+Pattern:
+
+```text
+Topological Sort
+```
+
+### 🟢 2. Course Schedule II
+
+Pattern:
+
+```text
+Topological Ordering
+```
+
+### 🟡 3. Longest Path in DAG
+
+Implement from scratch.
+
+### 🟡 4. Count Paths in DAG
+
+Implement from scratch.
+
+### 🔴 5. Build Your Own SCC → DAG → DP
+
+Use:
+
+```text
+SCC1 → SCC2 → SCC4
+   \       ↑
+    → SCC3 ┘
+```
+
+Calculate:
+
+```text
+Number of paths from SCC1 to SCC4
+```
+
+Expected:
+
+```text
+2
+```
+
+---
+
+# 🔐 PART 2 — AI PRIVACY & SECURE RAG
+
+Now let's move from:
+
+> **Security**
+
+to:
+
+> **Privacy**
+
+These aren't exactly the same thing.
+
+---
+
+# 1. Security vs Privacy
+
+### Security
+
+Protects data from:
+
+```text
+Unauthorized access
+Attacks
+Modification
+Theft
+```
+
+### Privacy
+
+Controls:
+
+```text
+What data is collected
+Why it is collected
+Who can use it
+How long it is retained
+Where it goes
+```
+
+---
+
+# 🧠 Simple Example
+
+Suppose your AI assistant collects:
+
+```text
+Name
+Phone
+Location
+Purchase history
+```
+
+Security asks:
+
+> Can an attacker access this?
+
+Privacy asks:
+
+> Did we even need to collect all this data?
+
+---
+
+# 2. Data Minimization
+
+One of the most important privacy principles:
+
+> **Collect only the data required for the task.**
+
+Suppose an AI assistant needs:
+
+```text
+Crop type
+Farm location
+Weather
+```
+
+It probably doesn't need:
+
+```text
+Bank password
+Aadhaar number
+Unrelated personal messages
+```
+
+So don't collect them.
+
+---
+
+# 3. AI Data Flow
+
+Think about:
+
+```text
+User
+ ↓
+Application
+ ↓
+RAG
+ ↓
+LLM
+ ↓
+Output
+```
+
+At every stage ask:
+
+```text
+What data enters?
+Who sees it?
+Where is it stored?
+How long is it stored?
+Can it leave the system?
+```
+
+---
+
+# 4. PII
+
+PII = Personally Identifiable Information.
+
+Examples:
+
+```text
+Name
+Email
+Phone
+Address
+Government ID
+Bank details
+```
+
+In AI systems, PII can appear in:
+
+```text
+Prompts
+Documents
+Vector embeddings
+Logs
+Chat history
+Tool results
+Model outputs
+```
+
+---
+
+# 🚨 Common Mistake
+
+Developer logs:
+
+```python
+print(user_prompt)
+```
+
+But user prompt contains:
+
+```text
+"My phone number is 9876543210..."
+```
+
+Now you've accidentally put PII into application logs.
+
+Therefore:
+
+# Logs are also sensitive data surfaces.
+
+---
+
+# 5. PII Redaction
+
+Before sending information to an LLM:
+
+```text
+Raw document
+     ↓
+PII detector
+     ↓
+Redaction
+     ↓
+LLM
+```
+
+Example:
+
+```text
+Original:
+
+Contact John at john@example.com
+```
+
+Could become:
+
+```text
+Contact [PERSON] at [EMAIL]
+```
+
+if the actual identity isn't needed.
+
+---
+
+# 6. Data Minimization in RAG
+
+Suppose the user asks:
+
+> "What is the price of wheat?"
+
+Your retrieval system shouldn't send:
+
+```text
+Entire customer database
++
+farmer bank details
++
+private contracts
++
+employee records
+```
+
+to the LLM.
+
+It should retrieve:
+
+```text
+Relevant wheat price documents
+```
+
+This improves:
+
+```text
+Security
+Privacy
+Latency
+Cost
+Accuracy
+```
+
+🔥 One good architectural decision can improve several dimensions at once.
+
+---
+
+# 7. Encryption
+
+Two important concepts:
+
+### Encryption in transit
+
+Data moving between:
+
+```text
+Client → Server
+```
+
+should be protected using secure transport such as TLS.
+
+### Encryption at rest
+
+Data stored in:
+
+```text
+Database
+Object storage
+Backups
+```
+
+should be encrypted.
+
+---
+
+# 🧠 Simple Model
+
+```text
+USER
+ │
+ │ encrypted
+ ▼
+API
+ │
+ │ encrypted
+ ▼
+Database
+```
+
+---
+
+# 8. Vector Database Privacy
+
+This is particularly important.
+
+Your vector database contains embeddings generated from documents.
+
+Don't assume:
+
+> "It's just vectors, so they're harmless."
+
+Treat embeddings and associated metadata as potentially sensitive because they can represent information derived from private data.
+
+Therefore use:
+
+```text
+Authentication
+Authorization
+Tenant isolation
+Encryption
+Access controls
+Audit logs
+```
+
+---
+
+# 9. Multi-Tenant Vector DB
+
+Suppose:
+
+```text
+Tenant A
+ ├── docs
+ └── embeddings
+
+Tenant B
+ ├── docs
+ └── embeddings
+```
+
+Every vector record should have appropriate metadata:
+
+```python
+{
+    "tenant_id": "A",
+    "document_id": "123",
+    "classification": "private"
+}
+```
+
+Then retrieval must enforce:
+
+```text
+tenant_id == current_user.tenant_id
+```
+
+---
+
+# 🔥 Critical Design Principle
+
+Don't rely on the LLM to decide:
+
+> "Is this document allowed?"
+
+The retrieval layer should already enforce authorization.
+
+```text
+Authorization
+      ↓
+Retrieval
+      ↓
+LLM
+```
+
+not:
+
+```text
+Retrieval
+      ↓
+LLM
+      ↓
+"Please decide whether this is allowed."
+```
+
+---
+
+# 10. Data Retention
+
+Ask:
+
+> How long should we keep user data?
+
+Maybe:
+
+```text
+Chat logs → 30 days
+Audit logs → longer
+Temporary files → minutes/hours
+Raw uploads → defined retention period
+```
+
+The exact period depends on the application's requirements and applicable policies.
+
+The important engineering concept is:
+
+# Don't retain sensitive data forever by default.
+
+---
+
+# 11. Delete Means Delete
+
+Suppose a user requests deletion.
+
+Your architecture needs to consider:
+
+```text
+Primary database
+Vector database
+Object storage
+Cache
+Backups
+Logs
+Conversation history
+Derived data
+```
+
+Deleting only:
+
+```text
+database row
+```
+
+may not remove every copy.
+
+This is why data lifecycle design matters.
+
+---
+
+# 12. Auditability
+
+For sensitive AI operations, log:
+
+```text
+Who?
+What?
+When?
+Which resource?
+What action?
+Allowed/denied?
+Why?
+```
+
+Example:
+
+```json
+{
+  "user_id": "U123",
+  "action": "document_read",
+  "document_id": "D456",
+  "result": "DENIED",
+  "timestamp": "2026-09-26T09:00:00"
+}
+```
+
+Don't log unnecessary sensitive content itself.
+
+Log the **event**, not the entire secret payload.
+
+---
+
+# 13. Privacy-Preserving RAG
+
+A strong enterprise architecture:
+
+```text
+                         USER
+                           │
+                           ▼
+                    Authentication
+                           │
+                           ▼
+                    Authorization
+                           │
+                           ▼
+                     Query Filter
+                           │
+                           ▼
+                  Tenant / ACL Filter
+                           │
+                           ▼
+                    Vector Search
+                           │
+                           ▼
+                  Relevant Documents
+                           │
+                           ▼
+                    PII Detection
+                           │
+                           ▼
+                    Data Minimization
+                           │
+                           ▼
+                         LLM
+                           │
+                           ▼
+                    Output Filtering
+                           │
+                           ▼
+                         USER
+```
+
+Supporting services:
+
+```text
+Encryption
+Audit Logs
+DLP
+Monitoring
+Retention Policies
+```
+
+---
+
+# 14. Privacy + Cost + Performance
+
+Here's an interesting engineering connection.
+
+Suppose you retrieve:
+
+```text
+50 documents
+```
+
+when you only need:
+
+```text
+5
+```
+
+You're causing:
+
+```text
+More tokens
+More cost
+More latency
+More irrelevant information
+More privacy exposure
+```
+
+Therefore:
+
+# Good retrieval is simultaneously a security, privacy, quality, latency and cost optimization.
+
+This is an excellent interview observation.
+
+---
+
+# 🏗️ DAY 113 MINI PROJECT
+
+# 🔐 Privacy-Preserving Farm Marketplace RAG
+
+Upgrade your previous project.
+
+Architecture:
+
+```text
+User
+ │
+ ▼
+Authentication
+ │
+ ▼
+Authorization
+ │
+ ▼
+Tenant Detection
+ │
+ ▼
+ACL Filter
+ │
+ ▼
+Vector Search
+ │
+ ▼
+Top-K Relevant Documents
+ │
+ ▼
+PII Detection
+ │
+ ▼
+Data Minimization
+ │
+ ▼
+LLM
+ │
+ ▼
+DLP / Output Filter
+ │
+ ▼
+Audit Log
+ │
+ ▼
+Response
+```
+
+---
+
+# 💻 PROJECT TASKS
+
+Implement these five components:
+
+### 1. Tenant Isolation
+
+```python
+if doc["tenant_id"] != user["tenant_id"]:
+    continue
+```
+
+### 2. Role Filtering
+
+```python
+if user["role"] not in doc["allowed_roles"]:
+    continue
+```
+
+### 3. PII Redaction
+
+Create a function:
+
+```python
+def redact_pii(text):
+    ...
+```
+
+Detect at least:
+
+```text
+Email
+Phone number
+```
+
+### 4. Audit Logging
+
+Record:
+
+```text
+user
+document
+action
+allow/deny
+timestamp
+```
+
+### 5. Data Minimization
+
+Don't send the entire document collection to the LLM.
+
+Use only:
+
+```text
+Top-K relevant authorized chunks
+```
+
+---
+
+# 🎤 MICROSOFT-STYLE INTERVIEW QUESTIONS
+
+## DSA
+
+1. Why is DAG DP `O(V+E)`?
+2. Why can DAG shortest path handle negative edges?
+3. Why is longest path difficult in general graphs?
+4. How does topological ordering enable DP?
+5. How do you count paths in a DAG?
+6. How do you reconstruct the actual path?
+7. How does SCC compression create a DAG?
+8. Why can't the SCC condensation graph contain a cycle?
+
+---
+
+## AI Engineering
+
+9. Security vs privacy?
+10. What is data minimization?
+11. Where can PII appear in an AI application?
+12. Why should logs be treated as sensitive?
+13. How would you secure a multi-tenant vector database?
+14. Encryption at rest vs in transit?
+15. What is data retention?
+16. What is privacy-preserving RAG?
+17. Why should authorization happen before retrieval?
+18. How can better retrieval improve both privacy and cost?
+
+---
+
+# 🧠 ACTIVE RECALL CHALLENGE
+
+Imagine Microsoft asks:
+
+> **"Design a RAG system for 10,000 enterprise employees where every employee can only access documents they're authorized to see."**
+
+Your answer should look like:
+
+```text
+                    Employee
+                        │
+                        ▼
+                Authentication
+                        │
+                        ▼
+                 Authorization
+                        │
+                        ▼
+                  Tenant / ACL
+                        │
+                        ▼
+                 Query Filtering
+                        │
+                        ▼
+                  Vector Search
+                        │
+                        ▼
+             Authorized Top-K Docs
+                        │
+                        ▼
+                 PII / DLP Check
+                        │
+                        ▼
+                       LLM
+                        │
+                        ▼
+                 Output Validation
+                        │
+                        ▼
+                    Employee
+```
+
+Then explain:
+
+> **Why can't we simply retrieve the top 10 documents and ask the LLM to hide unauthorized ones?**
+
+Because authorization should be enforced **before sensitive information reaches the model or downstream processing path**.
+
+---
+
+# 🔥 DAY 113 MASTER REVISION
+
+## DAG DP
+
+```text
+DAG
+ │
+ ├── Topological Sort
+ │
+ ├── Shortest Path
+ │      └── min()
+ │
+ ├── Longest Path
+ │      └── max()
+ │
+ ├── Count Paths
+ │      └── +=
+ │
+ └── Path Reconstruction
+        └── parent[]
+```
+
+## SCC Connection
+
+```text
+Directed Graph
+      ↓
+SCC
+      ↓
+Compress
+      ↓
+DAG
+      ↓
+Topological Sort
+      ↓
+DP
+```
+
+## Privacy-Preserving RAG
+
+```text
+Identity
+   ↓
+Authorization
+   ↓
+Tenant/ACL
+   ↓
+Retrieval
+   ↓
+Minimize Data
+   ↓
+PII/DLP
+   ↓
+LLM
+   ↓
+Output Filter
+   ↓
+Audit
+```
+
+---
+
+# 📋 DAY 113 CHECKLIST
+
+### 🧠 DSA
+
+* [ ] DAG shortest path
+* [ ] DAG longest path
+* [ ] Path counting
+* [ ] Path reconstruction
+* [ ] Topological DP
+* [ ] SCC → DAG → DP
+* [ ] Course Schedule
+* [ ] Course Schedule II
+* [ ] Implement DAG DP from scratch
+
+### 🤖 AI
+
+* [ ] Security vs privacy
+* [ ] Data minimization
+* [ ] PII
+* [ ] DLP
+* [ ] Encryption
+* [ ] Vector DB privacy
+* [ ] Tenant isolation
+* [ ] Data retention
+* [ ] Auditability
+* [ ] Privacy-preserving RAG
+
+### 💻 PROJECT
+
+* [ ] Tenant filtering
+* [ ] RBAC/ACL
+* [ ] PII redaction
+* [ ] Audit logging
+* [ ] Top-K retrieval
+* [ ] DLP/output filtering
+* [ ] Architecture diagram
+* [ ] GitHub README
+
+---
+
+# 📈 150-DAY PROGRESS
+
+```text
+Day 101  ████████████████████░░░░░░░ 67.3%
+Day 108  ██████████████████████░░░░░ 72.0%
+Day 109  ██████████████████████░░░░░ 72.7%
+Day 110  ██████████████████████░░░░░ 73.3%
+Day 111  ██████████████████████░░░░░ 74.0%
+Day 112  ███████████████████████░░░░ 74.7%
+Day 113  ███████████████████████░░░░ 75.3% 🔥
+Day 125  █████████████████████████░░ 83.3%
+Day 150  ███████████████████████████ 100%
+```
+
+# 🏆 113 DAYS COMPLETE — 37 DAYS LEFT
+
+You've crossed the **75% mark**.
+
+The remaining section is where we'll increasingly combine your knowledge rather than teaching isolated topics:
+
+**DSA patterns + AI engineering + security + system design + projects + interview simulation.**
+
+---
+
+# 🔮 DAY 114 PREVIEW
+
+### 🧠 DSA
+
+**Advanced Graph DP + State Compression**
+
+* Bitmask DP
+* Graph + DP combinations
+* State compression
+* Shortest path with state
+* Advanced graph interview problems
+
+### 🤖 AI Engineering
+
+**Enterprise AI Architecture**
+
+* AI platform architecture
+* Model gateway
+* RAG service
+* Vector DB
+* Feature/data layer
+* Guardrails
+* Observability
+* Security
+* Cost control
+* Multi-model routing
+* End-to-end enterprise AI system design
