@@ -1,0 +1,1620 @@
+# 🚀 TODAY'S LEARNING — DAY 114/150
+
+**Progress:** 114 / 150 → **76% complete** 🔥
+**Remaining:** **36 days**
+**Milestone:** 75%+ ✅
+
+Today we move into a very important combination:
+
+> 🧠 **DSA: Bitmask DP + State Compression**
+> 🤖 **AI Engineering: Enterprise AI Architecture**
+
+This is a major step toward your goal of becoming someone who can **solve difficult coding problems AND design real production AI systems**.
+
+---
+
+# 🎯 DAY 114 OBJECTIVES
+
+### 🧠 DSA
+
+You'll learn:
+
+* Bitmask DP
+* State compression
+* Graph + DP
+* DP over subsets
+* Traveling Salesman Problem intuition
+* Shortest path + state
+* How to identify state-compression problems
+
+### 🤖 AI Engineering
+
+You'll learn:
+
+* Enterprise AI architecture
+* Model gateway
+* Multi-model routing
+* RAG service
+* Vector database
+* AI data layer
+* Guardrails
+* Observability
+* Cost control
+* Security boundaries
+* End-to-end architecture
+
+---
+
+# 🧠 PART 1 — BITMASK DP
+
+You've already learned bitmasks for graph states.
+
+Today we're going deeper.
+
+---
+
+# 1. What Problem Does Bitmask DP Solve?
+
+Imagine:
+
+> You have 4 cities and need to visit every city exactly once.
+
+A normal DP state might be:
+
+```text
+current_city
+```
+
+But that's insufficient.
+
+Why?
+
+Because these are different situations:
+
+```text
+At A
+Visited A,B
+
+At A
+Visited A,C
+```
+
+Same current city.
+
+Different history.
+
+Therefore the state needs:
+
+```text
+(current_city, visited_cities)
+```
+
+We can represent:
+
+```text
+visited_cities
+```
+
+using a bitmask.
+
+---
+
+# 2. Bitmask Representation
+
+Suppose:
+
+```text
+A B C D
+0 1 2 3
+```
+
+Then:
+
+```text
+0000 → none
+0001 → A
+0011 → A,B
+0101 → A,C
+1111 → A,B,C,D
+```
+
+If:
+
+```python
+mask = 0b0101
+```
+
+then:
+
+```text
+A = visited
+B = not visited
+C = visited
+D = not visited
+```
+
+---
+
+# 3. Checking a Bit
+
+To check whether city `i` is visited:
+
+```python
+if mask & (1 << i):
+    ...
+```
+
+Example:
+
+```python
+mask = 5
+```
+
+Binary:
+
+```text
+0101
+```
+
+Check city `2`:
+
+```python
+mask & (1 << 2)
+```
+
+Since:
+
+```text
+0101
+0100
+----
+0100
+```
+
+it's visited.
+
+---
+
+# 4. Adding a City
+
+To mark city `i` as visited:
+
+```python
+mask |= (1 << i)
+```
+
+Example:
+
+```text
+0101
+```
+
+Add city B:
+
+```text
+0101
+0010
+----
+0111
+```
+
+Now:
+
+```text
+A,B,C
+```
+
+are visited.
+
+---
+
+# 🧠 Recognition Trick
+
+When you see:
+
+> Visit all items
+
+> Choose a subset
+
+> Visit each city
+
+> Use each object once
+
+> Which items have already been selected?
+
+Think:
+
+# **Bitmask DP**
+
+---
+
+# 5. State Compression
+
+Suppose there are:
+
+```text
+n = 20
+```
+
+items.
+
+There are:
+
+```text
+2^20
+```
+
+possible subsets.
+
+That's about:
+
+```text
+1,048,576
+```
+
+which is large but manageable for many DP problems.
+
+Instead of storing a complicated set:
+
+```python
+visited = {A, C, D}
+```
+
+we store:
+
+```python
+mask = 1101
+```
+
+This makes state representation compact.
+
+---
+
+# 6. DP State
+
+A common bitmask DP state is:
+
+```text
+dp[mask][i]
+```
+
+Meaning:
+
+> Minimum cost to visit exactly the cities represented by `mask` and finish at city `i`.
+
+This is extremely powerful.
+
+---
+
+# 7. Transition
+
+Suppose we're currently at:
+
+```text
+i
+```
+
+and want to move to:
+
+```text
+j
+```
+
+If `j` hasn't been visited:
+
+```python
+if not (mask & (1 << j)):
+```
+
+New mask:
+
+```python
+new_mask = mask | (1 << j)
+```
+
+Then:
+
+```python
+dp[new_mask][j] = min(
+    dp[new_mask][j],
+    dp[mask][i] + cost[i][j]
+)
+```
+
+---
+
+# 🔥 This Is the Heart of TSP DP
+
+Traveling Salesman Problem:
+
+> Visit every city exactly once and minimize total travel cost.
+
+State:
+
+```text
+dp[mask][i]
+```
+
+Transition:
+
+```text
+dp[new_mask][j]
+```
+
+---
+
+# 8. TSP DP Structure
+
+```python
+n = len(cost)
+
+INF = float('inf')
+
+dp = [[INF] * n for _ in range(1 << n)]
+
+dp[1][0] = 0
+```
+
+Why:
+
+```text
+1 = 0001
+```
+
+means:
+
+```text
+City 0 has been visited.
+```
+
+Then:
+
+```python
+for mask in range(1 << n):
+
+    for i in range(n):
+
+        if dp[mask][i] == INF:
+            continue
+
+        for j in range(n):
+
+            if mask & (1 << j):
+                continue
+
+            new_mask = mask | (1 << j)
+
+            dp[new_mask][j] = min(
+                dp[new_mask][j],
+                dp[mask][i] + cost[i][j]
+            )
+```
+
+Final:
+
+```python
+answer = min(dp[(1 << n) - 1][i] for i in range(n))
+```
+
+If returning to the starting city:
+
+```python
+answer = min(
+    dp[(1 << n) - 1][i] + cost[i][0]
+    for i in range(n)
+)
+```
+
+---
+
+# ⏱️ Complexity
+
+Number of masks:
+
+```text
+2^n
+```
+
+For every mask:
+
+```text
+n
+```
+
+current cities.
+
+For each city:
+
+```text
+n
+```
+
+possible next cities.
+
+Therefore:
+
+# `O(2^n × n²)`
+
+Space:
+
+# `O(2^n × n)`
+
+---
+
+# 🚨 Important
+
+Bitmask DP is **not** designed for:
+
+```text
+n = 1000
+```
+
+because:
+
+```text
+2^1000
+```
+
+is enormous.
+
+It's useful when:
+
+```text
+n is relatively small
+```
+
+but the number of subsets matters.
+
+---
+
+# 9. Graph + Bitmask DP
+
+Now combine:
+
+```text
+Graph
++
+Bitmask
++
+DP
+```
+
+Example:
+
+> Find the shortest path that visits every node.
+
+State:
+
+```text
+(node, mask)
+```
+
+This is exactly the type of problem you saw earlier.
+
+---
+
+# 🔥 LeetCode 847
+
+### Shortest Path Visiting All Nodes
+
+The state is:
+
+```text
+(node, mask)
+```
+
+BFS works because every edge has equal cost.
+
+This is a great example of:
+
+# **State Compression + Graph Search**
+
+---
+
+# 10. BFS vs Bitmask DP
+
+Don't confuse them.
+
+### Unweighted graph:
+
+```text
+(node, mask)
+↓
+BFS
+```
+
+### Weighted graph:
+
+```text
+(node, mask)
+↓
+Dijkstra
+```
+
+### Subset optimization:
+
+```text
+(mask, last)
+↓
+Bitmask DP
+```
+
+---
+
+# 🧠 MASTER STATE QUESTION
+
+Whenever you see an advanced problem, ask:
+
+> **What information determines my future decisions?**
+
+If the answer is:
+
+```text
+Which objects have been visited?
+```
+
+then:
+
+```text
+Bitmask
+```
+
+If:
+
+```text
+Current position + special resource
+```
+
+then:
+
+```text
+State-space graph
+```
+
+If:
+
+```text
+Subset + current position
+```
+
+then:
+
+```text
+Bitmask DP
+```
+
+---
+
+# 🧪 DAY 114 DSA PRACTICE
+
+### 🟡 1. LeetCode 847
+
+**Shortest Path Visiting All Nodes**
+
+Pattern:
+
+```text
+BFS + Bitmask
+```
+
+---
+
+### 🔴 2. Traveling Salesman Problem
+
+Implement:
+
+```text
+dp[mask][last]
+```
+
+from scratch.
+
+---
+
+### 🟡 3. LeetCode 1125
+
+**Smallest Sufficient Team**
+
+Pattern:
+
+```text
+Bitmask DP
+```
+
+---
+
+### 🔴 4. Subset DP Practice
+
+Given:
+
+```text
+skills = [A, B, C, D]
+```
+
+and people with different skill subsets, find the smallest group covering all skills.
+
+Think:
+
+```text
+mask
++
+DP
+```
+
+---
+
+# 🤖 PART 2 — ENTERPRISE AI ARCHITECTURE
+
+Now we're moving from individual AI components to:
+
+# 🏢 Enterprise AI Platform Architecture
+
+Imagine a company has:
+
+```text
+100,000 users
+1,000 internal applications
+Millions of documents
+Multiple AI models
+Multiple databases
+```
+
+You don't want every application directly calling an LLM.
+
+Instead, build an **AI platform layer**.
+
+---
+
+# 1. High-Level Architecture
+
+```text
+                         USERS
+                           │
+                           ▼
+                    Applications
+                           │
+                           ▼
+                     API Gateway
+                           │
+                           ▼
+                  ┌─────────────────┐
+                  │   AI Platform   │
+                  └─────────────────┘
+                           │
+          ┌────────────────┼────────────────┐
+          ▼                ▼                ▼
+       RAG Service     Model Gateway    Agent Platform
+          │                │                │
+          ▼                ▼                ▼
+      Vector DB       Model A/B/C       Tool Gateway
+          │                │                │
+          └────────────────┼────────────────┘
+                           ▼
+                    Observability
+                           │
+                           ▼
+                  Security / Governance
+```
+
+---
+
+# 2. API Gateway
+
+All incoming requests can pass through:
+
+```text
+User
+ ↓
+API Gateway
+```
+
+Responsibilities:
+
+```text
+Authentication
+Rate limiting
+Routing
+Request validation
+Logging
+Security
+```
+
+---
+
+# 3. Model Gateway
+
+This is a very important production concept.
+
+Instead of:
+
+```text
+Application
+ ↓
+OpenAI model
+```
+
+use:
+
+```text
+Application
+ ↓
+Model Gateway
+ ↓
+┌────────────┬────────────┬────────────┐
+Model A      Model B      Model C
+```
+
+Why?
+
+Because you can change models without changing every application.
+
+---
+
+# 4. Model Routing
+
+Suppose:
+
+### Simple request
+
+```text
+"What is 2+2?"
+```
+
+Use:
+
+```text
+Small/cheap model
+```
+
+### Complex reasoning
+
+```text
+"Analyze this 100-page technical document."
+```
+
+Use:
+
+```text
+More capable model
+```
+
+### Sensitive internal task
+
+Use:
+
+```text
+Approved enterprise/private model
+```
+
+---
+
+# 🧠 Model Router
+
+Conceptually:
+
+```python
+def route(request):
+
+    if request.complexity == "low":
+        return "small_model"
+
+    if request.contains_sensitive_data:
+        return "private_model"
+
+    return "advanced_model"
+```
+
+In a real system, routing logic would be more sophisticated and monitored.
+
+---
+
+# 5. Why Model Routing Matters
+
+It can improve:
+
+```text
+Cost
+Latency
+Availability
+Capacity
+Privacy
+Quality
+```
+
+Example:
+
+```text
+100 requests
+
+70 → cheap model
+20 → medium model
+10 → expensive model
+```
+
+instead of:
+
+```text
+100 → expensive model
+```
+
+---
+
+# 6. RAG Service
+
+Instead of every application implementing its own RAG:
+
+```text
+App A → RAG
+App B → RAG
+App C → RAG
+```
+
+create:
+
+```text
+                  AI Platform
+                      │
+                  RAG Service
+                      │
+              ┌───────┼───────┐
+              ▼       ▼       ▼
+          Chunking Embedding Retrieval
+                      │
+                      ▼
+                  Vector DB
+```
+
+The RAG service handles:
+
+```text
+Document ingestion
+Chunking
+Embeddings
+Retrieval
+Reranking
+ACL filtering
+Citation
+```
+
+---
+
+# 7. AI Data Layer
+
+Enterprise AI needs more than a vector database.
+
+Think:
+
+```text
+                 AI Data Layer
+                       │
+       ┌───────────────┼───────────────┐
+       ▼               ▼               ▼
+ Relational DB     Object Store     Vector DB
+       │               │               │
+       └───────────────┼───────────────┘
+                       ▼
+                 Data Pipelines
+```
+
+Examples:
+
+```text
+PostgreSQL
+Object storage
+Data warehouse
+Vector database
+Feature store
+```
+
+---
+
+# 8. Agent Platform
+
+For agents:
+
+```text
+User
+ ↓
+Agent
+ ↓
+Planner
+ ↓
+Tools
+```
+
+Enterprise architecture should add:
+
+```text
+Policy Engine
+Tool Gateway
+Authorization
+Audit Logs
+Sandbox
+```
+
+So:
+
+```text
+                 Agent
+                   │
+                   ▼
+              Tool Request
+                   │
+                   ▼
+             Policy Engine
+                   │
+                   ▼
+             Tool Gateway
+              /         \
+          Search       Database
+```
+
+---
+
+# 9. Guardrails
+
+Guardrails protect the AI application.
+
+### Input guardrails
+
+Check:
+
+```text
+Prompt injection
+Malicious input
+PII
+Abuse
+```
+
+### Output guardrails
+
+Check:
+
+```text
+PII leakage
+Unsafe output
+Policy violations
+Unsupported claims
+```
+
+Architecture:
+
+```text
+User
+ ↓
+Input Guardrail
+ ↓
+LLM
+ ↓
+Output Guardrail
+ ↓
+User
+```
+
+---
+
+# 10. Observability Layer
+
+You learned this earlier.
+
+Enterprise AI needs:
+
+### Metrics
+
+```text
+Latency
+Error rate
+Tokens
+Cost
+GPU utilization
+```
+
+### Logs
+
+```text
+Request ID
+Model
+User
+Status
+Tool
+Error
+```
+
+### Traces
+
+```text
+Gateway
+ ↓
+RAG
+ ↓
+Vector DB
+ ↓
+LLM
+ ↓
+Tool
+```
+
+---
+
+# 11. AI Cost Layer
+
+Production AI can become expensive.
+
+Track:
+
+```text
+Tokens/request
+Cost/request
+Model usage
+GPU hours
+Cache hit rate
+Retrieval count
+Tool calls
+```
+
+Then optimize:
+
+```text
+Caching
+Model routing
+Prompt compression
+Smaller models
+Batching
+Retrieval optimization
+```
+
+---
+
+# 12. Security Layer
+
+Your enterprise AI platform should have:
+
+```text
+Authentication
+Authorization
+Tenant isolation
+Secrets management
+Encryption
+Audit logs
+DLP
+PII detection
+Network controls
+Tool permissions
+```
+
+---
+
+# 🏢 13. Complete Enterprise AI Architecture
+
+This is an architecture you should practice drawing from memory:
+
+```text
+                           USERS
+                             │
+                             ▼
+                       Applications
+                             │
+                             ▼
+                       API Gateway
+                             │
+                   ┌─────────┴─────────┐
+                   │                   │
+             Authentication       Rate Limit
+                   │
+                   ▼
+             Input Guardrails
+                   │
+                   ▼
+            ┌────────────────┐
+            │  AI Platform   │
+            └────────────────┘
+                   │
+        ┌──────────┼───────────┐
+        │          │           │
+        ▼          ▼           ▼
+     RAG        Model       Agent
+    Service     Gateway     Platform
+        │          │           │
+        ▼          ▼           ▼
+    Vector DB   Model A    Tool Gateway
+                Model B         │
+                Model C     ┌────┼────┐
+                            ▼    ▼    ▼
+                          DB   APIs Search
+        │          │           │
+        └──────────┼───────────┘
+                   ▼
+            Output Guardrails
+                   │
+                   ▼
+                Response
+
+        ┌─────────────────────────┐
+        │ Security & Governance   │
+        │                         │
+        │ Auth • ACL • DLP        │
+        │ Encryption • Audit      │
+        └─────────────────────────┘
+
+        ┌─────────────────────────┐
+        │ Observability           │
+        │                         │
+        │ Logs • Metrics • Traces │
+        │ Cost • Quality • SLOs   │
+        └─────────────────────────┘
+```
+
+---
+
+# 🔥 INTERVIEW QUESTION
+
+> **"Design an enterprise AI platform for 100,000 users."**
+
+Don't immediately say:
+
+> "Use an LLM + vector database."
+
+That's too shallow.
+
+Start with:
+
+```text
+Users
+ ↓
+Gateway
+ ↓
+Security
+ ↓
+AI Platform
+ ↓
+RAG / Models / Agents
+ ↓
+Data
+ ↓
+Observability
+```
+
+Then explain each layer.
+
+That's much closer to production system-design thinking.
+
+---
+
+# 14. Multi-Model Strategy
+
+Suppose you have:
+
+```text
+Model A → Cheap
+Model B → Balanced
+Model C → Powerful
+```
+
+The model gateway decides:
+
+```text
+Request
+ ↓
+Classify
+ ↓
+Choose model
+ ↓
+Execute
+ ↓
+Evaluate
+```
+
+Potential routing factors:
+
+```text
+Complexity
+Latency requirement
+Cost budget
+Privacy requirement
+Context length
+Tool requirements
+Availability
+```
+
+---
+
+# 15. Model Fallback
+
+Suppose:
+
+```text
+Primary Model
+     ↓
+Unavailable
+```
+
+Don't necessarily fail immediately.
+
+Use:
+
+```text
+Primary
+   ↓ failure
+Secondary
+   ↓ failure
+Cached / degraded response
+```
+
+Combined with:
+
+```text
+Circuit breaker
+Timeout
+Retry
+```
+
+from previous lessons.
+
+---
+
+# 🧠 Enterprise AI = Combining Your Previous Days
+
+Notice what is happening.
+
+You are now combining:
+
+```text
+Day 108
+Reliability
+      +
+Day 109
+Observability
+      +
+Day 110
+AI Security
+      +
+Day 111
+Agent Security
+      +
+Day 112
+Secure RAG
+      +
+Day 113
+Privacy
+      +
+Day 114
+Enterprise Architecture
+```
+
+This is exactly how your final-stage preparation should work.
+
+---
+
+# 🏗️ DAY 114 MINI PROJECT
+
+# 🏢 Enterprise AI Platform Design
+
+Create:
+
+```text
+enterprise-ai-platform/
+│
+├── architecture.md
+├── model_gateway/
+│   └── router.py
+│
+├── rag/
+│   ├── ingestion.py
+│   ├── retrieval.py
+│   └── access_control.py
+│
+├── agents/
+│   ├── agent.py
+│   └── tool_gateway.py
+│
+├── security/
+│   ├── auth.py
+│   ├── guardrails.py
+│   └── dlp.py
+│
+├── observability/
+│   ├── metrics.py
+│   └── tracing.py
+│
+└── README.md
+```
+
+---
+
+# 🎯 Minimum Implementation
+
+You don't need to build a complete enterprise platform today.
+
+Build the **architecture + small working components**.
+
+### 1. Model Router
+
+```python
+def route_model(complexity, sensitive=False):
+
+    if sensitive:
+        return "private_model"
+
+    if complexity == "simple":
+        return "small_model"
+
+    return "advanced_model"
+```
+
+### 2. Authorization
+
+```python
+def can_access(user, document):
+
+    return (
+        user["tenant_id"] == document["tenant_id"]
+        and user["role"] in document["allowed_roles"]
+    )
+```
+
+### 3. Guardrail
+
+```python
+def validate_output(text):
+
+    forbidden = ["secret_api_key"]
+
+    return not any(word in text for word in forbidden)
+```
+
+### 4. Audit
+
+Record:
+
+```text
+user
+request
+model
+documents
+tools
+latency
+cost
+result
+```
+
+---
+
+# 🎤 MICROSOFT-STYLE INTERVIEW QUESTIONS
+
+## 🧠 DSA
+
+1. What is bitmask DP?
+2. Why is `dp[mask][i]` useful?
+3. What does a bit represent?
+4. How do you mark a node as visited?
+5. How do you check whether a node was visited?
+6. Explain the TSP DP state.
+7. What is the complexity of TSP bitmask DP?
+8. When should you use BFS + bitmask instead of DP?
+9. What is state compression?
+10. Give three examples of problems where bitmasking is useful.
+
+---
+
+## 🤖 AI System Design
+
+11. What is a model gateway?
+12. Why use multiple models?
+13. How would you route requests between models?
+14. What is an enterprise RAG service?
+15. How would you secure a vector database?
+16. Where would guardrails sit?
+17. What should an AI observability system measure?
+18. How would you control AI costs?
+19. How would you design an AI platform for 100,000 users?
+20. How would you handle primary-model failure?
+
+---
+
+# 🧠 ACTIVE RECALL CHALLENGE
+
+Without looking back, design:
+
+> **"An enterprise AI assistant for 100,000 employees that can answer questions from private company documents, use tools, and support multiple LLMs."**
+
+Your architecture should contain:
+
+```text
+User
+ ↓
+API Gateway
+ ↓
+Authentication
+ ↓
+Authorization
+ ↓
+Input Guardrail
+ ↓
+Model Router
+ ↓
+ ┌──────────────┬───────────────┐
+ RAG           Agent           Direct LLM
+ │               │
+Vector DB      Tools
+ │               │
+ACL            Policy Engine
+ ↓               ↓
+ └──────────────┴───────────────┘
+               ↓
+        Output Guardrail
+               ↓
+             User
+```
+
+And around it:
+
+```text
+Security
+Observability
+Cost Management
+Audit
+SLOs
+```
+
+---
+
+# 🧠 DAY 114 REVISION CARD
+
+## Bitmask
+
+```text
+Bit = one item
+
+1 << i
+```
+
+### Check
+
+```python
+mask & (1 << i)
+```
+
+### Add
+
+```python
+mask |= (1 << i)
+```
+
+### Remove
+
+```python
+mask &= ~(1 << i)
+```
+
+---
+
+## Bitmask DP
+
+```text
+dp[mask][i]
+```
+
+means:
+
+> Best result after visiting the subset represented by `mask` and ending at `i`.
+
+---
+
+## Enterprise AI
+
+```text
+                 ENTERPRISE AI
+                       │
+       ┌───────────────┼───────────────┐
+       ▼               ▼               ▼
+      RAG            Models          Agents
+       │               │               │
+   Vector DB      Model Gateway    Tool Gateway
+       │               │               │
+       └───────────────┼───────────────┘
+                       ▼
+                 Guardrails
+                       │
+          ┌────────────┴────────────┐
+          ▼                         ▼
+       Security                Observability
+          │                         │
+          ▼                         ▼
+      Governance                 Metrics
+```
+
+---
+
+# 📋 DAY 114 CHECKLIST
+
+### 🧠 DSA
+
+* [ ] Bitmask fundamentals
+* [ ] State compression
+* [ ] Bitmask DP
+* [ ] TSP DP
+* [ ] Graph + bitmask
+* [ ] BFS + bitmask
+* [ ] `dp[mask][i]`
+* [ ] Path reconstruction
+* [ ] LeetCode 847
+* [ ] LeetCode 1125
+* [ ] TSP implementation
+
+### 🤖 AI Engineering
+
+* [ ] Enterprise AI architecture
+* [ ] API Gateway
+* [ ] Model Gateway
+* [ ] Model routing
+* [ ] RAG service
+* [ ] Agent platform
+* [ ] Tool gateway
+* [ ] Guardrails
+* [ ] AI data layer
+* [ ] Observability
+* [ ] Cost management
+* [ ] Security/governance
+
+### 💻 PROJECT
+
+* [ ] Draw enterprise architecture
+* [ ] Implement model router
+* [ ] Implement authorization
+* [ ] Add guardrail
+* [ ] Add audit logging
+* [ ] Create README
+* [ ] Push to GitHub
+
+---
+
+# 📈 YOUR 150-DAY PROGRESS
+
+```text
+Day 101  ████████████████████░░░░░░░ 67.3%
+Day 108  ██████████████████████░░░░░ 72.0%
+Day 109  ██████████████████████░░░░░ 72.7%
+Day 110  ██████████████████████░░░░░ 73.3%
+Day 111  ██████████████████████░░░░░ 74.0%
+Day 112  ███████████████████████░░░░ 74.7%
+Day 113  ███████████████████████░░░░ 75.3%
+Day 114  ███████████████████████░░░░ 76.0% 🔥
+Day 125  █████████████████████████░░ 83.3%
+Day 150  ███████████████████████████ 100%
+```
+
+# 🏆 DAY 114 COMPLETE — 36 DAYS REMAIN
+
+You are now at **76%**.
+
+The final 36 days should increasingly become an **integration phase**: fewer isolated concepts and more **hard DSA + system design + AI architecture + project defense + mock interviews**.
+
+---
+
+# 🔮 DAY 115 PREVIEW
+
+### 🧠 DSA
+
+**Advanced Bitmask DP + Optimization**
+
+* Subset DP
+* Bitmask tricks
+* Meet-in-the-middle
+* State optimization
+* Advanced combinatorial problems
+* Interview-level subset problems
+
+### 🤖 AI Engineering
+
+**Enterprise AI Architecture II — Scaling & Reliability**
+
+* AI service scaling
+* Model serving
+* Distributed inference
+* Queues
+* Caching
+* Load balancing
+* Multi-region architecture
+* Failover
+* SLOs
+* Cost vs latency vs quality trade-offs
