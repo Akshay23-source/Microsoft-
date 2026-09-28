@@ -1,0 +1,1526 @@
+# 🚀 TODAY'S LEARNING — DAY 115/150
+
+**Progress:** 115/150 → **76.7% complete**
+**Remaining:** 35 days
+**Phase:** Advanced DSA + Production AI Engineering
+**Today's theme:** 🧠 **Advanced Bitmask DP + Scalable Enterprise AI**
+
+Today we move from basic bitmask DP into **subset optimization**, while on the AI side we learn how real AI systems are designed to handle **large traffic, low latency, failures, and cost constraints**.
+
+---
+
+# 🎯 DAY 115 OBJECTIVES
+
+By the end of today, you should be able to:
+
+### DSA
+
+* Understand subset DP
+* Generate subsets using bitmasks
+* Use `mask` to represent a set
+* Understand submask enumeration
+* Recognize bitmask DP problems
+* Understand Meet-in-the-Middle
+* Optimize `2^n` problems
+* Solve interview-level subset problems
+
+### AI Engineering
+
+* Understand model serving
+* Understand AI service scaling
+* Understand batching
+* Understand queues
+* Understand caching
+* Understand load balancing
+* Understand horizontal vs vertical scaling
+* Understand multi-region AI architecture
+* Understand failover
+* Understand AI SLOs
+* Analyze **latency vs cost vs quality**
+
+---
+
+# 🧠 PART 1 — DSA
+
+# 1. What is Bitmask DP?
+
+Suppose we have:
+
+```text
+A = [10, 20, 30, 40]
+```
+
+There are 4 elements.
+
+Each element can be:
+
+```text
+0 → not selected
+1 → selected
+```
+
+So we can represent a subset using binary.
+
+For example:
+
+```text
+1010
+```
+
+means:
+
+```text
+element 0 → not selected
+element 1 → selected
+element 2 → not selected
+element 3 → selected
+```
+
+So:
+
+```text
+{20, 40}
+```
+
+is represented by:
+
+```text
+1010
+```
+
+There are:
+
+$$
+2^n
+$$
+
+possible subsets.
+
+For:
+
+```text
+n = 5
+```
+
+we have:
+
+```text
+32 subsets
+```
+
+For:
+
+```text
+n = 20
+```
+
+we have:
+
+```text
+1,048,576 subsets
+```
+
+This is why bitmask DP is normally useful when `n` is relatively small.
+
+---
+
+# 2. Generate Every Subset
+
+Classic pattern:
+
+```python
+arr = [10, 20, 30]
+
+n = len(arr)
+
+for mask in range(1 << n):
+    subset = []
+
+    for i in range(n):
+        if mask & (1 << i):
+            subset.append(arr[i])
+
+    print(subset)
+```
+
+Output:
+
+```text
+[]
+[10]
+[20]
+[10, 20]
+[30]
+[10, 30]
+[20, 30]
+[10, 20, 30]
+```
+
+### 🔥 Important
+
+```python
+1 << n
+```
+
+means:
+
+```text
+2^n
+```
+
+---
+
+# 3. The Four Bitmask Operations
+
+Memorize these.
+
+### Check
+
+```python
+if mask & (1 << i):
+```
+
+### Add
+
+```python
+mask |= (1 << i)
+```
+
+### Remove
+
+```python
+mask &= ~(1 << i)
+```
+
+### Toggle
+
+```python
+mask ^= (1 << i)
+```
+
+### Interview trick
+
+Think:
+
+```text
+&  → check
+|  → add
+~  → remove
+^  → toggle
+```
+
+---
+
+# 4. Subset DP
+
+This is where things become interesting.
+
+Suppose:
+
+```text
+n = 4
+```
+
+We have:
+
+```text
+0000
+0001
+0010
+0011
+0100
+...
+1111
+```
+
+We can store information about every subset:
+
+```python
+dp[mask]
+```
+
+For example:
+
+```text
+dp[mask] = minimum cost to create this subset
+```
+
+or:
+
+```text
+dp[mask] = maximum score possible using this subset
+```
+
+or:
+
+```text
+dp[mask] = number of ways to create this subset
+```
+
+---
+
+# 5. Basic Subset DP Example
+
+Suppose:
+
+```text
+arr = [3, 5, 7]
+```
+
+We want the sum of every subset.
+
+```python
+arr = [3, 5, 7]
+
+n = len(arr)
+
+dp = [0] * (1 << n)
+
+for mask in range(1 << n):
+
+    for i in range(n):
+
+        if mask & (1 << i):
+            dp[mask] += arr[i]
+
+for mask in range(1 << n):
+    print(mask, dp[mask])
+```
+
+But this is `O(n × 2^n)`.
+
+We can optimize.
+
+---
+
+# 6. Optimized Subset Sum DP
+
+For every mask:
+
+```text
+mask
+```
+
+remove one selected bit.
+
+Suppose:
+
+```text
+mask = 10110
+```
+
+Take its lowest set bit.
+
+```python
+bit = mask & -mask
+```
+
+This gives:
+
+```text
+00010
+```
+
+Then remove it:
+
+```python
+prev = mask ^ bit
+```
+
+Now:
+
+```text
+10110
+XOR 00010
+------
+10100
+```
+
+Therefore:
+
+```python
+dp[mask] = dp[prev] + value_of_bit
+```
+
+This lets us calculate subset sums efficiently.
+
+---
+
+# 7. Submask Enumeration ⭐
+
+This is a very important advanced bitmask trick.
+
+Suppose:
+
+```text
+mask = 10110
+```
+
+We want to iterate through **all submasks of mask**.
+
+Use:
+
+```python
+sub = mask
+
+while sub:
+    print(sub)
+
+    sub = (sub - 1) & mask
+```
+
+This is extremely common in advanced competitive programming.
+
+### Why?
+
+Because:
+
+```python
+(sub - 1) & mask
+```
+
+generates the next smaller submask.
+
+---
+
+# 8. Complexity of Submask Enumeration
+
+Across all masks, submask enumeration has approximately:
+
+$$
+O(3^n)
+$$
+
+complexity.
+
+Why?
+
+Each element has roughly three states:
+
+```text
+1. Not in mask
+2. In mask but not submask
+3. In both mask and submask
+```
+
+Therefore:
+
+```text
+3^n
+```
+
+This is a classic advanced interview/competitive-programming pattern.
+
+---
+
+# 9. Meet-in-the-Middle ⭐⭐⭐
+
+This is extremely important.
+
+Suppose:
+
+```text
+n = 40
+```
+
+Brute force:
+
+```text
+2^40
+```
+
+≈ **1 trillion subsets**
+
+Too large.
+
+Instead split:
+
+```text
+40 elements
+        ↓
+20 + 20
+```
+
+Each half has:
+
+```text
+2^20
+```
+
+subsets.
+
+So instead of:
+
+```text
+2^40
+```
+
+we work with:
+
+```text
+2 × 2^20
+```
+
+which is dramatically smaller.
+
+---
+
+# 🧠 Meet-in-the-Middle Pattern
+
+Suppose we have:
+
+```text
+arr = [3, 8, 2, 9, 7, 4]
+```
+
+Split:
+
+```text
+left  = [3,8,2]
+right = [9,7,4]
+```
+
+Generate all subset sums:
+
+```text
+left sums
+right sums
+```
+
+Then combine them intelligently.
+
+Typical applications:
+
+* Subset sum
+* Closest sum
+* Partition
+* Knapsack-like problems
+* Large `n`, small values of `n/2`
+
+---
+
+# 🔥 DSA RECOGNITION TRICK
+
+When you see:
+
+### `n ≤ 20`
+
+Think:
+
+```text
+Bitmask
+Subset DP
+State compression
+```
+
+### `n ≈ 30–40`
+
+Think:
+
+```text
+Meet-in-the-Middle
+```
+
+### `n ≈ 50`
+
+Immediately ask:
+
+```text
+Can I split the problem into two halves?
+```
+
+---
+
+# 10. Bitmask DP State Design
+
+This is one of the most important skills.
+
+Suppose:
+
+> Visit every city exactly once with minimum cost.
+
+Ask:
+
+### Question 1
+
+What information determines the future?
+
+Answer:
+
+```text
+Which cities have been visited?
+```
+
+Represent it using:
+
+```text
+mask
+```
+
+### Question 2
+
+Where am I currently?
+
+Answer:
+
+```text
+current_city
+```
+
+Therefore:
+
+```python
+dp[mask][city]
+```
+
+means:
+
+> Minimum cost after visiting the cities represented by `mask` and currently standing at `city`.
+
+This is the heart of TSP DP.
+
+---
+
+# 11. TSP Transition
+
+Suppose:
+
+```python
+dp[mask][i]
+```
+
+We want to go from city `i` to city `j`.
+
+If `j` hasn't been visited:
+
+```python
+if not (mask & (1 << j)):
+```
+
+new state:
+
+```python
+new_mask = mask | (1 << j)
+```
+
+transition:
+
+```python
+dp[new_mask][j] = min(
+    dp[new_mask][j],
+    dp[mask][i] + cost[i][j]
+)
+```
+
+Complexity:
+
+```text
+O(2^n × n²)
+```
+
+This is a classic interview-level bitmask DP problem.
+
+---
+
+# 🧪 DSA PRACTICE
+
+Try these today:
+
+### Easy
+
+**LeetCode 78 — Subsets**
+
+Learn:
+
+```text
+bitmask subset generation
+```
+
+### Medium
+
+**LeetCode 698 — Partition to K Equal Sum Subsets**
+
+Learn:
+
+```text
+backtracking + state compression
+```
+
+### Hard
+
+**LeetCode 847 — Shortest Path Visiting All Nodes**
+
+Learn:
+
+```text
+BFS + bitmask
+```
+
+### Hard
+
+**LeetCode 1125 — Smallest Sufficient Team**
+
+Learn:
+
+```text
+bitmask DP
+```
+
+### Advanced
+
+**Travelling Salesman Problem**
+
+Learn:
+
+```text
+dp[mask][city]
+```
+
+---
+
+# 🧠 YOUR DSA DECISION TREE
+
+When you see a problem:
+
+```text
+Small n?
+   ↓
+Can represent selected elements?
+   ↓
+YES
+   ↓
+Bitmask
+   ↓
+Need optimization?
+   ↓
+Subset DP
+```
+
+If:
+
+```text
+n ≈ 40
+```
+
+think:
+
+```text
+Meet-in-the-Middle
+```
+
+---
+
+# 🤖 PART 2 — AI ENGINEERING
+
+# Enterprise AI Architecture II
+
+Yesterday you learned:
+
+```text
+Users
+ ↓
+API Gateway
+ ↓
+Guardrails
+ ↓
+AI Platform
+ ↓
+RAG / Model Gateway / Agents
+ ↓
+Models / Tools
+```
+
+Today we answer:
+
+> **How do we make this architecture handle millions of requests?**
+
+---
+
+# 12. AI Model Serving
+
+Suppose your AI application receives:
+
+```text
+10 requests/sec
+```
+
+A single model server might handle it.
+
+But imagine:
+
+```text
+10,000 requests/sec
+```
+
+One server won't be enough.
+
+We need:
+
+```text
+Load Balancer
+      ↓
+ ┌────┼────┐
+ ↓    ↓    ↓
+GPU   GPU   GPU
+1     2     3
+```
+
+This is **horizontal scaling**.
+
+---
+
+# 13. Horizontal vs Vertical Scaling
+
+### Vertical scaling
+
+Make one machine stronger:
+
+```text
+GPU
+ ↓
+Bigger GPU
+More RAM
+More CPU
+```
+
+### Horizontal scaling
+
+Add more machines:
+
+```text
+GPU 1
+GPU 2
+GPU 3
+GPU 4
+```
+
+For production AI services, horizontal scaling is commonly important because it also provides redundancy.
+
+---
+
+# 14. Load Balancing
+
+Suppose:
+
+```text
+1000 requests
+```
+
+Instead of sending everything to one server:
+
+```text
+             Load Balancer
+             /     |     \
+            /      |      \
+         GPU1     GPU2    GPU3
+```
+
+Requests are distributed.
+
+Common strategies include:
+
+```text
+Round Robin
+Least Connections
+Weighted Routing
+Latency-Based Routing
+```
+
+---
+
+# 15. AI Request Queue
+
+Suppose suddenly:
+
+```text
+1000 requests
+```
+
+arrive at once.
+
+Instead of overwhelming the model:
+
+```text
+Requests
+   ↓
+Queue
+   ↓
+Workers
+   ↓
+GPU
+```
+
+The queue absorbs traffic spikes.
+
+Examples of technologies:
+
+```text
+Kafka
+RabbitMQ
+Redis Streams
+AWS SQS
+Azure Service Bus
+```
+
+---
+
+# 16. Batching ⭐⭐⭐
+
+Suppose requests arrive:
+
+```text
+R1
+R2
+R3
+R4
+```
+
+Instead of processing individually:
+
+```text
+R1 → GPU
+R2 → GPU
+R3 → GPU
+R4 → GPU
+```
+
+we can combine them:
+
+```text
+[R1,R2,R3,R4]
+        ↓
+       GPU
+```
+
+This is **batching**.
+
+Modern LLM serving systems often use **continuous/dynamic batching**, where requests are added and removed dynamically rather than waiting for a fixed batch to fill.
+
+---
+
+# 17. Caching
+
+Imagine users repeatedly ask:
+
+```text
+"What are your refund policies?"
+```
+
+Why call the LLM every time?
+
+Use:
+
+```text
+Request
+ ↓
+Cache
+ ↓
+Found?
+ ├── YES → return cached answer
+ └── NO
+       ↓
+      LLM
+       ↓
+     Cache
+       ↓
+     User
+```
+
+Types of useful AI caching:
+
+### Response caching
+
+Cache final answers.
+
+### Embedding caching
+
+Don't recompute embeddings for identical text.
+
+### Semantic caching
+
+Similar questions can sometimes reuse a previous response, subject to correctness and authorization checks.
+
+### Prompt/prefix caching
+
+Reuse repeated prompt prefixes for supported model-serving setups.
+
+---
+
+# 18. Multi-Region AI Architecture
+
+Suppose users are located in:
+
+```text
+India
+USA
+Europe
+```
+
+Instead of:
+
+```text
+Everyone
+   ↓
+India server
+```
+
+we can deploy:
+
+```text
+India → India region
+USA → USA region
+Europe → Europe region
+```
+
+Benefits:
+
+```text
+Lower latency
+Higher availability
+Regional resilience
+```
+
+---
+
+# 19. Failover
+
+Suppose:
+
+```text
+US Region ❌
+```
+
+Traffic can move:
+
+```text
+US
+ ↓
+Secondary region
+```
+
+Architecture:
+
+```text
+          Global Router
+          /          \
+      Region A      Region B
+         ↓             ↓
+       AI              AI
+```
+
+If Region A fails:
+
+```text
+Region B
+```
+
+serves the requests.
+
+---
+
+# 20. AI SLOs
+
+An AI system needs measurable reliability targets.
+
+Examples:
+
+### Availability
+
+```text
+99.9%
+```
+
+### Latency
+
+```text
+P95 < 2 seconds
+```
+
+### Error rate
+
+```text
+< 1%
+```
+
+### Quality
+
+```text
+Groundedness > target
+```
+
+### Cost
+
+```text
+₹X / 1000 requests
+```
+
+---
+
+# 21. P50 vs P95 vs P99
+
+Suppose you have:
+
+```text
+1000 requests
+```
+
+### P50
+
+50% of requests are faster than this.
+
+### P95
+
+95% are faster.
+
+### P99
+
+99% are faster.
+
+For production AI:
+
+```text
+P50 = typical experience
+P95 = important user experience
+P99 = tail latency
+```
+
+Don't only measure average latency.
+
+---
+
+# ⚖️ 22. The AI Engineering Trade-Off Triangle
+
+Production AI usually involves:
+
+```text
+       Quality
+       /     \
+      /       \
+ Latency ---- Cost
+```
+
+You often cannot maximize everything simultaneously.
+
+For example:
+
+### Bigger model
+
+```text
+Quality ↑
+Cost ↑
+Latency ↑
+```
+
+### Smaller model
+
+```text
+Cost ↓
+Latency ↓
+Quality may ↓
+```
+
+### Caching
+
+```text
+Latency ↓
+Cost ↓
+But freshness may ↓
+```
+
+### RAG
+
+```text
+Knowledge freshness ↑
+Grounding ↑
+Infrastructure complexity ↑
+```
+
+A good AI engineer understands these trade-offs rather than simply choosing the largest model.
+
+---
+
+# 🏗️ 23. Production AI Architecture
+
+A scalable architecture could look like:
+
+```text
+                    USERS
+                      │
+                      ▼
+              Global Load Balancer
+                      │
+                      ▼
+                 API Gateway
+                      │
+              ┌───────┴───────┐
+              ▼               ▼
+         Auth/Rate Limit    Guardrails
+              │               │
+              └───────┬───────┘
+                      ▼
+                 AI Gateway
+                      │
+          ┌───────────┼───────────┐
+          ▼           ▼           ▼
+       Cache         RAG       Model Router
+          │           │           │
+          │       Vector DB       │
+          │                       │
+          └───────────┬───────────┘
+                      ▼
+                Model Serving
+                 /    |    \
+               GPU   GPU   GPU
+                      │
+                      ▼
+                 Output Guard
+                      │
+                      ▼
+                    USER
+
+       ┌──────────────────────────────┐
+       │ Observability + Security     │
+       │ Logs + Metrics + Traces      │
+       │ Cost + Quality + Audit       │
+       └──────────────────────────────┘
+```
+
+This is the type of architecture you should be able to **draw in an interview**.
+
+---
+
+# 💼 INTERVIEW QUESTIONS
+
+## DSA
+
+### Q1. What is bitmasking?
+
+**Answer:**
+
+Bitmasking represents a collection of boolean states using bits of an integer.
+
+Example:
+
+```text
+10101
+```
+
+can represent which elements of a 5-element set are selected.
+
+---
+
+### Q2. Why is bitmask DP useful?
+
+Because it allows us to represent a subset/state compactly and use it as a DP state.
+
+---
+
+### Q3. What is the complexity of TSP bitmask DP?
+
+```text
+O(2^n × n²)
+```
+
+with:
+
+```text
+O(2^n × n)
+```
+
+memory in the standard formulation.
+
+---
+
+### Q4. When would you use Meet-in-the-Middle?
+
+When the search space is approximately:
+
+```text
+2^n
+```
+
+and `n` is too large for direct enumeration, but splitting into two halves makes each side manageable.
+
+---
+
+# 🤖 AI INTERVIEW
+
+### Q1. How would you scale an LLM application?
+
+Answer structure:
+
+```text
+1. Load balancing
+2. Horizontal model replicas
+3. Request queues
+4. Batching
+5. Caching
+6. Autoscaling
+7. Model routing
+8. Rate limiting
+9. Multi-region deployment
+10. Monitoring and SLOs
+```
+
+---
+
+### Q2. How would you reduce LLM latency?
+
+Possible approaches:
+
+```text
+Smaller model
+Caching
+Prompt reduction
+RAG optimization
+Batching
+Quantization
+Speculative decoding
+Faster inference hardware
+Model routing
+```
+
+---
+
+### Q3. How would you reduce AI cost?
+
+```text
+Model routing
+Caching
+Smaller models
+Quantization
+Prompt optimization
+Batching
+Token limits
+Async processing
+Avoid unnecessary LLM calls
+```
+
+---
+
+# 🛠️ MINI PROJECT — Scalable AI API
+
+Today's practical task:
+
+Build a conceptual architecture for:
+
+> **AI assistant serving 100,000 users.**
+
+Your architecture should contain:
+
+```text
+Frontend
+   ↓
+API Gateway
+   ↓
+Authentication
+   ↓
+Rate Limiter
+   ↓
+AI Gateway
+   ↓
+Cache
+   ↓
+RAG
+   ↓
+Model Router
+   ↓
+Model Servers
+```
+
+Add:
+
+```text
+Queue
+Load Balancer
+Monitoring
+Logging
+Tracing
+Cost tracking
+Fallback model
+```
+
+### Your target
+
+Design for:
+
+```text
+10,000 concurrent users
+```
+
+with:
+
+```text
+P95 latency < 2 seconds
+```
+
+and graceful handling of:
+
+```text
+model failure
+GPU failure
+traffic spike
+region failure
+```
+
+---
+
+# 🧠 ACTIVE RECALL — DON'T LOOK BACK
+
+Answer these from memory:
+
+### DSA
+
+1. What does `mask & (1 << i)` do?
+2. What does `mask | (1 << i)` do?
+3. What does `mask ^ (1 << i)` do?
+4. Why does bitmasking represent subsets?
+5. Why is TSP `O(2^n × n²)`?
+6. What is submask enumeration?
+7. Why is submask enumeration approximately `O(3^n)`?
+8. When should you think about Meet-in-the-Middle?
+
+### AI
+
+9. Horizontal vs vertical scaling?
+10. Why use a queue?
+11. Why use batching?
+12. What is semantic caching?
+13. Why deploy AI systems in multiple regions?
+14. What is failover?
+15. What are P50, P95 and P99?
+16. Why can't we simply use the largest LLM everywhere?
+
+---
+
+# 🔥 TODAY'S MEMORY TRICKS
+
+Remember:
+
+```text
+BITMASK
+↓
+Subset
+↓
+2^n
+↓
+DP[mask]
+↓
+DP[mask][position]
+```
+
+And:
+
+```text
+LARGE AI SYSTEM
+↓
+Load Balance
+↓
+Queue
+↓
+Batch
+↓
+Cache
+↓
+Scale
+↓
+Failover
+↓
+Observe
+```
+
+### One-line rule:
+
+> **Bitmask compresses the state; AI architecture distributes the workload.**
+
+---
+
+# ✅ DAY 115 CHECKLIST
+
+### DSA
+
+* [ ] Bitmask subset generation
+* [ ] Subset DP
+* [ ] Lowest set bit
+* [ ] Submask enumeration
+* [ ] Meet-in-the-Middle
+* [ ] TSP DP
+* [ ] Solve LC 78
+* [ ] Study LC 698
+* [ ] Study LC 847
+* [ ] Study LC 1125
+
+### AI Engineering
+
+* [ ] Model serving
+* [ ] Horizontal scaling
+* [ ] Load balancing
+* [ ] Queues
+* [ ] Batching
+* [ ] Caching
+* [ ] Multi-region
+* [ ] Failover
+* [ ] P95/P99
+* [ ] AI SLOs
+* [ ] Cost/latency/quality trade-offs
+
+### Placement
+
+* [ ] Explain bitmasking in 60 sec
+* [ ] Explain Meet-in-the-Middle
+* [ ] Draw scalable AI architecture
+* [ ] Explain how to reduce LLM latency
+* [ ] Explain how to reduce LLM cost
+
+---
+
+# 📊 YOUR 150-DAY PROGRESS
+
+```text
+██████████████████████████████░░░░░░░░  76.7%
+
+Day 115 / 150
+35 days remaining
+```
+
+### Next milestones
+
+| Milestone |          Progress |
+| --------- | ----------------: |
+| Day 115   | **76.7% ← TODAY** |
+| Day 120   |               80% |
+| Day 125   |             83.3% |
+| Day 130   |             86.7% |
+| Day 140   |             93.3% |
+| Day 150   |           🏆 100% |
+
+---
+
+# 🔮 TOMORROW — DAY 116
+
+### 🧠 DSA
+
+**Advanced Bitmask DP II**
+
+* State compression
+* Subset transitions
+* Bitmask + BFS
+* Bitmask + shortest path
+* Advanced subset optimization
+* Interview-level problems
+
+### 🤖 AI Engineering
+
+**AI Autoscaling + Intelligent Model Routing**
+
+* Autoscaling strategies
+* Traffic prediction
+* Model routing
+* Small vs large model selection
+* Fallback models
+* Adaptive inference
+* Cost-aware routing
+* Quality-aware routing
+* Production AI gateway design
+
+**Day 115 complete.** 🚀
