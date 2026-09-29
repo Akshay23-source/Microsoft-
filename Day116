@@ -1,0 +1,1554 @@
+# 🚀 TODAY'S LEARNING — DAY 116/150
+
+**Progress:** 116/150 → **77.3% complete**
+**Remaining:** 34 days
+**Phase:** Advanced DSA + Production AI Engineering
+
+### 🎯 Today's Theme
+
+🧠 **DSA:** Advanced Bitmask DP II — State Compression, Bitmask BFS & Optimization
+🤖 **AI:** Autoscaling + Intelligent Model Routing
+
+Today we're moving from *understanding* bitmask DP to **recognizing when to combine bitmasks with BFS/DP/graphs**. On the AI side, we'll design systems that automatically decide **which model should handle each request**.
+
+---
+
+# 🧠 PART 1 — ADVANCED BITMASK DSA
+
+## 1. The Most Important Idea: State Compression
+
+Imagine a problem says:
+
+> You have 5 cities. You need to know which cities have already been visited.
+
+Naively:
+
+```text
+visited = [False, True, False, True, False]
+```
+
+That's an array.
+
+With bitmask:
+
+```text
+01010
+```
+
+One integer represents the entire state.
+
+So:
+
+```python
+mask = 0
+```
+
+means:
+
+```text
+00000
+```
+
+Nothing visited.
+
+If city `2` is visited:
+
+```python
+mask |= (1 << 2)
+```
+
+Now:
+
+```text
+00100
+```
+
+If city `4` is visited:
+
+```python
+mask |= (1 << 4)
+```
+
+Now:
+
+```text
+10100
+```
+
+This is **state compression**.
+
+---
+
+# 2. Bitmask + Position
+
+A surprisingly large number of advanced problems can be represented as:
+
+```python
+state = (mask, position)
+```
+
+For example:
+
+> Visit all nodes using the minimum number of edges.
+
+You need to know:
+
+```text
+Which nodes have I visited?
+Where am I now?
+```
+
+Therefore:
+
+```python
+(mask, node)
+```
+
+This is exactly the idea behind **LeetCode 847 — Shortest Path Visiting All Nodes**.
+
+---
+
+# 3. Bitmask + BFS ⭐⭐⭐
+
+This is one of today's most important patterns.
+
+Normally BFS has:
+
+```python
+queue = [node]
+```
+
+But now the state contains:
+
+```python
+(node, mask)
+```
+
+Example:
+
+```text
+Graph:
+
+0 ----- 1
+|       |
+|       |
+3 ----- 2
+```
+
+Start at node `0`.
+
+State:
+
+```text
+(node=0, mask=0001)
+```
+
+Move to node `1`:
+
+```text
+(node=1, mask=0011)
+```
+
+Move to node `2`:
+
+```text
+(node=2, mask=0111)
+```
+
+Move to node `3`:
+
+```text
+(node=3, mask=1111)
+```
+
+Once:
+
+```python
+mask == (1 << n) - 1
+```
+
+all nodes have been visited.
+
+---
+
+# 4. Why Normal BFS Is Not Enough
+
+Suppose you reach:
+
+```text
+node = 3
+```
+
+twice.
+
+Can we discard the second visit?
+
+Not necessarily.
+
+Because:
+
+```text
+(node=3, mask=0011)
+```
+
+and
+
+```text
+(node=3, mask=1110)
+```
+
+are different states.
+
+Even though the physical location is identical:
+
+```text
+node = 3
+```
+
+the **history is different**.
+
+Therefore:
+
+```python
+visited[node]
+```
+
+is insufficient.
+
+We need:
+
+```python
+visited[node][mask]
+```
+
+This is a major interview insight.
+
+---
+
+# 5. Generic Bitmask BFS Template
+
+```python
+from collections import deque
+
+def shortest_path_all_nodes(graph):
+
+    n = len(graph)
+
+    queue = deque()
+
+    visited = set()
+
+    for node in range(n):
+        mask = 1 << node
+        queue.append((node, mask, 0))
+        visited.add((node, mask))
+
+    target = (1 << n) - 1
+
+    while queue:
+
+        node, mask, dist = queue.popleft()
+
+        if mask == target:
+            return dist
+
+        for nxt in graph[node]:
+
+            new_mask = mask | (1 << nxt)
+
+            state = (nxt, new_mask)
+
+            if state not in visited:
+                visited.add(state)
+                queue.append(
+                    (nxt, new_mask, dist + 1)
+                )
+```
+
+### The key line:
+
+```python
+new_mask = mask | (1 << nxt)
+```
+
+You're saying:
+
+> Keep everything I've already visited and mark `nxt` as visited.
+
+---
+
+# 6. Complexity
+
+There are:
+
+```text
+n possible nodes
+```
+
+and:
+
+```text
+2^n possible masks
+```
+
+Therefore:
+
+```text
+States = n × 2^n
+```
+
+If every state examines approximately `degree` edges:
+
+```text
+O(2^n × E)
+```
+
+is a useful way to think about the traversal for sparse graph representations, with the exact bound depending on the graph representation.
+
+The important recognition is:
+
+> **The exponential part comes from the number of possible subsets.**
+
+---
+
+# 7. Full Mask Trick 🔥
+
+Suppose:
+
+```text
+n = 5
+```
+
+All nodes visited:
+
+```text
+11111
+```
+
+Calculate:
+
+```python
+target = (1 << n) - 1
+```
+
+Therefore:
+
+```python
+(1 << 5) - 1
+```
+
+becomes:
+
+```text
+100000 - 1
+= 011111
+```
+
+So:
+
+```python
+mask == target
+```
+
+means:
+
+> Every node has been visited.
+
+### Memorize:
+
+```python
+FULL = (1 << n) - 1
+```
+
+---
+
+# 8. Bitmask + BFS Recognition Pattern
+
+Whenever a problem contains:
+
+> Visit all...
+
+> Collect all...
+
+> Unlock all...
+
+> Use every...
+
+> Complete every...
+
+> Visit each node at least once...
+
+Ask:
+
+```text
+Can the set of completed/visited items
+be represented as a bitmask?
+```
+
+If:
+
+```text
+n is small
+```
+
+then **YES → think bitmask state**.
+
+---
+
+# 9. Bitmask + DP
+
+Suppose:
+
+```text
+dp[mask]
+```
+
+means:
+
+> Best answer after selecting exactly the elements in `mask`.
+
+Then transition by adding one element:
+
+```python
+for i in range(n):
+
+    if not (mask & (1 << i)):
+
+        new_mask = mask | (1 << i)
+
+        dp[new_mask] = min(
+            dp[new_mask],
+            dp[mask] + cost[i]
+        )
+```
+
+This pattern appears in:
+
+* Assignment problems
+* Scheduling
+* Team selection
+* TSP
+* Matching
+* Resource allocation
+
+---
+
+# 10. Assignment Problem Example
+
+Suppose:
+
+```text
+3 workers
+3 jobs
+```
+
+Cost matrix:
+
+```text
+        Job0 Job1 Job2
+Worker0   9    2    7
+Worker1   6    4    3
+Worker2   5    8    1
+```
+
+We need:
+
+> Assign exactly one job to each worker with minimum total cost.
+
+State:
+
+```python
+dp[mask]
+```
+
+where:
+
+```text
+mask = jobs already assigned
+```
+
+If:
+
+```text
+mask = 101
+```
+
+then:
+
+```text
+Job0 → assigned
+Job1 → free
+Job2 → assigned
+```
+
+Number of assigned jobs:
+
+```python
+worker = mask.bit_count()
+```
+
+🔥 This is another useful Python trick.
+
+---
+
+# 11. `bit_count()` ⭐
+
+Python provides:
+
+```python
+mask.bit_count()
+```
+
+Example:
+
+```python
+mask = 13
+
+print(bin(mask))
+print(mask.bit_count())
+```
+
+Output:
+
+```text
+0b1101
+3
+```
+
+Because:
+
+```text
+1101
+↑ ↑ ↑
+3 ones
+```
+
+Useful for:
+
+* Number of selected elements
+* Number of visited nodes
+* Number of chosen items
+* Checking subset size
+
+---
+
+# 12. Subset Relationship
+
+To check:
+
+> Is `A` a subset of `B`?
+
+Use:
+
+```python
+(A & B) == A
+```
+
+Example:
+
+```text
+A = 0101
+B = 1101
+```
+
+Then:
+
+```text
+0101
+&
+1101
+----
+0101
+```
+
+Therefore:
+
+```text
+A ⊆ B
+```
+
+This becomes useful in advanced subset DP.
+
+---
+
+# 13. Useful Bit Trick: Lowest Set Bit
+
+Remember:
+
+```python
+lowbit = mask & -mask
+```
+
+Example:
+
+```text
+mask = 101100
+```
+
+Then:
+
+```text
+mask & -mask
+```
+
+isolates the lowest set bit:
+
+```text
+000100
+```
+
+Why is this useful?
+
+It allows us to:
+
+* remove one selected element
+* iterate selected elements
+* optimize subset DP
+* build recurrence relations
+
+---
+
+# 14. Iterate Through Set Bits
+
+Instead of:
+
+```python
+for i in range(n):
+    if mask & (1 << i):
+        ...
+```
+
+we can use:
+
+```python
+x = mask
+
+while x:
+    bit = x & -x
+
+    i = bit.bit_length() - 1
+
+    print(i)
+
+    x -= bit
+```
+
+This iterates only through **set bits**.
+
+Useful when a mask contains relatively few selected elements.
+
+---
+
+# 🧠 15. The Advanced Recognition Framework
+
+When you see:
+
+```text
+Small N
++
+Selection / visited state
++
+Optimization / shortest path
+```
+
+Think:
+
+```text
+             Small N
+                ↓
+       Can state be encoded?
+                ↓
+             Bitmask
+                ↓
+      ┌─────────┴─────────┐
+      ↓                   ↓
+    Graph               Choices
+      ↓                   ↓
+ Bitmask BFS          Bitmask DP
+      ↓                   ↓
+ (node,mask)          dp[mask]
+```
+
+This should become automatic.
+
+---
+
+# 💻 DSA PRACTICE FOR TODAY
+
+## Problem 1 — LeetCode 78
+
+**Subsets**
+
+Pattern:
+
+```text
+Bitmask
+```
+
+---
+
+## Problem 2 — LeetCode 847 ⭐⭐⭐
+
+**Shortest Path Visiting All Nodes**
+
+Pattern:
+
+```text
+BFS + Bitmask
+```
+
+State:
+
+```python
+(node, mask)
+```
+
+---
+
+## Problem 3 — LeetCode 1125 ⭐⭐⭐
+
+**Smallest Sufficient Team**
+
+Pattern:
+
+```text
+Bitmask DP
+```
+
+State:
+
+```python
+dp[skills_mask]
+```
+
+---
+
+## Problem 4 — Assignment Problem
+
+Pattern:
+
+```text
+Bitmask DP
+```
+
+State:
+
+```python
+dp[mask]
+```
+
+---
+
+# 🤖 PART 2 — AI ENGINEERING
+
+# AI AUTOSCALING + INTELLIGENT MODEL ROUTING
+
+Yesterday we discussed:
+
+```text
+Load balancing
+Queues
+Batching
+Caching
+Multi-region
+Failover
+```
+
+Today we're adding **intelligence to the infrastructure itself**.
+
+The question becomes:
+
+> Should every request use the same model?
+
+Usually, no.
+
+---
+
+# 16. Why Model Routing?
+
+Imagine your application receives:
+
+### Request A
+
+> "What is 2 + 2?"
+
+### Request B
+
+> "Analyze this 100-page legal contract."
+
+Using the most powerful model for both is inefficient.
+
+Instead:
+
+```text
+Simple request
+     ↓
+Small/Fast model
+```
+
+while:
+
+```text
+Complex request
+     ↓
+Large/Powerful model
+```
+
+This is **model routing**.
+
+---
+
+# 17. Intelligent Model Router
+
+Architecture:
+
+```text
+                  User
+                    ↓
+              API Gateway
+                    ↓
+              Model Router
+             /      |      \
+            /       |       \
+           ↓        ↓        ↓
+       Small      Medium    Large
+       Model      Model     Model
+```
+
+The router can consider:
+
+```text
+Complexity
+Latency requirement
+Cost budget
+User tier
+Task type
+Context length
+Required quality
+Availability
+```
+
+---
+
+# 18. Example Routing Policy
+
+Suppose:
+
+```text
+Model A
+Fast
+Cheap
+Good for simple tasks
+```
+
+```text
+Model B
+Medium cost
+Better reasoning
+```
+
+```text
+Model C
+Expensive
+Best quality
+```
+
+Router:
+
+```python
+if complexity < 0.3:
+    model = "small"
+
+elif complexity < 0.7:
+    model = "medium"
+
+else:
+    model = "large"
+```
+
+This is simplistic, but it demonstrates the architecture.
+
+---
+
+# 19. How Do We Determine Complexity?
+
+The router can use:
+
+### Rule-based classification
+
+```text
+if token_count < 500:
+    small_model
+```
+
+### Task classification
+
+```text
+translation → small
+summarization → medium
+complex reasoning → large
+```
+
+### Learned router
+
+A separate classifier predicts:
+
+```text
+Which model is likely to produce
+an acceptable answer?
+```
+
+### Historical signals
+
+Use:
+
+```text
+Previous task performance
+Latency
+Quality
+Cost
+Failure rate
+```
+
+---
+
+# 20. Cost-Aware Routing
+
+Suppose:
+
+```text
+Small model = ₹0.01/request
+Large model = ₹1/request
+```
+
+If you have:
+
+```text
+1,000,000 requests
+```
+
+sending everything to the large model could be extremely expensive.
+
+Instead:
+
+```text
+80% → small
+15% → medium
+5% → large
+```
+
+Potentially dramatically reduces inference cost while preserving higher-capability models for harder tasks.
+
+The exact savings depend on token usage and provider pricing.
+
+---
+
+# 21. Quality-Aware Routing
+
+Cost isn't everything.
+
+Suppose:
+
+```text
+Small model
+Cost = low
+Quality = 80%
+```
+
+and:
+
+```text
+Large model
+Cost = high
+Quality = 95%
+```
+
+For:
+
+```text
+"Generate a joke"
+```
+
+80% may be perfectly acceptable.
+
+But for:
+
+```text
+"Analyze a security vulnerability"
+```
+
+you may require a higher quality threshold.
+
+So:
+
+```text
+Task
+ ↓
+Quality requirement
+ ↓
+Model selection
+```
+
+---
+
+# 22. Fallback Models ⭐⭐⭐
+
+What happens if your primary model fails?
+
+Architecture:
+
+```text
+Request
+   ↓
+Primary Model
+   ↓
+Failure?
+  / \
+NO   YES
+ |     |
+ ↓     ↓
+User  Fallback
+        ↓
+      User
+```
+
+Example:
+
+```python
+try:
+    result = primary_model(request)
+
+except TimeoutError:
+    result = fallback_model(request)
+```
+
+Production systems should also consider:
+
+* retry limits
+* timeouts
+* circuit breakers
+* rate limits
+* idempotency
+* observability
+
+---
+
+# 23. Autoscaling
+
+Imagine:
+
+```text
+08:00 → 100 requests/sec
+12:00 → 10,000 requests/sec
+23:00 → 200 requests/sec
+```
+
+Keeping 100 GPU servers running all day could waste resources.
+
+Instead:
+
+```text
+Low traffic
+   ↓
+5 workers
+
+High traffic
+   ↓
+50 workers
+```
+
+This is **autoscaling**.
+
+---
+
+# 24. CPU Autoscaling vs AI Autoscaling
+
+Traditional application:
+
+```text
+CPU > 70%
+    ↓
+Add instances
+```
+
+AI systems need more signals.
+
+For model serving, you might monitor:
+
+```text
+GPU utilization
+Queue depth
+Requests/sec
+Tokens/sec
+P95 latency
+KV-cache pressure
+Memory usage
+Active sequences
+```
+
+This is why AI infrastructure can be more complex.
+
+---
+
+# 25. Queue-Based Autoscaling ⭐
+
+One of the strongest production patterns:
+
+```text
+Requests
+   ↓
+Queue
+   ↓
+Workers
+```
+
+Suppose queue depth becomes:
+
+```text
+100
+500
+1000
+5000
+```
+
+The autoscaler detects the growing queue.
+
+Then:
+
+```text
+Workers:
+5 → 10 → 20 → 40
+```
+
+As traffic falls:
+
+```text
+40 → 20 → 10 → 5
+```
+
+This is often more meaningful for async AI workloads than CPU utilization alone.
+
+---
+
+# 26. Scale-to-Zero
+
+Some AI services aren't used continuously.
+
+Instead of:
+
+```text
+GPU running 24/7
+```
+
+you could potentially:
+
+```text
+No requests
+   ↓
+0 workers
+```
+
+Then:
+
+```text
+Request arrives
+   ↓
+Start worker
+   ↓
+Process
+```
+
+Problem:
+
+```text
+Cold-start latency
+```
+
+Starting a large model can take significant time.
+
+Therefore:
+
+```text
+Cost ↓
+Latency during cold start ↑
+```
+
+Again:
+
+# ⚖️ Trade-Offs.
+
+---
+
+# 27. AI Autoscaling Decision
+
+A practical autoscaling system might look at:
+
+```text
+                 Metrics
+                    ↓
+        ┌───────────┼───────────┐
+        ↓           ↓           ↓
+   Queue Depth   P95 Latency   GPU Usage
+        \           |           /
+         \          |          /
+                  ↓
+              Autoscaler
+                  ↓
+          Scale Up / Down
+```
+
+---
+
+# 28. Intelligent Model Routing + Autoscaling
+
+Now combine everything.
+
+```text
+                         USER
+                           ↓
+                     API Gateway
+                           ↓
+                     Rate Limiter
+                           ↓
+                     Model Router
+                    /      |      \
+                   ↓       ↓       ↓
+                Small   Medium   Large
+                   \       |       /
+                    \      |      /
+                     Model Servers
+                           ↓
+                        GPUs
+                           ↑
+                           |
+                     Autoscaler
+                           ↑
+              ┌────────────┼────────────┐
+              │            │            │
+          Queue Depth    Latency      GPU Load
+```
+
+This is becoming a real production AI platform.
+
+---
+
+# 🏆 29. Interview Architecture Question
+
+### Question:
+
+> Design an AI API that serves 100,000 users while minimizing latency and cost.
+
+Don't immediately say:
+
+> "Use a large GPU cluster."
+
+Instead walk through:
+
+### Step 1 — Entry
+
+```text
+Global Load Balancer
+```
+
+### Step 2 — Protection
+
+```text
+Authentication
+Rate Limiting
+WAF
+```
+
+### Step 3 — Routing
+
+```text
+AI Gateway
+Model Router
+```
+
+### Step 4 — Optimization
+
+```text
+Cache
+Batching
+Prompt optimization
+```
+
+### Step 5 — Inference
+
+```text
+Model servers
+GPU cluster
+```
+
+### Step 6 — Scaling
+
+```text
+Autoscaling
+Queue-based scaling
+```
+
+### Step 7 — Reliability
+
+```text
+Fallback
+Circuit breaker
+Multi-region
+```
+
+### Step 8 — Observability
+
+```text
+Latency
+Cost
+Quality
+Errors
+GPU utilization
+```
+
+That's a strong system-design answer.
+
+---
+
+# 💼 AI INTERVIEW QUESTIONS
+
+### Q1. Why use model routing?
+
+**Answer:**
+
+To select an appropriate model for each request based on factors such as complexity, quality requirements, latency, cost, and availability.
+
+---
+
+### Q2. How can you reduce LLM inference cost?
+
+Say:
+
+```text
+1. Model routing
+2. Smaller models
+3. Caching
+4. Quantization
+5. Batching
+6. Prompt optimization
+7. Token limits
+8. Avoid unnecessary calls
+9. Autoscaling
+10. Appropriate hardware
+```
+
+---
+
+### Q3. What metrics would you use for AI autoscaling?
+
+Mention:
+
+```text
+Queue depth
+P95/P99 latency
+Requests/sec
+Tokens/sec
+GPU utilization
+GPU memory
+Active requests
+KV-cache utilization
+Error rate
+```
+
+---
+
+### Q4. Why not scale purely on CPU?
+
+Because LLM inference is often heavily constrained by **GPU compute and memory**, and useful scaling signals include queue depth, active sequences, token throughput, GPU utilization, and latency.
+
+---
+
+# 🧪 TODAY'S MINI PROJECT
+
+## Build: Intelligent AI Model Router
+
+Create a Python simulation.
+
+Input:
+
+```python
+requests = [
+    {"task": "simple", "complexity": 0.2},
+    {"task": "coding", "complexity": 0.6},
+    {"task": "reasoning", "complexity": 0.9},
+]
+```
+
+Models:
+
+```python
+models = {
+    "small": {
+        "max_complexity": 0.4,
+        "cost": 0.01
+    },
+    "medium": {
+        "max_complexity": 0.7,
+        "cost": 0.05
+    },
+    "large": {
+        "max_complexity": 1.0,
+        "cost": 0.20
+    }
+}
+```
+
+Your router should:
+
+```text
+Request
+   ↓
+Read complexity
+   ↓
+Select cheapest acceptable model
+   ↓
+Return model
+```
+
+Then add:
+
+```text
+Fallback
+Cost calculation
+Request counter
+Average complexity
+```
+
+### 🎯 Goal
+
+Make the program answer:
+
+```text
+Request 1 → small
+Request 2 → medium
+Request 3 → large
+```
+
+Then calculate:
+
+```text
+Total inference cost
+```
+
+---
+
+# 🧠 ACTIVE RECALL
+
+**Don't look back. Answer these yourself.**
+
+### DSA
+
+1. Why isn't `visited[node]` enough for bitmask BFS?
+2. What does `(node, mask)` represent?
+3. How do you create the full mask?
+4. What does `mask | (1 << i)` do?
+5. What does `mask & -mask` give?
+6. How do you determine whether `A` is a subset of `B`?
+7. When should you consider bitmask DP?
+8. When should you consider Meet-in-the-Middle?
+
+### AI
+
+9. What is model routing?
+10. Why shouldn't every request use the largest model?
+11. What signals can determine model selection?
+12. What is queue-based autoscaling?
+13. Why is GPU utilization important?
+14. What is scale-to-zero?
+15. What is a fallback model?
+16. How would you design an AI service for 100,000 users?
+
+---
+
+# 🧠 MEMORY PALACE
+
+Remember today's DSA with:
+
+> **STATE → MASK → POSITION → TRANSITION**
+
+For AI:
+
+> **ROUTE → SCALE → SERVE → OBSERVE**
+
+And the complete production flow:
+
+```text
+REQUEST
+   ↓
+ROUTE
+   ↓
+CACHE
+   ↓
+QUEUE
+   ↓
+MODEL
+   ↓
+SCALE
+   ↓
+MONITOR
+   ↓
+FALLBACK
+```
+
+---
+
+# 📊 150-DAY PROGRESS
+
+```text
+███████████████████████████████░░░░░░░  77.3%
+
+116 / 150
+34 DAYS REMAINING
+```
+
+| Milestone   | Status       |
+| ----------- | ------------ |
+| Day 100     | ✅ Complete   |
+| Day 110     | ✅ Complete   |
+| **Day 116** | 🟢 **TODAY** |
+| Day 120     | 🔜 80%       |
+| Day 125     | 🔜 83.3%     |
+| Day 130     | 🔜 86.7%     |
+| Day 140     | 🔜 93.3%     |
+| Day 150     | 🏆 100%      |
+
+---
+
+# 🔮 DAY 117 PREVIEW
+
+### 🧠 DSA
+
+**Advanced Bitmask + Graph Optimization**
+
+* Bitmask shortest paths
+* State compression
+* Subset transitions
+* Bitmask DP optimization
+* Advanced interview problems
+* TSP deeper optimization
+
+### 🤖 AI Engineering
+
+**AI Gateway + Production Model Routing**
+
+* AI Gateway architecture
+* Routing policies
+* Fallback chains
+* Rate limiting
+* Circuit breakers
+* Model cascading
+* Quality-aware routing
+* Cost-aware routing
+* Production AI gateway design
+
+## 🔥 Today's placement challenge
+
+Before finishing today, be able to explain this in **60 seconds**:
+
+> **"How would you design an AI system that automatically chooses between a small, medium, and large LLM while maintaining quality, latency, and cost targets?"**
+
+If you can explain that clearly **and** code `(node, mask)` BFS without looking at notes, today's Day 116 objective is achieved.
