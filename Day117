@@ -1,0 +1,1520 @@
+# 🚀 TODAY'S LEARNING — DAY 117/150
+
+**Progress:** 117/150 → **78% complete**
+**Remaining:** 33 days
+**Phase:** 🔥 Advanced DSA + Production AI Engineering
+
+### 🎯 Today's Theme
+
+🧠 **DSA:** Bitmask + Graph Optimization — State Compression & Advanced Shortest Paths
+🤖 **AI Engineering:** AI Gateway + Production Model Routing
+
+Today we connect three things you've already learned:
+
+> **Graph + Bitmask + Shortest Path**
+
+and then build the production layer around AI models:
+
+> **API Gateway → AI Gateway → Router → Models → Fallback → Observability**
+
+---
+
+# 🧠 PART 1 — BITMASK + GRAPH OPTIMIZATION
+
+## 1. The Core Pattern
+
+You've already learned:
+
+```text
+Graph
++
+Visited state
+=
+BFS/DFS
+```
+
+But sometimes `visited[node]` isn't enough.
+
+Example:
+
+> Visit every important location with the minimum number of steps.
+
+Now the state becomes:
+
+```text
+(node, mask)
+```
+
+where:
+
+* `node` = current position
+* `mask` = everything collected/visited so far
+
+So instead of:
+
+```python
+visited[node]
+```
+
+we use:
+
+```python
+visited[node][mask]
+```
+
+This is **state-space graph modeling**.
+
+---
+
+# 2. Why This Works
+
+Imagine:
+
+```text
+A → B → C
+```
+
+You reach `B` in two different situations.
+
+### State 1
+
+```text
+(B, 001)
+```
+
+You've only visited A.
+
+### State 2
+
+```text
+(B, 111)
+```
+
+You've visited A, B and C.
+
+Although:
+
+```text
+node == B
+```
+
+the future possibilities are completely different.
+
+Therefore:
+
+```text
+(B,001) ≠ (B,111)
+```
+
+🔥 **This is one of the most important ideas in advanced DSA.**
+
+---
+
+# 3. State-Space Graph
+
+Think of every possible:
+
+```text
+(node, mask)
+```
+
+as a separate node in a larger graph.
+
+Original graph:
+
+```text
+A —— B
+|    |
+C —— D
+```
+
+State-space graph:
+
+```text
+(A,001)
+(B,001)
+(C,001)
+...
+(A,101)
+(B,101)
+(C,101)
+...
+```
+
+There can be up to:
+
+$$
+n \times 2^n
+$$
+
+states.
+
+That's why this technique works only when `n` is reasonably small.
+
+---
+
+# 4. The Most Important Transition
+
+Suppose:
+
+```python
+node = 2
+mask = 0101
+```
+
+You move to:
+
+```python
+next_node = 3
+```
+
+Update:
+
+```python
+new_mask = mask | (1 << next_node)
+```
+
+So:
+
+```text
+0101
+OR
+1000
+----
+1101
+```
+
+Now node 3 is marked visited.
+
+---
+
+# 5. Full Mask
+
+If there are `n` nodes:
+
+```python
+full_mask = (1 << n) - 1
+```
+
+Example:
+
+```text
+n = 4
+
+1 << 4
+= 10000
+
+10000 - 1
+= 01111
+```
+
+Therefore:
+
+```python
+mask == full_mask
+```
+
+means:
+
+> Every node has been visited.
+
+---
+
+# 6. Bitmask BFS Template ⭐⭐⭐
+
+Memorize this pattern:
+
+```python
+from collections import deque
+
+def shortest_path(graph):
+
+    n = len(graph)
+
+    full_mask = (1 << n) - 1
+
+    queue = deque()
+
+    visited = set()
+
+    for start in range(n):
+
+        mask = 1 << start
+
+        queue.append((start, mask, 0))
+
+        visited.add((start, mask))
+
+    while queue:
+
+        node, mask, dist = queue.popleft()
+
+        if mask == full_mask:
+            return dist
+
+        for nxt in graph[node]:
+
+            new_mask = mask | (1 << nxt)
+
+            state = (nxt, new_mask)
+
+            if state not in visited:
+
+                visited.add(state)
+
+                queue.append(
+                    (nxt, new_mask, dist + 1)
+                )
+
+    return -1
+```
+
+### ⭐ Pattern:
+
+```text
+Queue
+ ↓
+(node, mask, distance)
+ ↓
+Generate neighbors
+ ↓
+Update mask
+ ↓
+Visit new state
+```
+
+---
+
+# 7. Why BFS Gives the Shortest Path
+
+Every graph edge costs:
+
+```text
+1
+```
+
+BFS explores:
+
+```text
+distance 0
+distance 1
+distance 2
+distance 3
+...
+```
+
+Therefore, the first time we reach:
+
+```python
+mask == full_mask
+```
+
+we have the minimum number of edges.
+
+---
+
+# 8. Bitmask + Dijkstra
+
+Here's an important upgrade.
+
+Suppose moving between locations has different costs.
+
+Example:
+
+```text
+A → B = 5
+A → C = 2
+B → C = 10
+```
+
+BFS no longer works because edges don't have equal weights.
+
+We can use:
+
+```text
+Dijkstra + Bitmask
+```
+
+State:
+
+```python
+(node, mask)
+```
+
+Distance:
+
+```python
+dist[node][mask]
+```
+
+Priority queue:
+
+```python
+(heapq)
+```
+
+---
+
+# 9. Bitmask Dijkstra Template
+
+```python
+import heapq
+
+def solve(graph, n):
+
+    INF = float("inf")
+
+    dist = [
+        [INF] * (1 << n)
+        for _ in range(n)
+    ]
+
+    start_mask = 1
+
+    dist[0][start_mask] = 0
+
+    pq = [(0, 0, start_mask)]
+
+    while pq:
+
+        cost, node, mask = heapq.heappop(pq)
+
+        if cost != dist[node][mask]:
+            continue
+
+        for nxt, weight in graph[node]:
+
+            new_mask = mask | (1 << nxt)
+
+            new_cost = cost + weight
+
+            if new_cost < dist[nxt][new_mask]:
+
+                dist[nxt][new_mask] = new_cost
+
+                heapq.heappush(
+                    pq,
+                    (new_cost, nxt, new_mask)
+                )
+
+    return min(
+        dist[node][(1 << n) - 1]
+        for node in range(n)
+    )
+```
+
+This is a powerful pattern:
+
+```text
+Weighted graph
++
+Small number of special states
+=
+Dijkstra + State Compression
+```
+
+---
+
+# 10. When to Use Which Algorithm?
+
+This should become automatic.
+
+| Problem                            | Algorithm        |
+| ---------------------------------- | ---------------- |
+| Unweighted graph                   | BFS              |
+| Weighted positive edges            | Dijkstra         |
+| Negative edges                     | Bellman-Ford     |
+| 0/1 weights                        | 0–1 BFS          |
+| DAG                                | Topological DP   |
+| Visit-all state + unweighted       | Bitmask BFS      |
+| Visit-all state + positive weights | Bitmask Dijkstra |
+| Small subset optimization          | Bitmask DP       |
+
+🔥 This is your **graph algorithm decision tree**.
+
+---
+
+# 11. Bitmask + Obstacles
+
+Another common pattern:
+
+> Grid + collect all keys.
+
+Suppose keys are:
+
+```text
+a
+b
+c
+```
+
+Represent collected keys:
+
+```text
+001
+010
+100
+```
+
+All collected:
+
+```text
+111
+```
+
+State becomes:
+
+```python
+(row, col, mask)
+```
+
+Not just:
+
+```python
+(row, col)
+```
+
+because reaching the same cell with different keys collected produces different future possibilities.
+
+---
+
+# 12. Bitmask + Grid
+
+General pattern:
+
+```python
+queue = deque([
+    (row, col, mask, distance)
+])
+```
+
+Visited:
+
+```python
+visited.add((row, col, mask))
+```
+
+Transition:
+
+```python
+new_mask = mask
+```
+
+If you find a key:
+
+```python
+new_mask |= (1 << key_id)
+```
+
+This pattern appears in problems involving:
+
+* Keys
+* Doors
+* Treasures
+* Required items
+* Switches
+* Permissions
+* Collectibles
+
+---
+
+# 🧠 13. REAL INTERVIEW RECOGNITION
+
+If the interviewer says:
+
+> "There are only 10 important locations."
+
+Your brain should immediately ask:
+
+```text
+10
+ ↓
+2^10 = 1024
+ ↓
+Bitmask?
+```
+
+If they say:
+
+> "There are 50 locations."
+
+Don't automatically use bitmask.
+
+Because:
+
+```text
+2^50
+```
+
+is enormous.
+
+Instead consider:
+
+```text
+Graph structure
+Meet-in-the-Middle
+Greedy
+DP
+Approximation
+Other constraints
+```
+
+---
+
+# 14. Advanced State Modeling
+
+A state can contain multiple dimensions.
+
+For example:
+
+```text
+(node, mask, fuel)
+```
+
+or:
+
+```text
+(row, col, keys)
+```
+
+or:
+
+```text
+(city, stops, discount_used)
+```
+
+or:
+
+```text
+(position, mask, ability_used)
+```
+
+The key question is:
+
+> **What information from the past changes my future options?**
+
+That information belongs in the state.
+
+🔥 This is one of the most valuable DSA problem-solving skills you've learned so far.
+
+---
+
+# 🧠 UNIVERSAL STATE FORMULA
+
+When stuck, ask:
+
+```text
+What is my current position?
++
+What historical information affects the future?
+```
+
+Then:
+
+```text
+STATE = POSITION + RELEVANT HISTORY
+```
+
+Examples:
+
+```text
+Shortest path
+→ node
+
+Visit all nodes
+→ node + mask
+
+Keys and doors
+→ position + keys
+
+One-time discount
+→ node + discount_used
+
+Limited stops
+→ city + stops
+```
+
+---
+
+# 💻 TODAY'S DSA PROBLEMS
+
+### 🟢 1. LeetCode 78
+
+**Subsets**
+
+Pattern:
+
+```text
+Bitmask
+```
+
+### 🟡 2. LeetCode 847
+
+**Shortest Path Visiting All Nodes**
+
+Pattern:
+
+```text
+BFS + Bitmask
+```
+
+### 🟡 3. LeetCode 864
+
+**Shortest Path to Get All Keys**
+
+Pattern:
+
+```text
+Grid + BFS + Bitmask
+```
+
+### 🔴 4. Travelling Salesman Problem
+
+Pattern:
+
+```text
+Bitmask DP
+```
+
+### 🔴 5. Weighted Visit-All Graph
+
+Pattern:
+
+```text
+Dijkstra + Bitmask
+```
+
+---
+
+# 🤖 PART 2 — PRODUCTION AI ENGINEERING
+
+# AI GATEWAY + MODEL ROUTING
+
+You now know:
+
+```text
+API Gateway
+Model Serving
+Load Balancer
+Autoscaling
+Caching
+Fallback
+Multi-region
+```
+
+Today we put them together.
+
+---
+
+# 15. What Is an AI Gateway?
+
+An **AI Gateway** is an infrastructure layer between your application and AI models/providers.
+
+Instead of:
+
+```text
+Application
+   ↓
+OpenAI
+```
+
+you build:
+
+```text
+Application
+     ↓
+ AI Gateway
+     ↓
+┌────┼────┐
+↓    ↓    ↓
+Model A  Model B  Model C
+```
+
+The gateway controls how AI requests are routed and managed.
+
+---
+
+# 16. Why Do We Need One?
+
+Imagine your company uses:
+
+```text
+Model A
+Model B
+Model C
+```
+
+Without a gateway:
+
+```text
+App 1 → A
+App 2 → B
+App 3 → C
+```
+
+Every application implements:
+
+* Authentication
+* Retry
+* Logging
+* Rate limiting
+* Cost tracking
+* Routing
+* Fallback
+
+That's duplicated infrastructure.
+
+With a gateway:
+
+```text
+                 AI Gateway
+                /    |    \
+               /     |     \
+            Model A Model B Model C
+```
+
+Centralize those responsibilities.
+
+---
+
+# 17. AI Gateway Responsibilities
+
+A production AI gateway may handle:
+
+```text
+Authentication
+Rate limiting
+Model routing
+Fallback
+Retries
+Timeouts
+Caching
+Logging
+Tracing
+Token tracking
+Cost tracking
+Policy enforcement
+Provider abstraction
+```
+
+---
+
+# 18. Model Routing
+
+Suppose:
+
+```text
+Model A
+Fast + Cheap
+
+Model B
+Balanced
+
+Model C
+Slow + Expensive + Powerful
+```
+
+Router:
+
+```text
+Simple request
+      ↓
+     A
+
+Normal request
+      ↓
+     B
+
+Complex reasoning
+      ↓
+     C
+```
+
+---
+
+# 19. Model Cascading ⭐⭐⭐
+
+This is slightly different from routing.
+
+Instead of immediately choosing a large model:
+
+```text
+Request
+  ↓
+Small Model
+```
+
+If the result isn't good enough:
+
+```text
+Small Model
+     ↓
+Quality Check
+     ↓
+Fail
+     ↓
+Large Model
+```
+
+Architecture:
+
+```text
+Request
+   ↓
+Small Model
+   ↓
+Evaluator
+   ├── Good → Return
+   │
+   └── Bad
+        ↓
+     Large Model
+        ↓
+      Return
+```
+
+This can reduce cost because easy requests finish with the cheaper model.
+
+---
+
+# 20. Example
+
+User asks:
+
+> "Convert 10 km to miles."
+
+Small model:
+
+```text
+6.21 miles
+```
+
+Quality acceptable.
+
+Stop.
+
+But user asks:
+
+> "Analyze the security architecture of this distributed payment platform."
+
+Small model might fail the required quality threshold.
+
+Then:
+
+```text
+Small Model
+     ↓
+Quality Check
+     ↓
+Not sufficient
+     ↓
+Large Model
+```
+
+---
+
+# 21. Routing Policies
+
+There isn't one routing strategy.
+
+### Cost-based
+
+Choose cheapest acceptable model.
+
+### Latency-based
+
+Choose fastest model that meets quality requirements.
+
+### Quality-based
+
+Choose model with required capability.
+
+### Load-based
+
+Route traffic toward less-loaded model infrastructure.
+
+### User-tier-based
+
+For example:
+
+```text
+Free user → smaller model
+Enterprise → larger model
+```
+
+The actual policy depends on product requirements.
+
+---
+
+# 22. Fallback Chain
+
+Production architecture:
+
+```text
+Primary
+   ↓
+Timeout?
+   ↓
+Fallback 1
+   ↓
+Still failing?
+   ↓
+Fallback 2
+```
+
+Example:
+
+```text
+Model A
+  ↓
+Model B
+  ↓
+Model C
+```
+
+But be careful:
+
+> Unlimited retries are dangerous.
+
+You can create:
+
+```text
+Retry storm
+```
+
+Instead use:
+
+```text
+Timeout
++
+Retry limit
++
+Exponential backoff
++
+Circuit breaker
++
+Fallback
+```
+
+---
+
+# 23. Circuit Breaker + AI
+
+Suppose Model A is failing repeatedly.
+
+Without protection:
+
+```text
+1000 requests
+ ↓
+Model A
+ ↓
+1000 failures
+ ↓
+Retry
+ ↓
+2000 requests
+ ↓
+System overload
+```
+
+Bad.
+
+Circuit breaker:
+
+```text
+Model A
+ ↓
+Failure rate high
+ ↓
+Circuit OPEN
+ ↓
+Stop sending traffic
+ ↓
+Fallback Model
+```
+
+After a recovery period:
+
+```text
+Test request
+ ↓
+Healthy?
+ ↓
+Resume traffic
+```
+
+---
+
+# 24. AI Gateway Architecture
+
+Here's an interview-ready design:
+
+```text
+                         USER
+                           │
+                           ▼
+                    Load Balancer
+                           │
+                           ▼
+                     API Gateway
+                           │
+                    Authentication
+                           │
+                    Rate Limiting
+                           │
+                           ▼
+                      AI GATEWAY
+                           │
+             ┌─────────────┼─────────────┐
+             │             │             │
+          Cache         Router       Policy Check
+             │             │             │
+             └─────────────┼─────────────┘
+                           │
+                 ┌─────────┼─────────┐
+                 ▼         ▼         ▼
+              Model A   Model B   Model C
+                 │         │         │
+                 └─────────┼─────────┘
+                           ▼
+                       Evaluator
+                           │
+                    ┌──────┴──────┐
+                    ▼             ▼
+                  Pass          Fail
+                    │             │
+                    ▼             ▼
+                  User       Fallback Model
+```
+
+Around everything:
+
+```text
+Observability
+Security
+Cost Tracking
+Audit Logs
+```
+
+---
+
+# 25. Provider Abstraction
+
+Suppose your company changes AI providers.
+
+Without abstraction:
+
+```text
+Application
+ ↓
+Provider-specific API
+```
+
+Huge migration problem.
+
+With:
+
+```text
+Application
+ ↓
+AI Gateway
+ ↓
+Provider A / B / C
+```
+
+the application can use a common internal interface.
+
+For example:
+
+```python
+response = ai_gateway.generate(
+    model="smart",
+    prompt=prompt
+)
+```
+
+The gateway decides which underlying provider/model to use.
+
+---
+
+# 26. AI Gateway and Your Farm Marketplace Project 🚜
+
+This connects directly to your project.
+
+Your architecture could be:
+
+```text
+Farmer / Buyer
+      ↓
+React Native App
+      ↓
+Backend API
+      ↓
+AI Gateway
+      ↓
+Model Router
+ ┌────┼─────┐
+ ↓    ↓     ↓
+Small  RAG  Large
+Model  Model Model
+      ↓
+Farm Knowledge
+      ↓
+Vector Database
+      ↓
+Response
+```
+
+Example:
+
+### Simple question
+
+> "What is today's tomato price?"
+
+Could use:
+
+```text
+RAG / database
+```
+
+rather than an expensive LLM.
+
+### Complex question
+
+> "Why are my tomatoes showing these symptoms and what should I check?"
+
+Potentially:
+
+```text
+RAG + capable model
+```
+
+with appropriate safety and domain constraints.
+
+---
+
+# 27. Production Cost Equation
+
+Think about total AI cost as roughly:
+
+```text
+Total Cost
+=
+Input Tokens
++
+Output Tokens
++
+Embedding
++
+Retrieval Infrastructure
++
+GPU/Inference
++
+Storage
++
+Network
+```
+
+Therefore reducing cost isn't simply:
+
+> "Use a cheaper model."
+
+You can also reduce:
+
+```text
+Prompt size
+Output length
+Repeated requests
+Unnecessary model calls
+Duplicate embeddings
+Idle infrastructure
+```
+
+---
+
+# 28. AI Quality Guardrail
+
+Routing based only on cost is dangerous.
+
+Suppose:
+
+```text
+Cheap model → answer
+```
+
+but the answer is incorrect.
+
+Therefore production routing can include:
+
+```text
+Request
+ ↓
+Model
+ ↓
+Quality / Safety check
+ ↓
+Pass → User
+Fail → Escalate
+```
+
+This is **quality-aware model cascading**.
+
+---
+
+# 💼 INTERVIEW QUESTIONS
+
+## Q1. What is an AI Gateway?
+
+**Answer:**
+
+> An AI Gateway is an abstraction and control layer between applications and AI models that centralizes concerns such as authentication, routing, rate limiting, caching, observability, cost tracking, retries, and fallback.
+
+---
+
+## Q2. What is model cascading?
+
+> A cheaper or smaller model handles a request first, and if the response fails a quality or confidence threshold, the request is escalated to a more capable model.
+
+---
+
+## Q3. Why use a circuit breaker?
+
+> To prevent repeated requests from being sent to an unhealthy model or provider and causing cascading failures.
+
+---
+
+## Q4. How would you reduce AI cost?
+
+Answer:
+
+```text
+Model routing
+Caching
+Model cascading
+Prompt optimization
+Token limits
+Batching
+Quantization
+Autoscaling
+Avoid unnecessary calls
+```
+
+---
+
+## Q5. How would you handle a model outage?
+
+Say:
+
+```text
+Detect failure
+ ↓
+Timeout
+ ↓
+Limited retry
+ ↓
+Circuit breaker
+ ↓
+Fallback model/provider
+ ↓
+Monitor recovery
+```
+
+---
+
+# 🛠️ MINI PROJECT — BUILD AN AI GATEWAY SIMULATOR
+
+Create:
+
+```python
+class AIGateway:
+
+    def route(self, request):
+        pass
+
+    def call_model(self, model, request):
+        pass
+
+    def fallback(self, request):
+        pass
+```
+
+Models:
+
+```python
+models = {
+    "small": {
+        "cost": 0.01,
+        "quality": 0.75
+    },
+    "medium": {
+        "cost": 0.05,
+        "quality": 0.88
+    },
+    "large": {
+        "cost": 0.20,
+        "quality": 0.96
+    }
+}
+```
+
+Request:
+
+```python
+request = {
+    "complexity": 0.85,
+    "required_quality": 0.90
+}
+```
+
+Your gateway should determine:
+
+```text
+Small?
+   ↓
+Quality insufficient
+
+Medium?
+   ↓
+Quality insufficient
+
+Large?
+   ↓
+Accept
+```
+
+Then calculate:
+
+```text
+Selected model
+Total cost
+Fallback count
+Success/failure
+```
+
+### 🔥 Extension
+
+Add:
+
+```text
+Rate limiter
+Cache
+Retry
+Circuit breaker
+```
+
+This mini-project can later become part of your **AI Engineer portfolio**.
+
+---
+
+# 🧠 ACTIVE RECALL — DAY 117
+
+Don't look back while answering.
+
+### DSA
+
+1. Why is `(node, mask)` a state?
+2. Why can't we use `visited[node]`?
+3. How do you generate the full mask?
+4. When does bitmask BFS work?
+5. When would you use Dijkstra + bitmask instead?
+6. What does `mask | (1 << i)` do?
+7. Give three examples of state compression.
+8. What question should you ask when designing a DP state?
+
+### AI
+
+9. What is an AI Gateway?
+10. Why use an AI Gateway instead of calling models directly?
+11. What is model routing?
+12. What is model cascading?
+13. What is a fallback chain?
+14. What is a circuit breaker?
+15. How can model routing reduce cost?
+16. How would you handle a complete model-provider outage?
+
+---
+
+# 🧠 THE TWO THINGS TO REMEMBER TODAY
+
+### DSA
+
+> **If history changes the future, history belongs in the state.**
+
+```text
+Graph
++
+Relevant history
+=
+State
+```
+
+### AI
+
+> **Don't send every request to the biggest model. Route intelligently.**
+
+```text
+Request
+ ↓
+Analyze
+ ↓
+Route
+ ↓
+Serve
+ ↓
+Evaluate
+ ↓
+Fallback if necessary
+```
+
+---
+
+# 📊 YOUR 150-DAY PROGRESS
+
+```text
+███████████████████████████████░░░░░░░  78%
+
+117 / 150
+33 DAYS REMAINING
+```
+
+| Milestone   | Status       |
+| ----------- | ------------ |
+| Day 100     | ✅            |
+| Day 110     | ✅            |
+| **Day 117** | 🟢 **TODAY** |
+| Day 120     | 🔜 **80%**   |
+| Day 125     | 🔜 83.3%     |
+| Day 130     | 🔜 86.7%     |
+| Day 140     | 🔜 93.3%     |
+| Day 150     | 🏆 100%      |
+
+---
+
+# 🔮 DAY 118 PREVIEW
+
+### 🧠 DSA
+
+**Advanced DP Optimization**
+
+* Bitmask DP optimization
+* State reduction
+* Transition optimization
+* Subset DP
+* Meet-in-the-Middle revision
+* Advanced interview patterns
+
+### 🤖 AI Engineering
+
+**Production RAG + AI Gateway Integration**
+
+* RAG behind an AI Gateway
+* Retrieval routing
+* Query classification
+* Cache-aware RAG
+* Multi-model RAG
+* RAG fallback
+* Retrieval failures
+* Production RAG architecture
+
+🔥 **Day 117 = Advanced state modeling + production AI gateway thinking.**
