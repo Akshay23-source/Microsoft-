@@ -1,0 +1,1492 @@
+# 🚀 TODAY'S LEARNING — DAY 118/150
+
+**Progress:** 118/150 → **78.7% complete**  
+**Remaining:** 32 days  
+**Phase:** 🔥 Advanced DSA + Production AI Engineering
+
+## 🎯 Today's Theme
+
+🧠 **DSA:** Advanced DP Optimization — Bitmask DP, State Reduction & Meet-in-the-Middle  
+🤖 **AI Engineering:** Production RAG + AI Gateway Integration
+
+Today is important because we're moving from **knowing individual techniques** to understanding **how to combine them in interview problems and production AI systems**.
+
+---
+
+# 🧠 PART 1 — ADVANCED DP OPTIMIZATION
+
+## 1. First: What Makes DP Hard?
+
+The difficult part of DP usually isn't writing:
+
+```python
+dp = [...]
+```
+
+The difficult part is deciding:
+
+> **What exactly should `dp` represent?**
+
+A good DP state should contain **only the information required to determine future decisions**.
+
+This is the central idea of **state reduction**.
+
+---
+
+# 2. State Reduction ⭐⭐⭐
+
+Imagine:
+
+```text
+dp[position][visited][previous_value][cost][time]
+```
+
+This might be unnecessarily large.
+
+Ask:
+
+> Does the future actually depend on all five values?
+
+If `previous_value` can be derived from `visited`, remove it.
+
+If `cost` is already stored in `dp`, don't duplicate it.
+
+The goal is:
+
+```text
+Large state
+    ↓
+Remove unnecessary information
+    ↓
+Smaller state
+    ↓
+Faster DP
+```
+
+---
+
+# 3. Example — Assignment Problem
+
+Suppose there are:
+
+```text
+n workers
+n jobs
+```
+
+A naive state might be:
+
+```python
+dp[worker][job][assigned_jobs]
+```
+
+But `worker` can actually be derived from:
+
+```python
+worker = mask.bit_count()
+```
+
+Therefore:
+
+```python
+dp[mask]
+```
+
+may be enough.
+
+🔥 This is state compression.
+
+---
+
+# 4. Bitmask DP
+
+Suppose:
+
+```text
+mask = 10110
+```
+
+This represents which jobs have already been assigned.
+
+Then:
+
+```python
+worker = mask.bit_count()
+```
+
+tells us which worker we're assigning next.
+
+So:
+
+```python
+dp[mask]
+```
+
+can mean:
+
+> Minimum cost after assigning all jobs represented by `mask`.
+
+---
+
+# 5. Assignment DP Example
+
+Cost matrix:
+
+```text
+        Job0 Job1 Job2
+W0        9    2    7
+W1        6    4    3
+W2        5    8    1
+```
+
+Start:
+
+```text
+mask = 000
+```
+
+No jobs assigned.
+
+Worker:
+
+```python
+worker = mask.bit_count()
+```
+
+So:
+
+```text
+000 → worker 0
+001 → worker 1
+011 → worker 2
+111 → complete
+```
+
+Transition:
+
+```python
+for job in range(n):
+
+    if not (mask & (1 << job)):
+
+        new_mask = mask | (1 << job)
+
+        dp[new_mask] = min(
+            dp[new_mask],
+            dp[mask] + cost[worker][job]
+        )
+```
+
+---
+
+# 6. Complexity
+
+There are:
+
+```text
+2^n masks
+```
+
+and for each mask we consider:
+
+```text
+n jobs
+```
+
+Therefore:
+
+\[
+O(n2^n)
+\]
+
+
+
+This is dramatically better than trying all:
+
+```text
+n!
+```
+
+assignments when `n` grows.
+
+---
+
+# 7. Bitmask DP vs Brute Force
+
+For:
+
+```text
+n = 10
+```
+
+Brute force:
+
+```text
+10! = 3,628,800
+```
+
+Bitmask DP:
+
+```text
+10 × 2^10
+= 10,240
+```
+
+Huge difference.
+
+---
+
+# 8. Subset DP
+
+Now another pattern:
+
+```python
+dp[mask]
+```
+
+doesn't necessarily mean an assignment.
+
+It could mean:
+
+```text
+dp[mask] = best answer using elements in mask
+```
+
+Examples:
+
+```text
+Maximum score
+Minimum cost
+Number of ways
+Minimum operations
+Maximum compatibility
+```
+
+---
+
+# 9. Transition Optimization
+
+Suppose:
+
+```python
+dp[mask]
+```
+
+needs to consider every subset of `mask`.
+
+Naively:
+
+```python
+for sub in range(1 << n):
+    ...
+```
+
+would be terrible.
+
+Instead:
+
+```python
+sub = mask
+
+while sub:
+
+    # use sub
+
+    sub = (sub - 1) & mask
+```
+
+This enumerates only submasks of `mask`.
+
+---
+
+# 10. Why `(sub - 1) & mask`?
+
+Suppose:
+
+```text
+mask = 10110
+```
+
+Start:
+
+```text
+sub = 10110
+```
+
+Then:
+
+```text
+sub - 1
+```
+
+produces:
+
+```text
+10101
+```
+
+AND with:
+
+```text
+10110
+```
+
+gives:
+
+```text
+10100
+```
+
+Next submask.
+
+Eventually:
+
+```text
+10000
+00110
+00100
+00010
+00000
+```
+
+This is the classic submask iteration trick.
+
+---
+
+# 11. Subset DP Complexity
+
+Across all masks and their submasks:
+
+\[
+O(3^n)
+\]
+
+
+
+This is expensive, but sometimes much better than a naive approach.
+
+---
+
+# 12. Meet-in-the-Middle ⭐⭐⭐
+
+Now consider:
+
+```text
+n = 40
+```
+
+Full subset enumeration:
+
+```text
+2^40
+```
+
+Too large.
+
+Split:
+
+```text
+20 elements + 20 elements
+```
+
+Generate:
+
+```text
+2^20
+```
+
+subsets for each half.
+
+Then combine them.
+
+The general strategy:
+
+```text
+                 Problem
+                    │
+            ┌───────┴───────┐
+            ↓               ↓
+        Left Half       Right Half
+            ↓               ↓
+       Generate sums   Generate sums
+            ↓               ↓
+            └───────┬───────┘
+                    ↓
+                 Combine
+```
+
+---
+
+# 13. Example — Closest Subset Sum
+
+Suppose:
+
+```python
+arr = [3, 8, 2, 9, 7, 4]
+target = 20
+```
+
+Split:
+
+```text
+Left:
+3, 8, 2
+
+Right:
+9, 7, 4
+```
+
+Generate all subset sums.
+
+Then search for:
+
+```text
+left_sum + right_sum
+```
+
+closest to:
+
+```text
+20
+```
+
+This technique becomes useful when `n` is around 30–40.
+
+---
+
+# 14. When to Use Meet-in-the-Middle
+
+Think:
+
+```text
+n ≤ 20
+   ↓
+Bitmask DP / subset enumeration
+
+n ≈ 30–40
+   ↓
+Meet-in-the-Middle
+
+n large
+   ↓
+Look for another mathematical/greedy/DP structure
+```
+
+These aren't rigid limits, but they are excellent interview heuristics.
+
+---
+
+# 🧠 15. Advanced DP Recognition
+
+When you see:
+
+### "Choose some items"
+
+Think:
+
+```text
+Subset DP
+```
+
+### "Visit every item"
+
+Think:
+
+```text
+Bitmask
+```
+
+### "Assign each person exactly once"
+
+Think:
+
+```text
+Bitmask DP
+```
+
+### "n around 40"
+
+Think:
+
+```text
+Meet-in-the-Middle
+```
+
+### "Need all subsets of a subset"
+
+Think:
+
+```text
+Submask enumeration
+```
+
+### "History affects future"
+
+Think:
+
+```text
+State compression
+```
+
+---
+
+# 🔥 16. The DP State Test
+
+Whenever you're designing a DP, ask these four questions:
+
+### 1️⃣ What decisions have already been made?
+
+### 2️⃣ What information from those decisions affects the future?
+
+### 3️⃣ Can some information be derived instead of stored?
+
+### 4️⃣ Can I compress the remaining state?
+
+This prevents huge, unnecessary DP states.
+
+---
+
+# 💻 TODAY'S DSA CODE CHALLENGE
+
+Implement assignment DP:
+
+```python
+def minimum_assignment(cost):
+
+    n = len(cost)
+
+    INF = float("inf")
+
+    dp = [INF] * (1 << n)
+
+    dp[0] = 0
+
+    for mask in range(1 << n):
+
+        worker = mask.bit_count()
+
+        if worker == n:
+            continue
+
+        for job in range(n):
+
+            if not (mask & (1 << job)):
+
+                new_mask = mask | (1 << job)
+
+                dp[new_mask] = min(
+                    dp[new_mask],
+                    dp[mask] + cost[worker][job]
+                )
+
+    return dp[-1]
+```
+
+Test:
+
+```python
+cost = [
+    [9, 2, 7],
+    [6, 4, 3],
+    [5, 8, 1]
+]
+
+print(minimum_assignment(cost))
+```
+
+Expected answer:
+
+```text
+9
+```
+
+One optimal assignment is:
+
+```text
+W0 → Job1 = 2
+W1 → Job0 = 6
+W2 → Job2 = 1
+
+Total = 9
+```
+
+---
+
+# 🤖 PART 2 — PRODUCTION RAG + AI GATEWAY
+
+Now let's combine yesterday's **AI Gateway** with your earlier **RAG knowledge**.
+
+---
+
+# 17. The Problem With Basic RAG
+
+Basic architecture:
+
+```text
+User
+ ↓
+Embedding
+ ↓
+Vector DB
+ ↓
+Retrieved documents
+ ↓
+LLM
+ ↓
+Answer
+```
+
+This works for a prototype.
+
+But production systems have more questions:
+
+> Which retrieval strategy should we use?
+
+> Which model should answer?
+
+> What if retrieval fails?
+
+> What if the question doesn't require RAG?
+
+> What if the retrieved documents are unauthorized?
+
+> What if the answer requires a stronger model?
+
+That's where an **AI Gateway + RAG Router** becomes useful.
+
+---
+
+# 18. Production RAG Architecture
+
+```text
+                         USER
+                           │
+                           ▼
+                    API Gateway
+                           │
+                    Authentication
+                           │
+                    Rate Limiting
+                           │
+                           ▼
+                     AI Gateway
+                           │
+                    Query Classifier
+                           │
+             ┌─────────────┼─────────────┐
+             ↓             ↓             ↓
+          Simple         RAG          Complex
+             │             │             │
+             ↓             ↓             ↓
+          Small        Retriever       Large
+          Model            │            Model
+                           ↓
+                       Vector DB
+                           │
+                       Reranker
+                           │
+                       Context
+                           │
+                           ▼
+                          LLM
+                           │
+                     Output Guardrail
+                           │
+                           ▼
+                         USER
+```
+
+---
+
+# 19. Query Classification
+
+Not every query needs retrieval.
+
+Example:
+
+> "What is 25 × 4?"
+
+No company knowledge required.
+
+Use:
+
+```text
+Small model / calculator
+```
+
+But:
+
+> "What is the return policy for Farm Marketplace?"
+
+Requires:
+
+```text
+Internal knowledge
+```
+
+Use:
+
+```text
+RAG
+```
+
+Another:
+
+> "Analyze these three agricultural reports and compare their findings."
+
+Could require:
+
+```text
+RAG + stronger model
+```
+
+Therefore:
+
+```text
+Query
+ ↓
+Classify
+ ↓
+Choose pipeline
+```
+
+---
+
+# 20. RAG Router
+
+The router could classify:
+
+```text
+GENERAL
+RAG
+COMPLEX_RAG
+TOOL_USE
+```
+
+Example:
+
+```python
+def route_query(query):
+
+    if is_simple(query):
+        return "small_model"
+
+    if requires_documents(query):
+        return "rag"
+
+    if requires_complex_reasoning(query):
+        return "complex_rag"
+
+    return "default"
+```
+
+This is a simplified example, but the architecture is important.
+
+---
+
+# 21. Retrieval Routing
+
+Even RAG doesn't need one retrieval strategy.
+
+Possible routes:
+
+```text
+Keyword Search
+Vector Search
+Hybrid Search
+Metadata Filter
+SQL
+Graph Search
+```
+
+For example:
+
+> "Orders from Karnataka in September"
+
+might be better handled by:
+
+```text
+Metadata / SQL filtering
+```
+
+rather than pure semantic search.
+
+While:
+
+> "How does soil moisture affect crop yield?"
+
+might benefit from:
+
+```text
+Semantic vector retrieval
+```
+
+---
+
+# 22. Hybrid Search
+
+Combine:
+
+```text
+Keyword search
++
+Vector search
+```
+
+Example:
+
+```text
+User query
+    ↓
+ ┌──┴────┐
+ ↓       ↓
+BM25   Vector
+ ↓       ↓
+ └──┬────┘
+    ↓
+Fusion
+    ↓
+Reranker
+    ↓
+Top documents
+```
+
+Why?
+
+Keyword search is good for:
+
+```text
+Exact names
+Product IDs
+Technical terms
+Numbers
+```
+
+Vector search is good for:
+
+```text
+Meaning
+Semantic similarity
+Paraphrases
+Conceptual questions
+```
+
+---
+
+# 23. Metadata Filtering ⭐⭐⭐
+
+Suppose your Farm Marketplace RAG contains:
+
+```text
+Farmer A documents
+Farmer B documents
+Farmer C documents
+```
+
+User A asks:
+
+> "Show my payment history."
+
+You must NOT retrieve:
+
+```text
+Farmer B
+Farmer C
+```
+
+Therefore authorization should influence retrieval.
+
+Conceptually:
+
+```text
+User identity
+     ↓
+Authorization
+     ↓
+Metadata filter
+     ↓
+Retrieval
+```
+
+Not:
+
+```text
+Retrieve everything
+     ↓
+Filter later
+```
+
+That can create security risks.
+
+---
+
+# 24. Tenant-Aware RAG
+
+For a multi-tenant application:
+
+```text
+tenant_id
+user_id
+role
+document_id
+```
+
+could be stored as metadata.
+
+Example:
+
+```python
+metadata = {
+    "tenant_id": "farm_001",
+    "user_id": "user_42",
+    "document_type": "invoice"
+}
+```
+
+Then retrieval can enforce:
+
+```python
+filter = {
+    "tenant_id": current_tenant
+}
+```
+
+Additional authorization may be required depending on the application.
+
+---
+
+# 25. RAG Cache
+
+Suppose the same query is asked 1000 times.
+
+Without cache:
+
+```text
+1000 requests
+ ↓
+1000 retrieval operations
+ ↓
+1000 LLM calls
+```
+
+With caching:
+
+```text
+First request
+ ↓
+RAG
+ ↓
+Cache
+
+Next requests
+ ↓
+Cache
+```
+
+This can reduce:
+
+```text
+Latency
+Cost
+Vector DB load
+LLM load
+```
+
+But be careful with:
+
+```text
+Freshness
+Authorization
+User-specific context
+Data changes
+```
+
+Never blindly share cached responses between users or tenants.
+
+---
+
+# 26. Retrieval Failure
+
+Suppose:
+
+```text
+User asks question
+       ↓
+Retriever
+       ↓
+No relevant documents
+```
+
+Don't automatically hallucinate.
+
+Possible strategy:
+
+```text
+No useful evidence
+       ↓
+Return:
+"I couldn't find enough information..."
+```
+
+or:
+
+```text
+No evidence
+ ↓
+Try alternate retrieval
+ ↓
+Still insufficient
+ ↓
+Escalate / ask clarification
+```
+
+This is much safer than pretending the answer is grounded.
+
+---
+
+# 27. RAG + Model Cascading
+
+Combine today's concepts:
+
+```text
+Query
+ ↓
+Classifier
+ ↓
+RAG
+ ↓
+Small Model
+ ↓
+Quality Check
+ ├── Good → Answer
+ │
+ └── Poor
+      ↓
+   Large Model
+      ↓
+    Answer
+```
+
+This gives:
+
+```text
+Lower average cost
++
+Higher quality on difficult queries
+```
+
+---
+
+# 28. Production RAG Failure Modes
+
+Know these for interviews.
+
+### Failure 1 — Bad retrieval
+
+Relevant document never reaches the model.
+
+### Failure 2 — Wrong document
+
+Retrieved content is irrelevant.
+
+### Failure 3 — Too much context
+
+LLM receives unnecessary information.
+
+### Failure 4 — Stale documents
+
+Knowledge is outdated.
+
+### Failure 5 — Unauthorized retrieval
+
+User accesses information they shouldn't see.
+
+### Failure 6 — Prompt injection in documents
+
+Retrieved content contains malicious instructions.
+
+### Failure 7 — Hallucination
+
+Model generates unsupported information.
+
+---
+
+# 29. RAG Evaluation
+
+Don't only evaluate:
+
+```text
+"Did the answer sound good?"
+```
+
+Measure:
+
+### Retrieval metrics
+
+```text
+Recall@K
+Precision@K
+MRR
+NDCG
+```
+
+### Generation metrics
+
+```text
+Faithfulness
+Groundedness
+Answer relevance
+Completeness
+```
+
+### System metrics
+
+```text
+Latency
+Cost
+Error rate
+Cache hit rate
+```
+
+---
+
+# 30. RAG Production Pipeline
+
+Your final mental model:
+
+```text
+USER
+ ↓
+AUTH
+ ↓
+AI GATEWAY
+ ↓
+QUERY CLASSIFIER
+ ↓
+┌───────────────┬────────────────┐
+↓               ↓                ↓
+Simple          RAG          Complex RAG
+↓               ↓                ↓
+Small        Retrieval         Retrieval
+Model           ↓                ↓
+                Filter          Reranker
+                ↓                ↓
+              Vector DB       Vector DB
+                ↓                ↓
+             Context         Context
+                ↓                ↓
+                LLM             Large LLM
+                 \              /
+                  \            /
+                   ↓          ↓
+                  Guardrails
+                      ↓
+                    USER
+```
+
+---
+
+# 🚜 FARM MARKETPLACE APPLICATION
+
+For your project, imagine a farmer asks:
+
+> **"What were my tomato sales last month and why did revenue decrease?"**
+
+A production system might do:
+
+```text
+User
+ ↓
+Authentication
+ ↓
+AI Gateway
+ ↓
+Query Classifier
+ ↓
+Structured data + RAG
+ ↓
+SQL → sales data
+ ↓
+RAG → agricultural/business context
+ ↓
+LLM
+ ↓
+Answer
+```
+
+This is important:
+
+### Don't force every question through vector search.
+
+If the question is:
+
+> "How many orders did I receive?"
+
+Use:
+
+```text
+SQL/database
+```
+
+If:
+
+> "Why does tomato demand usually fall during this period?"
+
+Use:
+
+```text
+RAG
+```
+
+If:
+
+> "Analyze my sales data and explain the likely reasons."
+
+Use:
+
+```text
+SQL + RAG + LLM
+```
+
+🔥 This is **intelligent retrieval routing**.
+
+---
+
+# 💼 INTERVIEW QUESTIONS
+
+### Q1. Does every RAG query need vector search?
+
+**Answer:**
+
+No. The query can be routed to structured databases, keyword search, vector search, hybrid retrieval, APIs, or other tools depending on the information required.
+
+---
+
+### Q2. Why should authorization happen before retrieval?
+
+Because retrieving unauthorized documents and filtering them afterward can expose sensitive information and create security risks.
+
+---
+
+### Q3. What happens if RAG retrieves nothing useful?
+
+Possible responses:
+
+```text
+Retry with another retrieval strategy
+Ask a clarification
+Return insufficient-evidence response
+Escalate to another workflow
+```
+
+The system should avoid fabricating unsupported information.
+
+---
+
+### Q4. Why combine SQL and RAG?
+
+SQL is useful for:
+
+```text
+Exact structured facts
+```
+
+RAG is useful for:
+
+```text
+Unstructured knowledge
+```
+
+Combining them allows an AI system to answer questions requiring both.
+
+---
+
+# 🛠️ MINI PROJECT — PRODUCTION RAG ROUTER
+
+Design this:
+
+```text
+User Query
+     ↓
+Query Classifier
+     ↓
+ ┌───┼──────────┐
+ ↓   ↓          ↓
+SQL RAG       General
+ ↓   ↓          ↓
+ DB Vector     Small LLM
+     DB
+      \          /
+       \        /
+        AI Gateway
+            ↓
+      Model Router
+            ↓
+        Evaluator
+            ↓
+       Final Answer
+```
+
+Implement a simple Python router:
+
+```python
+def route_query(query):
+
+    query = query.lower()
+
+    if "sales" in query or "orders" in query:
+        return "SQL"
+
+    if "policy" in query or "how does" in query:
+        return "RAG"
+
+    return "GENERAL"
+```
+
+Then improve it.
+
+Add:
+
+```text
+Metadata filtering
+Cache
+Fallback retrieval
+Model cascading
+Cost tracking
+```
+
+---
+
+# 🧠 ACTIVE RECALL — DAY 118
+
+Close the notes and answer:
+
+### DSA
+
+1. What does `dp[mask]` represent in assignment DP?
+2. Why can `worker = mask.bit_count()`?
+3. Why is assignment DP `O(n2^n)`?
+4. What is submask enumeration?
+5. Why is it approximately `O(3^n)`?
+6. When should you use Meet-in-the-Middle?
+7. What is state reduction?
+8. What four questions should you ask when designing a DP state?
+
+### AI
+
+9. What is an AI Gateway?
+10. Why doesn't every query need RAG?
+11. What is retrieval routing?
+12. Why combine SQL and RAG?
+13. Why is authorization important before retrieval?
+14. What is hybrid search?
+15. What happens when retrieval returns poor results?
+16. What are three major RAG failure modes?
+17. How would you reduce RAG cost?
+18. How would you design RAG for your Farm Marketplace?
+
+---
+
+# 🧠 TODAY'S MEMORY TRICKS
+
+### DSA
+
+Remember:
+
+> **MASK = WHAT HAVE I ALREADY CHOSEN?**
+
+Then:
+
+```text
+dp[mask]
+     ↓
+What have I selected?
+     ↓
+What can I select next?
+```
+
+And for advanced state:
+
+```text
+STATE =
+CURRENT POSITION
++
+INFORMATION THAT CHANGES THE FUTURE
+```
+
+---
+
+### AI
+
+Remember:
+
+> **Don't retrieve everything. Route intelligently.**
+
+```text
+QUESTION
+   ↓
+CLASSIFY
+   ↓
+SQL / RAG / GENERAL / TOOL
+   ↓
+MODEL
+   ↓
+EVALUATE
+   ↓
+ANSWER / ESCALATE
+```
+
+---
+
+# 📊 YOUR 150-DAY PROGRESS
+
+```text
+███████████████████████████████░░░░░░░  78.7%
+
+118 / 150
+32 DAYS REMAINING
+```
+
+| Milestone | Status |
+|---|---|
+| Day 100 | ✅ Complete |
+| Day 110 | ✅ Complete |
+| Day 115 | ✅ Complete |
+| **Day 118** | 🟢 **TODAY** |
+| Day 120 | 🔜 80% |
+| Day 125 | 🔜 83.3% |
+| Day 130 | 🔜 86.7% |
+| Day 140 | 🔜 93.3% |
+| Day 150 | 🏆 100% |
+
+---
+
+# 🔮 DAY 119 PREVIEW
+
+### 🧠 DSA
+**Advanced DP — Optimization & Pattern Recognition**
+- DP state compression
+- Transition optimization
+- Interval DP introduction
+- Partition DP
+- Bitmask DP revision
+- Hard interview patterns
+
+### 🤖 AI Engineering
+**Production RAG Security & Reliability**
+- RAG prompt injection
+- Data poisoning
+- Tenant isolation
+- Retrieval authorization
+- Document trust boundaries
+- Secure tool/RAG integration
+- RAG observability
+- Hallucination prevention
+
+## 🔥 Placement Challenge
+
+Before moving to Day 119, you should be able to answer:
+
+> **"How would you design a production RAG system that can decide whether to use SQL, vector search, or an LLM, while preventing unauthorized data access?"**
+
+That question combines **AI engineering + system design + security + your Farm Marketplace project** — exactly the kind of integrated thinking you want for AI Engineer interviews.
