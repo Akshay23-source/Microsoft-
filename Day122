@@ -1,0 +1,1102 @@
+# 🚀 TODAY'S LEARNING — DAY 122/150
+
+### 🎯 Placement Conversion Phase
+**Progress:** 122 / 150 → **81.3%**  
+**Remaining:** 28 days  
+**Next milestone:** Day 125 → 83.3%
+
+Today we move from **“I know the algorithms” → “I can solve and explain interview problems.”**
+
+---
+
+# 🧠 PART 1 — DSA
+## Advanced DP → Interview Problem Solving
+
+At this stage, don't try to memorize 100 DP problems.
+
+Your goal is to recognize **which DP pattern a new problem belongs to.**
+
+---
+
+## 1️⃣ The DP Recognition Framework
+
+Whenever you see a problem, ask:
+
+### Q1. Is there a sequence of decisions?
+
+Example:
+
+> You can either rob a house or skip it.
+
+Choices:
+
+```text
+Take
+Skip
+```
+
+➡️ DP candidate.
+
+### Q2. Are subproblems repeated?
+
+If solving:
+
+```text
+f(5)
+```
+
+requires:
+
+```text
+f(4)
+f(3)
+```
+
+and those calculations appear repeatedly,
+
+➡️ Memoization/DP.
+
+### Q3. Does the problem ask for an optimum/count/possibility?
+
+Common keywords:
+
+| Keyword | Likely DP |
+|---|---|
+| Maximum | DP |
+| Minimum | DP |
+| Number of ways | DP |
+| Can we? | DP |
+| Longest | DP |
+| Shortest | DP |
+| Best possible | DP |
+| Minimum cost | DP |
+
+But ⚠️ don't blindly use DP.
+
+You must check whether **greedy** can solve it.
+
+---
+
+# 2️⃣ DP vs Greedy
+
+This is a very common interview question.
+
+### Greedy
+
+Choose the best-looking option **right now**.
+
+```text
+Current best → take it → continue
+```
+
+### DP
+
+Consider multiple possibilities and remember results.
+
+```text
+Choice 1
+Choice 2
+Choice 3
+   ↓
+Best result
+```
+
+### Example
+
+Coin change:
+
+Coins:
+
+```text
+1, 3, 4
+```
+
+Target:
+
+```text
+6
+```
+
+Greedy:
+
+```text
+4 + 1 + 1
+= 3 coins
+```
+
+Optimal:
+
+```text
+3 + 3
+= 2 coins
+```
+
+Therefore greedy fails.
+
+➡️ DP is appropriate.
+
+---
+
+# 3️⃣ The Universal DP Interview Formula
+
+Memorize this:
+
+> **State → Choice → Transition → Base Case → Answer**
+
+Suppose:
+
+```text
+dp[i] = best answer using first i elements
+```
+
+Then determine:
+
+```text
+What choices do I have at i?
+```
+
+Then:
+
+```text
+dp[i] = best(choice1, choice2, ...)
+```
+
+Finally identify:
+
+```text
+base case
+```
+
+and:
+
+```text
+final answer
+```
+
+This is how you should explain DP in an interview.
+
+---
+
+# 4️⃣ Problem — House Robber
+
+You are given:
+
+```text
+[2, 7, 9, 3, 1]
+```
+
+You cannot rob adjacent houses.
+
+Find the maximum money.
+
+---
+
+## Step 1 — Choices
+
+At every house:
+
+```text
+Rob
+OR
+Skip
+```
+
+If we rob house `i`, we cannot rob `i-1`.
+
+Therefore:
+
+```text
+dp[i] = max(
+    dp[i-1],
+    dp[i-2] + nums[i]
+)
+```
+
+
+
+---
+
+## Step 2 — Python
+
+```python
+def rob(nums):
+    prev2 = 0
+    prev1 = 0
+
+    for money in nums:
+        current = max(prev1, prev2 + money)
+
+        prev2 = prev1
+        prev1 = current
+
+    return prev1
+```
+
+### Complexity
+
+```text
+Time  = O(n)
+Space = O(1)
+```
+
+This is important.
+
+The normal DP solution uses:
+
+```python
+dp = [0] * n
+```
+
+requiring:
+
+```text
+O(n)
+```
+
+But because we only need:
+
+```text
+dp[i-1]
+dp[i-2]
+```
+
+we can reduce space to:
+
+```text
+O(1)
+```
+
+---
+
+# 5️⃣ Space Optimization Recognition
+
+Whenever your DP looks like:
+
+```text
+dp[i] depends only on dp[i-1] and dp[i-2]
+```
+
+you should immediately think:
+
+> **Can I use two variables instead of an array?**
+
+Examples:
+
+- Fibonacci
+- Climbing Stairs
+- House Robber
+- many linear DP problems
+
+---
+
+# 6️⃣ Top-Down vs Bottom-Up
+
+### Top-down
+
+Recursion + memoization:
+
+```python
+def solve(i):
+    if i < 0:
+        return 0
+
+    if i in memo:
+        return memo[i]
+
+    memo[i] = max(
+        solve(i - 1),
+        solve(i - 2) + nums[i]
+    )
+
+    return memo[i]
+```
+
+### Bottom-up
+
+Iterative:
+
+```python
+dp[0] = ...
+dp[1] = ...
+
+for i in range(2, n):
+    dp[i] = ...
+```
+
+### Interview answer
+
+> “Top-down is often easier to derive because it follows the recursive definition, while bottom-up avoids recursion overhead and is often easier to optimize for space.”
+
+🔥 Good interview response.
+
+---
+
+# 7️⃣ Advanced DP Pattern Map
+
+You should now be able to recognize these:
+
+```text
+Linear sequence
+     ↓
+1D DP
+     ↓
+House Robber
+Climbing Stairs
+Decode Ways
+```
+
+```text
+Two sequences
+     ↓
+2D DP
+     ↓
+LCS
+Edit Distance
+```
+
+```text
+Interval [l, r]
+     ↓
+Interval DP
+     ↓
+Burst Balloons
+Matrix Chain Multiplication
+```
+
+```text
+Subset of items
+     ↓
+Subset / Knapsack DP
+     ↓
+0/1 Knapsack
+Subset Sum
+Assignment
+```
+
+```text
+Graph + states
+     ↓
+Graph DP / State DP
+     ↓
+Bitmask DP
+DAG DP
+```
+
+```text
+Tree
+     ↓
+Tree DP
+     ↓
+Maximum Path Sum
+House Robber III
+```
+
+---
+
+# 8️⃣ Binary Search on Answer 🔥
+
+This is one of the most important patterns for placement interviews.
+
+Sometimes the answer isn't directly searchable.
+
+Instead:
+
+```text
+Guess an answer
+      ↓
+Check whether it is possible
+      ↓
+Binary search the answer
+```
+
+### Recognition keywords
+
+Watch for:
+
+> minimum possible maximum
+
+> maximum possible minimum
+
+> smallest value such that...
+
+> largest value such that...
+
+> minimize the maximum
+
+---
+
+## Example
+
+### Split Array Largest Sum
+
+You have:
+
+```text
+[7, 2, 5, 10, 8]
+```
+
+Split into `2` groups.
+
+Goal:
+
+> Minimize the largest group sum.
+
+Possible answer range:
+
+```text
+low  = max(nums)
+high = sum(nums)
+```
+
+Then:
+
+```text
+mid = (low + high) // 2
+```
+
+Ask:
+
+> Can I split the array so that every group has sum ≤ `mid`?
+
+If YES:
+
+```text
+try smaller
+```
+
+If NO:
+
+```text
+try larger
+```
+
+That's **Binary Search on Answer**.
+
+---
+
+# 🧩 DSA Recognition Trick
+
+When you see:
+
+```text
+minimum maximum
+maximum minimum
+smallest possible X
+largest possible X
+```
+
+immediately ask:
+
+> **Can I binary search the answer?**
+
+---
+
+# 🧠 PART 2 — AI ENGINEERING
+
+# 🤖 Production AI Agent Architecture
+
+Today we move from:
+
+```text
+LLM + tools
+```
+
+to:
+
+```text
+Production-grade AI Agent
+```
+
+---
+
+# 1️⃣ Basic Agent
+
+A basic agent:
+
+```text
+User
+ ↓
+LLM
+ ↓
+Tool
+ ↓
+Result
+ ↓
+LLM
+ ↓
+Response
+```
+
+But production systems need much more.
+
+---
+
+# 2️⃣ Production Architecture
+
+Think:
+
+```text
+                    ┌──────────────┐
+                    │    User      │
+                    └──────┬───────┘
+                           ↓
+                    API Gateway
+                           ↓
+                    Authentication
+                           ↓
+                    Input Guardrail
+                           ↓
+                    Agent Orchestrator
+                           ↓
+              ┌────────────┼────────────┐
+              ↓            ↓            ↓
+           Planner       Memory       RAG
+              ↓
+           Tool Router
+              ↓
+        Policy / Permission
+              ↓
+        Tool Gateway
+              ↓
+       External Services
+              ↓
+          Tool Result
+              ↓
+          Evaluator
+              ↓
+      ┌───────┴────────┐
+      ↓                ↓
+    Success          Failure
+      ↓                ↓
+   Response       Retry/Replan
+```
+
+This architecture is extremely useful for AI Engineer interviews.
+
+---
+
+# 3️⃣ Planner vs Executor
+
+A common architecture:
+
+```text
+Planner
+   ↓
+creates plan
+   ↓
+Executor
+   ↓
+executes tools
+```
+
+Example:
+
+User:
+
+> “Find the cheapest farmer delivery option and create an order.”
+
+Planner:
+
+```text
+1. Find available products
+2. Check prices
+3. Compare delivery options
+4. Select cheapest
+5. Ask user for confirmation
+6. Create order
+```
+
+Executor:
+
+```text
+search_products()
+compare_prices()
+check_delivery()
+create_order()
+```
+
+---
+
+# 4️⃣ ReAct Architecture
+
+ReAct means:
+
+```text
+Reason
+  ↓
+Act
+  ↓
+Observe
+  ↓
+Reason
+  ↓
+Act
+```
+
+Example:
+
+```text
+User:
+"What is the price of wheat?"
+       ↓
+Agent thinks:
+"I need current database information."
+       ↓
+Tool:
+get_wheat_price()
+       ↓
+Observation:
+₹2,450/quintal
+       ↓
+Agent:
+"The current price is ₹2,450/quintal."
+```
+
+The important point:
+
+**The model doesn't directly know the current value.**
+
+It uses a tool.
+
+---
+
+# 5️⃣ Agent State Machine
+
+For production systems, explicitly storing state is safer.
+
+Example:
+
+```text
+START
+ ↓
+UNDERSTAND_REQUEST
+ ↓
+PLAN
+ ↓
+SELECT_TOOL
+ ↓
+AUTHORIZE
+ ↓
+EXECUTE
+ ↓
+VALIDATE
+ ↓
+RESPOND
+ ↓
+END
+```
+
+If something fails:
+
+```text
+EXECUTE
+   ↓
+FAIL
+   ↓
+RETRY
+   ↓
+REPLAN
+```
+
+But never allow unlimited retries.
+
+---
+
+# 6️⃣ Agent Reliability
+
+Imagine:
+
+```python
+while True:
+    tool_call()
+```
+
+🔥 Dangerous.
+
+The agent might:
+
+- repeatedly call APIs
+- waste money
+- create duplicate orders
+- get stuck
+- consume tokens
+
+Instead:
+
+```python
+MAX_ITERATIONS = 5
+MAX_TOOL_CALLS = 10
+MAX_COST = 0.50
+```
+
+Then stop safely.
+
+---
+
+# 7️⃣ Agent Concurrency
+
+Suppose the agent needs:
+
+```text
+Weather
+Product price
+Inventory
+Delivery estimate
+```
+
+These are independent.
+
+Instead of:
+
+```text
+Weather
+ ↓
+Price
+ ↓
+Inventory
+ ↓
+Delivery
+```
+
+we can execute concurrently:
+
+```text
+          ┌→ Weather ───────┐
+          ├→ Price ─────────┤
+Agent ────┼→ Inventory ─────┼→ Combine
+          └→ Delivery ──────┘
+```
+
+This reduces latency.
+
+### Interview insight
+
+> “Independent tool calls should be parallelized when possible, while dependent calls must remain sequential.”
+
+🔥 Excellent system-design statement.
+
+---
+
+# 8️⃣ Agent Memory Architecture
+
+Don't think of memory as simply:
+
+```text
+chat_history = everything
+```
+
+Production memory can have:
+
+### Short-term memory
+
+Current conversation.
+
+### Long-term memory
+
+Persistent user preferences/context.
+
+### Working memory
+
+Information required for the current task.
+
+### Semantic memory
+
+Facts stored in a vector database.
+
+### Episodic memory
+
+Past experiences/tasks.
+
+Example:
+
+```text
+Agent
+ │
+ ├── Conversation Memory
+ ├── Working Memory
+ ├── User Memory
+ └── Knowledge/RAG
+```
+
+---
+
+# 9️⃣ Failure Handling
+
+Production agent should handle:
+
+### Tool timeout
+
+```text
+retry → fallback → respond safely
+```
+
+### Tool failure
+
+```text
+fallback tool
+```
+
+### Invalid tool arguments
+
+```text
+validate → correct → retry
+```
+
+### Model failure
+
+```text
+fallback model
+```
+
+### Unsafe action
+
+```text
+block → human approval
+```
+
+---
+
+# 🔐 10️⃣ Human-in-the-Loop
+
+For dangerous actions:
+
+```text
+Agent
+ ↓
+Plan
+ ↓
+Risk Check
+ ↓
+Human Approval
+ ↓
+Execute
+```
+
+Examples:
+
+- Transfer money
+- Delete database records
+- Place expensive orders
+- Send legal documents
+- Modify production infrastructure
+
+The agent should **not** have unrestricted authority.
+
+---
+
+# 🏗️ MINI PROJECT — Production AI Agent
+
+Today build/design:
+
+## 🚜 Farm Marketplace AI Agent
+
+User:
+
+> “Find the cheapest rice supplier near me and create an order.”
+
+Architecture:
+
+```text
+User
+ ↓
+API Gateway
+ ↓
+Authentication
+ ↓
+Agent
+ ↓
+Planner
+ ↓
+ ┌───────────────┐
+ │               │
+RAG           Tools
+ │               │
+Product DB    Search
+              Price
+              Inventory
+              Delivery
+              Order
+ │               │
+ └───────┬───────┘
+         ↓
+     Validation
+         ↓
+   Human Approval
+         ↓
+      Execute
+         ↓
+      Response
+```
+
+### Security rule
+
+The agent **cannot directly call the order API**.
+
+Instead:
+
+```text
+Agent
+ ↓
+Tool Request
+ ↓
+Permission Check
+ ↓
+Human Confirmation
+ ↓
+Order API
+```
+
+---
+
+# 🎯 INTERVIEW QUESTIONS FOR TODAY
+
+## DSA
+
+### Q1. What is the difference between DP and greedy?
+
+**Answer:**
+
+> Greedy makes a locally optimal choice at each step, while DP evaluates overlapping subproblems and combines their optimal results. Greedy requires a proof that local choices lead to a global optimum.
+
+---
+
+### Q2. How do you optimize DP space?
+
+**Answer:**
+
+> First determine which previous states the current state depends on. If it depends only on a fixed number of previous states, we can replace the DP array with a few variables.
+
+---
+
+### Q3. What is Binary Search on Answer?
+
+**Answer:**
+
+> Instead of binary-searching an array, we binary-search the range of possible answers and use a feasibility function to determine whether a candidate answer is possible.
+
+---
+
+## 🤖 AI Engineering
+
+### Q4. What is an AI agent?
+
+> An AI agent is a system where an LLM can reason over a task, choose actions or tools, observe results, maintain state, and continue until the task is completed or safely stopped.
+
+### Q5. Why should an agent have a maximum iteration limit?
+
+> To prevent infinite loops, excessive API calls, unexpected cost, latency, and runaway behavior.
+
+### Q6. Why use a tool gateway?
+
+> It creates a controlled boundary between the agent and external systems, allowing authentication, authorization, validation, logging, rate limiting, and auditing.
+
+### Q7. When should human approval be required?
+
+> Before high-impact or irreversible actions such as financial transactions, deletion, production changes, or sensitive external communication.
+
+---
+
+# 🧠 ACTIVE RECALL — DON'T LOOK ABOVE
+
+Try answering these yourself:
+
+### DSA
+
+1. What are the five steps of DP problem solving?
+2. When should you think about space optimization?
+3. DP vs Greedy?
+4. What does “minimum possible maximum” suggest?
+5. What is Binary Search on Answer?
+6. Why can House Robber use O(1) space?
+
+### AI
+
+7. What is ReAct?
+8. Planner vs Executor?
+9. Why do agents need state?
+10. Why should tools be behind a gateway?
+11. When can tool calls be parallelized?
+12. Why do we need max iterations?
+13. Give three situations requiring human approval.
+
+---
+
+# 💼 PLACEMENT MODE — YOUR 60-SECOND EXPLANATION
+
+If an interviewer asks:
+
+> **“Explain how you would design a production AI agent.”**
+
+Say:
+
+> “I would start with an API gateway and authentication, followed by input guardrails. The request would go to an agent orchestrator containing planning, memory and tool selection. Tool calls would pass through an authorization and tool gateway layer rather than directly accessing external systems. RAG could provide domain knowledge, while independent tools could run concurrently to reduce latency. The system would include validation, observability, retries, fallback models and strict iteration and cost limits. For high-risk actions, I would introduce human approval before execution.”
+
+🔥 That's a **placement-ready answer**.
+
+---
+
+# ✅ DAY 122 CHECKLIST
+
+### DSA
+- [ ] DP recognition
+- [ ] DP vs Greedy
+- [ ] House Robber
+- [ ] Space optimization
+- [ ] Top-down vs Bottom-up
+- [ ] Binary Search on Answer
+- [ ] DP pattern recognition
+
+### AI Engineering
+- [ ] Production agent architecture
+- [ ] Planner/Executor
+- [ ] ReAct
+- [ ] State machines
+- [ ] Agent memory
+- [ ] Concurrency
+- [ ] Failure handling
+- [ ] Human-in-the-loop
+- [ ] Tool gateway
+- [ ] Cost/iteration limits
+
+### Interview
+- [ ] Explain House Robber without code
+- [ ] Explain Binary Search on Answer
+- [ ] Explain AI Agent architecture in 60 seconds
+
+---
+
+# 📊 YOUR 150-DAY TRACKER
+
+```text
+Completed: 122 / 150
+
+████████████████░░░░ 81.3%
+
+Remaining: 28 days
+```
+
+### 🔥 Final 28-Day Strategy
+
+```text
+Days 122–125
+Advanced DSA + Agent Architecture
+
+Days 126–130
+System Design + AI System Design
+
+Days 131–135
+Project Defense + Resume Defense
+
+Days 136–140
+CS Core + AI/ML Interview
+
+Days 141–145
+Coding Interview Simulation
+
+Days 146–149
+Full Placement Revision
+
+Day 150
+🏆 FINAL MASTER REVISION
+```
+
