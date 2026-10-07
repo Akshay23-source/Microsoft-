@@ -1,0 +1,1192 @@
+# 🚀 TODAY'S LEARNING — DAY 124/150
+
+### 🎯 Placement Conversion Phase
+**Progress:** 124 / 150 → **82.7%**  
+**Remaining:** **26 days**  
+**Tomorrow:** 🔥 **Day 125 — 83.3% milestone**
+
+Today is about one of the most important interview skills:
+
+> **Recognize the pattern before writing code.**
+
+---
+
+# 🧠 PART 1 — DSA
+# 🔥 Sliding Window + Two Pointers + Prefix Sum
+
+These three patterns often look similar, so today we'll learn **how to distinguish them**.
+
+---
+
+# 1️⃣ SLIDING WINDOW
+
+### Problem type
+
+Usually involves:
+
+- contiguous subarray
+- contiguous substring
+- longest/shortest
+- at most K
+- exactly K
+- minimum/maximum window
+
+Example:
+
+```text
+[2, 3, 1, 2, 4, 3]
+```
+
+Find the minimum-length subarray whose sum ≥ `7`.
+
+Answer:
+
+```text
+[4, 3]
+```
+
+---
+
+## Why brute force is bad
+
+You could generate every subarray:
+
+```text
+[2]
+[2,3]
+[2,3,1]
+...
+```
+
+There are:
+
+```text
+O(n²)
+```
+
+possible subarrays.
+
+Instead, maintain a window:
+
+```text
+left
+ ↓
+[2, 3, 1, 2, 4, 3]
+ ↑
+right
+```
+
+Expand `right`.
+
+When the condition becomes true, shrink `left`.
+
+---
+
+# 2️⃣ The Sliding Window Pattern
+
+```python
+def min_subarray_len(target, nums):
+    left = 0
+    current_sum = 0
+    answer = float("inf")
+
+    for right in range(len(nums)):
+        current_sum += nums[right]
+
+        while current_sum >= target:
+            answer = min(answer, right - left + 1)
+
+            current_sum -= nums[left]
+            left += 1
+
+    return 0 if answer == float("inf") else answer
+```
+
+For:
+
+```python
+nums = [2, 3, 1, 2, 4, 3]
+target = 7
+```
+
+Result:
+
+```text
+2
+```
+
+---
+
+# 3️⃣ VISUALIZATION 🔥
+
+Start:
+
+```text
+[2, 3, 1, 2, 4, 3]
+ ↑
+ L/R
+sum = 2
+```
+
+Expand:
+
+```text
+[2, 3, 1, 2, 4, 3]
+ ↑           ↑
+ L           R
+
+sum = 12
+```
+
+Now:
+
+```text
+sum >= 7
+```
+
+Shrink:
+
+```text
+[2, 3, 1, 2, 4, 3]
+    ↑        ↑
+    L        R
+
+sum = 10
+```
+
+Shrink again:
+
+```text
+[2, 3, 1, 2, 4, 3]
+      ↑      ↑
+      L      R
+
+sum = 7
+```
+
+Shrink:
+
+```text
+[2, 3, 1, 2, 4, 3]
+        ↑    ↑
+        L    R
+
+window = [2,4,?]
+```
+
+Eventually the best window becomes:
+
+```text
+[4,3]
+```
+
+Length:
+
+```text
+2
+```
+
+---
+
+# 4️⃣ WHY SLIDING WINDOW IS O(n)
+
+This is a classic interview question.
+
+Although there is a nested `while` loop:
+
+```python
+for right in range(n):
+    while condition:
+        left += 1
+```
+
+`left` only moves forward.
+
+It never moves backward.
+
+Therefore:
+
+```text
+right → at most n movements
+left  → at most n movements
+```
+
+Total:
+
+```text
+O(n)
+```
+
+🔥 Remember this explanation.
+
+---
+
+# 5️⃣ IMPORTANT LIMITATION
+
+The previous algorithm relies on **positive numbers**.
+
+Why?
+
+Because when you expand the window:
+
+```text
+sum increases
+```
+
+and when you shrink:
+
+```text
+sum decreases
+```
+
+This monotonic behavior allows the window to work.
+
+With negative numbers:
+
+```text
+[2, -5, 10]
+```
+
+the sum can behave unpredictably.
+
+Then you may need:
+
+- Prefix Sum
+- HashMap
+- Monotonic Deque
+- other techniques
+
+---
+
+# 🧠 6️⃣ TWO POINTERS
+
+Two pointers are broader than sliding window.
+
+Typical structure:
+
+```text
+left → 
+[ ... ... ... ... ]
+             ← right
+```
+
+They are especially common when:
+
+- array is sorted
+- searching pairs
+- moving from both ends
+- partitioning
+- comparing sequences
+
+---
+
+# 7️⃣ Two Sum II
+
+Given sorted:
+
+```text
+[2, 7, 11, 15]
+```
+
+Target:
+
+```text
+9
+```
+
+Start:
+
+```text
+L                 R
+↓                 ↓
+2   7   11   15
+```
+
+Calculate:
+
+```text
+2 + 15 = 17
+```
+
+Too large.
+
+Move `R` left:
+
+```text
+L             R
+↓             ↓
+2   7   11   15
+```
+
+Now:
+
+```text
+2 + 11 = 13
+```
+
+Still too large.
+
+Move `R`:
+
+```text
+2 + 7 = 9
+```
+
+Found.
+
+---
+
+# 8️⃣ Two Pointer Template
+
+```python
+def two_sum_sorted(nums, target):
+    left = 0
+    right = len(nums) - 1
+
+    while left < right:
+        total = nums[left] + nums[right]
+
+        if total == target:
+            return [left, right]
+
+        if total < target:
+            left += 1
+        else:
+            right -= 1
+
+    return []
+```
+
+Complexity:
+
+```text
+Time  = O(n)
+Space = O(1)
+```
+
+---
+
+# 🔥 9️⃣ TWO POINTERS vs SLIDING WINDOW
+
+This distinction is important.
+
+### Sliding Window
+
+Usually:
+
+```text
+left ───────── right
+     contiguous
+      window
+```
+
+You're maintaining a **range**.
+
+Examples:
+
+- Longest substring
+- Minimum subarray
+- At most K distinct
+- Maximum sum window
+
+### Two Pointers
+
+Pointers may represent:
+
+```text
+left →       ← right
+```
+
+and move based on comparisons.
+
+Examples:
+
+- Two Sum II
+- Container With Most Water
+- 3Sum
+- Palindrome
+- Remove duplicates
+
+### Easy memory trick
+
+> **Window = maintain a range.**
+
+> **Two pointers = coordinate two positions.**
+
+Sliding window is actually a **specialized two-pointer technique**.
+
+---
+
+# 🔢 10️⃣ PREFIX SUM
+
+Now suppose you have:
+
+```text
+[3, 1, 4, 2, 5]
+```
+
+Prefix sum:
+
+```text
+Original:
+ 3   1   4   2   5
+
+Prefix:
+ 3   4   8   10  15
+```
+
+Definition:
+
+```text
+prefix[i] = sum of elements from 0 to i
+```
+
+---
+
+# 11️⃣ Why Prefix Sum?
+
+Suppose we repeatedly ask:
+
+> What is the sum from index `1` to `3`?
+
+Without prefix sum:
+
+```text
+1 + 4 + 2
+```
+
+With prefix:
+
+```text
+prefix[3] - prefix[0]
+```
+
+More generally:
+
+```text
+sum(l, r) = prefix[r] - prefix[l-1]
+```
+
+
+
+With a safer implementation:
+
+```python
+prefix = [0]
+
+for x in nums:
+    prefix.append(prefix[-1] + x)
+```
+
+Then:
+
+```python
+range_sum = prefix[r + 1] - prefix[l]
+```
+
+---
+
+# 12️⃣ Prefix Sum + HashMap 🔥
+
+This is a **very important placement pattern**.
+
+Problem:
+
+> Find the number of subarrays whose sum equals `K`.
+
+Example:
+
+```text
+nums = [1, 1, 1]
+K = 2
+```
+
+Answer:
+
+```text
+2
+```
+
+Subarrays:
+
+```text
+[1,1]
+[1,1]
+```
+
+---
+
+## Key idea
+
+Suppose:
+
+```text
+current_prefix - previous_prefix = K
+```
+
+Then:
+
+```text
+previous_prefix = current_prefix - K
+```
+
+Therefore:
+
+> If we've already seen `current_sum - K`, we found a valid subarray.
+
+---
+
+# 13️⃣ Code
+
+```python
+def subarray_sum(nums, k):
+    count = 0
+    current_sum = 0
+
+    freq = {0: 1}
+
+    for x in nums:
+        current_sum += x
+
+        needed = current_sum - k
+
+        if needed in freq:
+            count += freq[needed]
+
+        freq[current_sum] = freq.get(current_sum, 0) + 1
+
+    return count
+```
+
+Complexity:
+
+```text
+Time  = O(n)
+Space = O(n)
+```
+
+---
+
+# 🧠 WHY `{0: 1}`?
+
+This is a favorite interview question.
+
+Consider:
+
+```text
+nums = [2]
+k = 2
+```
+
+At the first element:
+
+```text
+current_sum = 2
+needed = 2 - 2
+       = 0
+```
+
+We need to know that prefix sum `0` existed **before the array started**.
+
+Therefore:
+
+```python
+freq = {0: 1}
+```
+
+represents:
+
+```text
+empty prefix → sum 0
+```
+
+🔥 Very important.
+
+---
+
+# 14️⃣ PATTERN RECOGNITION TABLE
+
+| Problem clue | Pattern |
+|---|---|
+| Contiguous + positive + minimum/maximum | Sliding Window |
+| Sorted + pair | Two Pointers |
+| Opposite ends | Two Pointers |
+| Longest substring | Sliding Window |
+| At most K | Sliding Window |
+| Range sum queries | Prefix Sum |
+| Subarray sum = K | Prefix Sum + HashMap |
+| Subarray sum with negatives | Prefix Sum often useful |
+| Next greater | Monotonic Stack |
+| Minimum possible maximum | Binary Search on Answer |
+
+---
+
+# 🔥 PART 2 — AI ENGINEERING
+# Multi-Agent Systems
+
+Yesterday we learned:
+
+```text
+Agent
+ ↓
+Planner
+ ↓
+Tools
+```
+
+Today:
+
+> **How do multiple agents work together?**
+
+---
+
+# 1️⃣ Why Multi-Agent?
+
+Suppose you're building an AI software engineering system.
+
+One agent needs to:
+
+```text
+Research
+```
+
+Another:
+
+```text
+Write code
+```
+
+Another:
+
+```text
+Test code
+```
+
+Another:
+
+```text
+Review security
+```
+
+Instead of one huge agent:
+
+```text
+                    AI
+                     │
+       ┌─────────────┼──────────────┐
+       ↓             ↓              ↓
+   Research        Coding         Testing
+```
+
+Specialization can make the architecture easier to reason about.
+
+---
+
+# 2️⃣ Supervisor Architecture
+
+A common design:
+
+```text
+                   Supervisor
+                       │
+        ┌──────────────┼──────────────┐
+        ↓              ↓              ↓
+    Research         Coding         Testing
+      Agent            Agent          Agent
+        │               │              │
+      Tools           Tools          Tools
+```
+
+The supervisor decides:
+
+```text
+Who should work?
+What task?
+In what order?
+Is the result acceptable?
+```
+
+---
+
+# 3️⃣ Example — AI Coding System
+
+User:
+
+> Build a REST API for a farm marketplace.
+
+Supervisor:
+
+```text
+1. Ask Research Agent
+2. Ask Architecture Agent
+3. Ask Coding Agent
+4. Ask Testing Agent
+5. Ask Security Agent
+6. Final review
+```
+
+Flow:
+
+```text
+User
+ ↓
+Supervisor
+ ↓
+Research Agent
+ ↓
+Architecture Agent
+ ↓
+Coding Agent
+ ↓
+Testing Agent
+ ↓
+Security Agent
+ ↓
+Supervisor
+ ↓
+Final Answer
+```
+
+---
+
+# 4️⃣ Shared State
+
+Agents need information from previous steps.
+
+Example:
+
+```python
+state = {
+    "user_request": "...",
+    "requirements": [],
+    "architecture": {},
+    "code": "",
+    "test_results": [],
+    "security_results": []
+}
+```
+
+Then:
+
+```text
+Research Agent
+       ↓
+updates state
+       ↓
+Architecture Agent
+       ↓
+updates state
+       ↓
+Coding Agent
+       ↓
+updates state
+```
+
+This is much safer than passing random text between agents.
+
+---
+
+# 5️⃣ Agent Communication
+
+Three common patterns:
+
+### Sequential
+
+```text
+A → B → C
+```
+
+### Parallel
+
+```text
+     ┌→ B
+A ───┼→ C
+     └→ D
+```
+
+### Hierarchical
+
+```text
+       Supervisor
+       /        \
+      A          B
+     / \        / \
+    C   D      E   F
+```
+
+---
+
+# 6️⃣ Parallel Agents
+
+Suppose we need:
+
+```text
+Price
+Inventory
+Reviews
+Delivery
+```
+
+These are independent.
+
+Run:
+
+```text
+        Supervisor
+             │
+   ┌─────────┼─────────┐
+   ↓         ↓         ↓
+ Price   Inventory   Reviews
+             │
+          Delivery
+```
+
+Actually, if delivery also doesn't depend on the others, all four can run concurrently.
+
+Result:
+
+```text
+Latency ≈ max(agent latency)
+```
+
+instead of:
+
+```text
+Latency ≈ sum(agent latencies)
+```
+
+This is an important system-design optimization.
+
+---
+
+# 7️⃣ Evaluator Agent
+
+Never assume another agent is correct.
+
+Architecture:
+
+```text
+Generator
+   ↓
+Output
+   ↓
+Evaluator
+   ↓
+ ┌─┴─────────┐
+ ↓           ↓
+PASS       FAIL
+ ↓           ↓
+Return     Retry
+```
+
+For coding:
+
+```text
+Coder
+ ↓
+Tests
+ ↓
+Evaluator
+ ↓
+Pass?
+```
+
+For RAG:
+
+```text
+Generator
+ ↓
+Citation/grounding evaluator
+ ↓
+Pass?
+```
+
+---
+
+# 8️⃣ Multi-Agent Failure
+
+Imagine:
+
+```text
+Agent A says:
+"Use PostgreSQL"
+
+Agent B says:
+"Use MongoDB"
+
+Agent C says:
+"Use Firebase"
+```
+
+Who decides?
+
+That's why the system needs:
+
+```text
+Supervisor
++
+Shared state
++
+Evaluation
++
+Explicit policies
+```
+
+---
+
+# 9️⃣ Multi-Agent ≠ Automatically Better
+
+This is an excellent interview point.
+
+Multi-agent systems introduce:
+
+- coordination overhead
+- additional token usage
+- more latency
+- inconsistent outputs
+- more complex debugging
+- more failure points
+
+Therefore:
+
+> **Use multiple agents only when specialization or parallelism provides a real benefit.**
+
+---
+
+# 🔐 10️⃣ Secure Multi-Agent System
+
+Never allow every agent to access every tool.
+
+Example:
+
+```text
+Research Agent
+ ├── Search
+ └── RAG
+
+Coding Agent
+ ├── Code editor
+ └── Sandbox
+
+Testing Agent
+ └── Test runner
+
+Deployment Agent
+ └── Deployment API
+```
+
+The Research Agent shouldn't have:
+
+```text
+❌ production deployment
+❌ database deletion
+❌ financial tools
+```
+
+This is **least privilege** again.
+
+---
+
+# 🚜 MINI PROJECT
+## Farm Marketplace Multi-Agent System
+
+Design:
+
+```text
+                         USER
+                           ↓
+                      SUPERVISOR
+                           ↓
+          ┌────────────────┼────────────────┐
+          ↓                ↓                ↓
+     Product Agent    Price Agent     Delivery Agent
+          ↓                ↓                ↓
+      Product DB        Price API      Delivery API
+          └────────────────┼────────────────┘
+                           ↓
+                       Evaluator
+                           ↓
+                     Risk Checker
+                           ↓
+                    Human Approval
+                           ↓
+                       Order API
+```
+
+### Important:
+
+```text
+Agent → cannot directly execute sensitive operation
+```
+
+Instead:
+
+```text
+Agent
+ ↓
+Proposed action
+ ↓
+Policy check
+ ↓
+Human approval
+ ↓
+Execution
+```
+
+---
+
+# 💼 AI ENGINEER INTERVIEW QUESTIONS
+
+### Q1. Why use multiple agents?
+
+> To divide complex tasks into specialized responsibilities or execute independent tasks concurrently.
+
+### Q2. What is a supervisor agent?
+
+> A coordinating component that assigns tasks to specialized agents, maintains state, evaluates results, and controls workflow execution.
+
+### Q3. What is shared state?
+
+> A structured representation of the current task, intermediate results, decisions, and outputs that different agents can read or update.
+
+### Q4. Why shouldn't all agents have all tools?
+
+> It violates least privilege and increases the blast radius of errors, prompt injection, or compromised agent behavior.
+
+### Q5. When would you avoid multi-agent architecture?
+
+> When a single agent or deterministic workflow can solve the problem efficiently. Multi-agent systems add latency, cost, coordination complexity, and failure modes.
+
+---
+
+# 🧠 ACTIVE RECALL
+
+Close the lesson and answer:
+
+### DSA
+
+1. What is the difference between sliding window and two pointers?
+2. Why does sliding window generally work well with positive numbers?
+3. Why is sliding window O(n) despite a nested loop?
+4. When do you use prefix sum?
+5. Why is `{0: 1}` used in subarray-sum problems?
+6. What problem pattern suggests prefix sum + HashMap?
+7. What does "minimum possible maximum" suggest?
+
+### AI
+
+8. What is multi-agent architecture?
+9. What does a supervisor do?
+10. What is shared state?
+11. When can agents run in parallel?
+12. Why do we need an evaluator?
+13. Why shouldn't every agent have every tool?
+14. When should you prefer a single agent?
+
+---
+
+# 🎯 TODAY'S INTERVIEW CHALLENGE
+
+You are asked:
+
+> **Given an array of positive integers, find the longest contiguous subarray with sum ≤ K.**
+
+Before coding, say:
+
+```text
+1. Is it contiguous?
+2. Are values positive?
+3. Is it asking longest?
+4. Can I maintain a valid window?
+```
+
+Therefore:
+
+# 👉 Sliding Window
+
+This is exactly the mindset I want you to develop for placements.
+
+---
+
+# 📊 DAY 124 TRACKER
+
+```text
+Day 124 / 150
+
+█████████████████░░░ 82.7%
+
+26 DAYS REMAINING
+```
+
+### 🔥 Your current DSA recognition map
+
+```text
+Array
+ │
+ ├── Sorted + pair ─────────→ Two Pointers
+ │
+ ├── Contiguous + condition ─→ Sliding Window
+ │
+ ├── Range sums ─────────────→ Prefix Sum
+ │
+ ├── Subarray sum = K ───────→ Prefix + HashMap
+ │
+ ├── Next greater/smaller ───→ Monotonic Stack
+ │
+ └── Min/max possible answer
+          ↓
+      Feasibility
+          ↓
+   Binary Search on Answer
+```
+
+---
+
+# 🏆 TOMORROW — DAY 125
+
+## 🎉 83.3% MILESTONE
+
+### DSA
+**Advanced problem-solving + mixed pattern recognition**
+
+We'll combine:
+
+```text
+Sliding Window
+Two Pointers
+Binary Search
+Monotonic Stack
+Prefix Sum
+DP
+Graphs
+```
+
+You'll start doing **“Which pattern should I use?” interview drills** rather than learning isolated algorithms.
+
+### 🤖 AI Engineering
+
+**Production Multi-Agent Systems + AI System Design**
+
+We'll cover:
+
+```text
+Supervisor
+↓
+Specialized Agents
+↓
+Shared State
+↓
+Tool Gateway
+↓
+Memory
+↓
+Evaluator
+↓
+Guardrails
+↓
+Observability
+↓
+Human-in-the-loop
+```
+
+And most importantly, we'll start shifting toward **actual AI Engineer interview/system-design questions**, because you're now entering the final **25-day placement conversion phase**.
