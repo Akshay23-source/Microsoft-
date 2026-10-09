@@ -1,0 +1,532 @@
+# 🚀 TODAY'S LEARNING — DAY 126/150
+
+# 84%
+
+Course completed
+
+# 24
+
+Days remaining
+
+Today's mission: solve coding problems like a placement candidate and design AI systems like an AI Engineer.
+
+Your focus areas are:
+
+- 🧠 DSA: mixed-pattern interview problems.
+- 🤖 AI Engineering: production RAG + agent system design.
+- 💼 Placement: explain trade-offs, reliability, complexity, and security.
+
+# 🧠 PART 1 — DSA INTERVIEW TRAINING
+
+## 1. The 7-step problem-solving framework
+
+Whenever you receive a coding question, follow this sequence.
+
+### 01
+
+Understand
+
+Clarify input, output, and edge cases.
+
+### 02
+
+Check constraints
+
+Estimate whether O(n²), O(n log n), or O(n) is needed.
+
+### 03
+
+Recognize the pattern
+
+Hashing, sliding window, graph, DP, binary search, etc.
+
+### 04
+
+Build brute force
+
+Find a correct solution before optimizing.
+
+### 05
+
+Identify the bottleneck
+
+Repeated work, nested loops, expensive lookups, or redundant states.
+
+### 06
+
+Optimize and prove
+
+Explain why the improved algorithm works.
+
+### 07
+
+Test and communicate
+
+Check edge cases and state time/space complexity.
+
+## 2. Mixed-pattern drill
+
+Identify the algorithm before reading the answer.
+
+Question 1
+
+An unsorted array contains 100,000 integers. Find two elements that sum to a target.
+
+Nested loops
+
+HashMap
+
+Monotonic stack
+
+Question 2
+
+Find the longest substring without repeating characters.
+
+Sliding window + HashMap/Set
+
+Binary search on answer
+
+Dijkstra
+
+Question 3
+
+Find the shortest path in an unweighted graph.
+
+DFS only
+
+BFS
+
+Dynamic programming on intervals
+
+Question 4
+
+Find the minimum capacity needed to ship packages within K days.
+
+Binary search on answer + feasibility check
+
+Monotonic stack
+
+Floyd–Warshall
+
+Check answers
+
+## 3. Coding problem: Longest substring without repetition
+
+Problem: Given a string, find the length of its longest substring with no repeated characters.
+
+Example:
+
+```
+Input:  "abcabcbb"
+Output: 3
+
+Longest valid substring: "abc"
+```
+
+### Step 1 — Recognize the pattern
+
+- Contiguous substring? Yes.
+- Must contain unique characters? Yes.
+- Need the longest valid window? Yes.
+
+Use sliding window + last-seen HashMap.
+
+### Step 2 — Visualize pointer movement
+
+Example: "abba"
+
+## a
+
+Index 0
+
+## b
+
+Index 1
+
+## b
+
+Index 2
+
+## a
+
+Index 3
+
+When the second `b` appears at index 2, move the left boundary past the earlier `b`.
+
+New valid window
+
+## "b a"
+
+Length = 2
+
+The key is that the left pointer must never move backward.
+
+### Step 3 — Python solution
+
+```
+def length_of_longest_substring(s):    last_seen = {}    left = 0    best = 0    for right, ch in enumerate(s):        if ch in last_seen and last_seen[ch] >= left:            left = last_seen[ch] + 1        last_seen[ch] = right        best = max(best, right - left + 1)    return bestprint(length_of_longest_substring("abcabcbb"))  # 3print(length_of_longest_substring("abba"))      # 2print(length_of_longest_substring(""))          # 0
+```
+
+### Step 4 — Understand the critical line
+
+```
+left = last_seen[ch] + 1
+```
+
+If the current character already exists inside the current window, move `left` just past its previous occurrence.
+
+The condition:
+
+```
+last_seen[ch] >= left
+```
+
+matters because an earlier occurrence outside the current window should not force the left boundary to move again.
+
+Complexity
+
+- Time: O(n), because each character is processed once.
+- Space: O(min(n, alphabet size)), depending on the character set.
+
+### Interview explanation
+
+> “I maintain a sliding window containing unique characters and a map of each character’s last-seen index. When a duplicate occurs inside the window, I move the left boundary past the previous occurrence. I update the maximum window length at each step. This gives linear time.”
+
+## 4. DSA revision: choose the correct pattern
+
+| Problem clue                                          | Pattern                 |
+| ----------------------------------------------------- | ----------------------- |
+| Unsorted pair equals target                           | HashMap                 |
+| Sorted pair equals target                             | Two pointers            |
+| Longest/shortest valid contiguous window              | Sliding window          |
+| Count subarrays with sum K, including negative values | Prefix sum + HashMap    |
+| Next greater/smaller element                          | Monotonic stack         |
+| Minimum feasible maximum                              | Binary search on answer |
+| Unweighted shortest path                              | BFS                     |
+| Positive weighted shortest path                       | Dijkstra                |
+| Repeated overlapping subproblems                      | Dynamic programming     |
+| Connectivity under repeated unions                    | DSU / Union-Find        |
+
+Today's DSA task: Solve one problem from each of these categories without looking at your old solutions. Explain the pattern before writing code.
+
+# 🤖 PART 2 — AI ENGINEERING
+
+# Production RAG + Agent Platform Design
+
+Today’s system-design question:
+
+> How would you build a secure, scalable AI assistant that answers questions from company documents and uses tools to perform tasks?
+
+This is a realistic AI Engineer interview topic.
+
+## 1. Architecture overview
+
+1\. Client / Application
+
+Web, mobile, internal dashboard
+
+2\. API Gateway
+
+Authentication · rate limits · request IDs
+
+3\. Orchestration Layer
+
+Intent routing · workflow state · model selection
+
+RAG service
+
+Retrieve, filter, rerank, cite
+
+Agent service
+
+Plan, call tools, validate results
+
+4\. Model Gateway
+
+Routing · retries · fallback · cost controls
+
+5\. Validation + Output Guardrails
+
+Grounding · policy checks · safe response
+
+Cross-cutting layers: authorization, tenant isolation, observability, evaluation, and cost monitoring.
+
+## 2. RAG pipeline
+
+RAG stands for Retrieval-Augmented Generation.
+
+Instead of expecting the model to know every internal fact, retrieve relevant information and provide it as context.
+
+#### 1
+
+Ingest
+
+Extract text from authorized documents.
+
+#### 2
+
+Chunk
+
+Split documents into meaningful sections while preserving metadata.
+
+#### 3
+
+Embed and index
+
+Create vector embeddings and store them with access metadata.
+
+#### 4
+
+Retrieve
+
+Search using semantic, keyword, or hybrid retrieval.
+
+#### 5
+
+Rerank and filter
+
+Prioritize relevant results and enforce document permissions.
+
+#### 6
+
+Generate
+
+Give the model the question and selected context.
+
+#### 7
+
+Validate
+
+Check citations, relevance, grounding, and policy compliance.
+
+### Why hybrid search?
+
+- Vector search: finds semantically similar text.
+- Keyword search: works well for exact product codes, names, IDs, and terminology.
+- Hybrid search: combines both strengths.
+
+A reranker can then reorder the retrieved candidates by relevance.
+
+### Important security rule
+
+Authorization must be enforced before information reaches the model.
+
+Do not retrieve all tenants' documents and expect the LLM to decide which user is allowed to see them.
+
+Use server-side identity and permission filters during retrieval.
+
+## 3. When should the system use an agent?
+
+Consider three requests:
+
+| Request                                                                         | Recommended approach           |
+| ------------------------------------------------------------------------------- | ------------------------------ |
+| “Summarize this policy.”                                                        | RAG pipeline                   |
+| “What is the current stock of product X?”                                       | Authorized database/tool call  |
+| “Compare suppliers, check inventory, calculate delivery, and prepare an order.” | Orchestrated workflow or agent |
+
+Start with a deterministic workflow when the steps are known. Introduce an agent when dynamic decisions or tool selection justify the extra complexity.
+
+## 4. Model gateway and routing
+
+A production platform may support multiple models.
+
+```
+                 Request
+                    ↓
+               Model Router
+               /     |     \
+              /      |      \
+          Small    Standard  Advanced
+          Model      Model    Model
+```
+
+Possible routing signals:
+
+- Task complexity
+- Required quality
+- Latency target
+- Context length
+- Model availability
+- Cost budget
+
+For example, a simple classification request might use a smaller model, while a complex coding or reasoning request could use a more capable one.
+
+Trade-off: A cheaper model is not automatically better if it increases retries or produces incorrect answers.
+
+## 5. Production reliability
+
+Your platform should handle failures explicitly.
+
+| Failure              | Mitigation                                                       |
+| -------------------- | ---------------------------------------------------------------- |
+| Model timeout        | Bounded retry, then fallback                                     |
+| Empty retrieval      | Clarify, broaden search, or abstain                              |
+| Poor retrieval       | Improve query, use hybrid search, rerank                         |
+| Tool failure         | Validate error, retry safely or return a controlled failure      |
+| Prompt injection     | Treat retrieved text as untrusted data; enforce tool permissions |
+| Excessive token cost | Context limits, caching, routing, budgets                        |
+| Duplicate order      | Idempotency key and server-side deduplication                    |
+| Cross-tenant leakage | Server-enforced tenant and document authorization                |
+
+Retries should use timeouts, backoff and limits. Never blindly retry a side-effecting operation such as creating an order without idempotency protection.
+
+## 6. Evaluation: how do you know it works?
+
+Don't evaluate only whether the answer sounds good.
+
+Retrieval quality
+
+Recall\@K, MRR, relevance of retrieved passages
+
+Answer quality
+
+Correctness, groundedness, citation accuracy, relevance
+
+Safety
+
+Unauthorized access, prompt injection, unsafe tool calls
+
+Performance
+
+P50/P95 latency, error rate, tokens, cost per successful task
+
+Maintain a golden test set and run it whenever prompts, models, retrieval settings, or tools change. An LLM judge can help, but high-impact quality and security decisions should also use deterministic checks and human review where appropriate.
+
+# 🏗️ PART 3 — MINI PROJECT
+
+## Build a Farm Marketplace AI Assistant Blueprint
+
+Use your Farm Marketplace project as the domain.
+
+### Requirements
+
+1. Answer questions about products using authorized RAG.
+2. Retrieve current prices and inventory from a trusted API.
+3. Compare suppliers.
+4. Prepare a proposed order.
+5. Require user confirmation before placing it.
+6. Record tool calls, errors, latency, and cost.
+
+### Suggested stack
+
+- Backend: Python + FastAPI
+- Database: PostgreSQL
+- Retrieval: pgvector or another vector database
+- LLM: model accessed through a provider abstraction
+- Validation: Pydantic schemas
+- Testing: pytest
+- Deployment: Docker
+
+### Suggested folder structure
+
+```
+farm_ai/
+├── app/
+│   ├── main.py
+│   ├── api/
+│   ├── rag/
+│   │   ├── ingestion.py
+│   │   ├── retrieval.py
+│   │   └── citations.py
+│   ├── agents/
+│   │   ├── orchestrator.py
+│   │   └── tools.py
+│   ├── security/
+│   │   └── permissions.py
+│   ├── evaluation/
+│   │   └── tests.py
+│   └── observability/
+│       └── logging.py
+├── test/
+├── Dockerfile
+└── requirements.txt
+```
+
+### Acceptance criteria
+
+- An unauthorized user cannot retrieve restricted documents.
+- Answers cite the retrieved source where appropriate.
+- Missing evidence results in a clarification or safe abstention.
+- Tool arguments are validated.
+- Orders require explicit confirmation.
+- Repeated order requests cannot accidentally create duplicates.
+- Evaluation tests cover correctness, security, and failures.
+
+Today's practical deliverable: Draw the architecture and implement one end-to-end path: `question → authorized retrieval → answer with citations → evaluation`.
+
+# 💼 PART 4 — PLACEMENT INTERVIEW
+
+## Five questions to practise aloud
+
+1\. What is RAG, and why use it instead of fine-tuning?
+
+RAG retrieves external or private knowledge at query time, making it easier to update and cite. Fine-tuning changes learned model behavior and is more suitable for consistent style, task behavior, or specialized patterns. They can be combined.
+
+2\. How do you prevent data leakage in multi-tenant RAG?
+
+Enforce identity-based authorization and tenant filters on the server before retrieving context. Apply access control throughout ingestion, storage, caching, and logging, and test isolation explicitly.
+
+3\. How would you reduce RAG latency?
+
+Profile the pipeline first. Then consider parallelizable retrieval, efficient indexes, bounded context, caching, optimized reranking, model routing, and streaming. Measure P95 latency to verify improvements.
+
+4\. How do you reduce hallucinations?
+
+Improve retrieval, provide relevant evidence, require source attribution where applicable, validate claims, and allow the system to abstain when evidence is insufficient. Evaluate groundedness using a representative test set.
+
+5\. How would you design an agent that can place orders safely?
+
+Use a narrow set of validated tools, enforce authorization server-side, separate order preparation from execution, require explicit confirmation, use idempotency keys, and audit every side effect.
+
+# 🧠 ACTIVE RECALL
+
+Try answering these before checking your notes.
+
+1\. What is the difference between vector search and keyword search?
+
+2\. Why enforce authorization before retrieval?
+
+3\. When should you use an agent instead of a fixed workflow?
+
+4\. What does a model gateway do?
+
+5\. What is idempotency?
+
+6\. Name four dimensions for evaluating a RAG system.
+
+# ✅ DAY 126 CHECKLIST
+
+Daily completion
+
+## 0/7
+
+Solve the longest substring problem without copying the code
+
+Explain the sliding-window invariant
+
+Identify patterns in all four interactive DSA questions
+
+Draw the production RAG + agent architecture
+
+Explain tenant isolation and tool authorization
+
+Define five RAG evaluation tests
+
+Practise two AI Engineer answers aloud
+
+## 📈 Your 150-day journey
+
+Day 126 of 150
+
+### 84%
+
+24 days remaining. Prioritize timed coding, project defence, core CS revision, and AI system-design interviews.
+
+### 🔮 Day 127 preview
+
+- DSA: Advanced mixed problems, greedy vs DP, and complexity analysis.
+- AI Engineering: RAG architecture trade-offs, retrieval tuning, and production system-design interview practice.
+- Placement: Explain a project end-to-end, from requirements and architecture to testing, security, and deployment.
+
+Today's principle: Don't just make an AI system produce an answer. Design it to produce a useful, grounded, secure, measurable, and reliable result.
