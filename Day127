@@ -1,0 +1,495 @@
+# 🚀 TODAY'S LEARNING — DAY 127/150
+
+Completed
+
+# 127/150
+
+84.7%
+
+Remaining
+
+# 23 days
+
+Final placement sprint
+
+## 🎯 Today's mission
+
+You're in the final stretch of your 150-day AI Engineer + Software Engineering preparation program. Today, we'll practise three things employers look for:
+
+- DSA: Choose between Greedy, Dynamic Programming, and Binary Search on Answer.
+- AI Engineering: Design reliable production RAG systems and troubleshoot retrieval failures.
+- Placement: Explain your reasoning, defend design choices, and discuss trade-offs confidently.
+
+# 🧠 PART 1 — DSA MASTERCLASS
+
+## 1. Greedy vs Dynamic Programming
+
+This is a common interview topic because both techniques can involve making choices, but they solve problems differently.
+
+## 🟢 Greedy
+
+Choose the best local option at each step.
+
+Example: selecting the maximum number of non-overlapping meetings by repeatedly choosing the meeting that finishes earliest.
+
+Typical tools: sorting, priority queues, local decisions.
+
+## 🔵 Dynamic Programming
+
+Compare alternative decisions and reuse results of overlapping subproblems.
+
+Example: finding the minimum number of coins when denominations do not support a reliable greedy strategy.
+
+Typical tools: state, transition, memoization, tabulation.
+
+Important: Greedy is not simply “faster DP.” It requires a correctness argument showing that a locally optimal choice can be part of a globally optimal solution.
+
+## 2. Example — Activity Selection
+
+You have these meetings:
+
+| Meeting | Start | Finish |
+| ------- | ----- | ------ |
+| A       | 1     | 3      |
+| B       | 2     | 5      |
+| C       | 3     | 4      |
+| D       | 4     | 6      |
+| E       | 5     | 7      |
+
+Choose the maximum number of non-overlapping meetings.
+
+### Step 1 — Sort by finishing time
+
+```
+A (1–3)
+C (3–4)
+D (4–6)
+E (5–7)
+B (2–5)
+```
+
+### Step 2 — Select compatible meetings
+
+```
+Select A: 1–3
+     ↓
+Select C: 3–4
+     ↓
+Select D: 4–6
+```
+
+We cannot select E because it starts at 5, before D finishes at 6.
+
+Result: A, C, D — 3 meetings.
+
+For this problem, the earliest-finish-time greedy rule is optimal.
+
+### Python implementation
+
+```
+def max_meetings(meetings):    meetings.sort(key=lambda x: x[1])    count = 0    last_finish = float("-inf")    for start, finish in meetings:        if start >= last_finish:            count += 1            last_finish = finish    return countmeetings = [(1, 3), (2, 5), (3, 4), (4, 6), (5, 7)]print(max_meetings(meetings))  # 3
+```
+
+Complexity
+
+- Sorting: \\(O(n\log n)\\)
+- Selection: \\(O(n)\\)
+- Overall time: \\(O(n\log n)\\)
+- Auxiliary space: \\(O(1)\\) for the scan, excluding sorting implementation details and any input-copying requirements.
+
+## 3. When Greedy Fails
+
+Consider coin denominations:
+
+```
+Coins = [1, 3, 4]
+Target = 6
+```
+
+Greedy chooses:
+
+```
+4 + 1 + 1 = 6
+3 coins
+```
+
+But the optimal solution is:
+
+```
+3 + 3 = 6
+2 coins
+```
+
+Here, greedy fails.
+
+### DP solution
+
+Let:
+
+\\[ dp[x] = \text{minimum coins needed to make amount }x \\]
+
+Transition:
+
+\\[ dp[x]=1+\min\_{c\le x}dp[x-c] \\]
+
+where \\(c\\) ranges over the available coin denominations and unreachable states are excluded.
+
+```
+def min_coins(coins, amount):    INF = amount + 1    dp = [INF] * (amount + 1)    dp[0] = 0    for x in range(1, amount + 1):        for coin in coins:            if coin <= x:                dp[x] = min(dp[x], dp[x - coin] + 1)    return dp[amount] if dp[amount] != INF else -1print(min_coins([1, 3, 4], 6))  # 2
+```
+
+Complexity:
+
+- Time: \\(O(A \cdot C)\\), where \\(A\\) is the target amount and \\(C\\) is the number of denominations.
+- Space: \\(O(A)\\).
+
+### Recognition trick
+
+| If the problem asks…                       | Consider                |
+| ------------------------------------------ | ----------------------- |
+| Maximum compatible intervals               | Greedy                  |
+| Minimum coins with arbitrary denominations | DP                      |
+| Minimum possible maximum value             | Binary search on answer |
+| Number of ways to reach a state            | DP                      |
+| A local choice that can be proven safe     | Greedy                  |
+| Decisions with overlapping subproblems     | DP                      |
+
+## 4. Binary Search on Answer — Interview Pattern
+
+Recognize these phrases:
+
+- Minimum possible maximum
+- Maximum possible minimum
+- Smallest capacity that works
+- Largest distance that remains feasible
+
+The essential condition is monotonic feasibility.
+
+For example, if a shipping capacity of 8 works, capacities 9 and 10 also work. That gives us a boundary to search for.
+
+### Template
+
+```
+def solve(nums, limit):    low = max(nums)    high = sum(nums)    while low < high:        mid = (low + high) // 2        if feasible(nums, limit, mid):            high = mid        else:            low = mid + 1    return low
+```
+
+`feasible()` must implement the problem-specific check.
+
+Interview explanation: “I binary-search the candidate answer rather than an array index. Because feasibility is monotonic, each check lets me discard half the search space.”
+
+## 5. DSA challenge — choose the algorithm
+
+Try to identify the pattern before revealing the answers.
+
+Challenge A
+
+Find the maximum number of non-overlapping intervals.
+
+Dynamic Programming in every case
+
+Greedy, selecting earliest finishing intervals
+
+Breadth-first search
+
+Challenge B
+
+Find the minimum shipping capacity required to ship all packages within K days.
+
+Monotonic stack
+
+Binary search on answer + feasibility check
+
+Longest common subsequence
+
+Challenge C
+
+Count the number of ways to reach step N when you can take 1, 2, or 3 steps.
+
+Dynamic Programming
+
+Greedy
+
+Dijkstra
+
+Check my answers
+
+# 🤖 PART 2 — AI ENGINEERING
+
+# Production RAG: Debugging and Optimization
+
+Knowing how RAG works is not enough for an AI Engineer interview. You must be able to explain why it fails and how you would fix it.
+
+## 1. The production RAG pipeline
+
+1\. User question
+
+Identify intent and permissions
+
+2\. Query processing
+
+Normalize or rewrite the question
+
+3\. Retrieval
+
+Vector, keyword, or hybrid search
+
+4\. Filtering + reranking
+
+Enforce access control and rank relevant evidence
+
+5\. Context construction
+
+Select relevant passages within token limits
+
+6\. LLM generation
+
+Answer from evidence, with citations where possible
+
+7\. Validation
+
+Check grounding, policy, and answer quality
+
+Remember: authorization is a server-side security requirement, not a prompt instruction. Apply permissions before restricted information reaches the model.
+
+## 2. RAG troubleshooting matrix
+
+| Symptom                                    | Likely cause                   | What to investigate                                     |
+| ------------------------------------------ | ------------------------------ | ------------------------------------------------------- |
+| Correct document never retrieved           | Poor chunking or retrieval     | Chunk boundaries, embeddings, query rewriting           |
+| Relevant passages rank too low             | Retrieval ranking problem      | Hybrid search, reranker, metadata                       |
+| Correct context, wrong answer              | Generation problem             | Prompt, context clarity, model, evaluation              |
+| Answer has unsupported claims              | Grounding failure              | Evidence coverage, citations, abstention                |
+| Relevant but unauthorized document appears | Security failure               | Tenant filters, access-control logic, cache isolation   |
+| Response is too slow                       | Latency bottleneck             | Retrieval time, reranking, model latency, network calls |
+| Token cost is too high                     | Excessive context or model use | Context limits, caching, routing, batching              |
+
+### The most important debugging rule
+
+Do not immediately change the LLM when an answer is incorrect.
+
+First determine which stage failed:
+
+```
+Wrong answer
+    ↓
+Was the right evidence retrieved?
+    ├── No → Debug retrieval
+    └── Yes
+         ↓
+Did the model use the evidence correctly?
+    ├── No → Debug generation / context
+    └── Yes
+         ↓
+Check answer validation and downstream logic
+```
+
+This is a strong production-debugging mindset.
+
+## 3. Chunking strategy
+
+Documents must be split into manageable pieces before embedding.
+
+### Too-small chunks
+
+- Lose surrounding context.
+- Can separate a definition from its explanation.
+- May make retrieval less useful.
+
+### Too-large chunks
+
+- Include irrelevant content.
+- Consume more tokens.
+- Make it harder to isolate the relevant passage.
+
+### Better approach
+
+Start with structure-aware chunking:
+
+```
+Document
+  ├── Heading
+  ├── Section
+  │    ├── Paragraph
+  │    └── Paragraph
+  └── Next section
+```
+
+Preserve metadata such as:
+
+```
+metadata = {    "document_id": "policy-101",    "section": "Returns",    "tenant_id": "tenant-42",    "source_version": "3"}
+```
+
+Choose chunk size and overlap empirically using a representative evaluation set rather than assuming one configuration works for every document type.
+
+## 4. Retrieval metrics you must know
+
+Recall\@K
+
+What fraction of the relevant documents were retrieved among the top K results?
+
+Precision\@K
+
+What fraction of the top K retrieved results were relevant?
+
+MRR — Mean Reciprocal Rank
+
+How highly ranked is the first relevant result, averaged across queries?
+
+Faithfulness / Groundedness
+
+Are the answer's claims supported by the supplied evidence?
+
+High retrieval recall does not guarantee a correct answer. Generation quality, evidence use, authorization, and evaluation all matter.
+
+## 5. RAG + Agent integration
+
+A RAG system retrieves information; an agent may use that information alongside tools to complete a task.
+
+Example request:
+
+> “Find the cheapest available organic rice supplier and prepare an order.”
+
+1\. Understand request
+
+Determine intent and required data
+
+2\. Retrieve supplier knowledge
+
+Use authorized RAG for product policies and supplier information
+
+3\. Call live-data tools
+
+Check current price, inventory, and delivery
+
+4\. Validate comparison
+
+Verify availability and total cost
+
+5\. Prepare order
+
+Generate a proposed order with itemized details
+
+6\. Confirm with user
+
+Require explicit confirmation before purchase
+
+7\. Execute safely
+
+Use authorized order service and idempotency protection
+
+Design principle: RAG provides supporting knowledge; trusted tools provide current operational data; the application enforces permissions and controls side effects.
+
+# 🏗️ PART 3 — MINI PROJECT
+
+## Farm Marketplace RAG Debugger
+
+Today's practical exercise is to build a small diagnostic framework for your Farm Marketplace AI assistant.
+
+### Objective
+
+Given a question and a set of retrieved documents, identify whether the failure came from retrieval, generation, or validation.
+
+```
+def diagnose_rag(retrieved, answer_supported, authorized):    if not authorized:        return "SECURITY FAILURE"    if not retrieved:        return "RETRIEVAL FAILURE"    if not answer_supported:        return "GENERATION / GROUNDING FAILURE"    return "SUCCESS"
+```
+
+This is a simplified diagnostic example, not a complete production security implementation.
+
+### Test it
+
+```
+print(diagnose_rag([], False, True))# RETRIEVAL FAILUREprint(diagnose_rag(["policy.pdf"], False, True))# GENERATION / GROUNDING FAILUREprint(diagnose_rag(["private.pdf"], True, False))# SECURITY FAILURE
+```
+
+### Extend it
+
+Add test cases for:
+
+- Empty or irrelevant retrieved documents.
+- Outdated document versions.
+- Incorrect citations.
+- Cross-tenant access attempts.
+- Model timeout.
+- High latency.
+- Excessive token consumption.
+
+Deliverable: A diagnostic report that identifies the failure category, proposes a fix, and records the outcome of each test.
+
+# 💼 PART 4 — PLACEMENT INTERVIEW PRACTICE
+
+## Five questions for today
+
+Q1. When should you use Greedy instead of DP?
+
+Model answer:
+
+Use greedy when a locally optimal choice can be proven to lead to a globally optimal solution. Use DP when decisions require comparing alternative states with overlapping subproblems and a valid recurrence.
+
+Q2. How do you debug an incorrect RAG answer?
+
+First inspect the retrieved evidence. If it is missing or irrelevant, debug retrieval. If the evidence is correct but the answer is unsupported, inspect context construction, generation, citations, and validation.
+
+Q3. How do you prevent cross-tenant data leakage?
+
+Enforce server-side identity and document-level authorization before retrieved content enters the model context. Also isolate caches, validate ingestion permissions, and test tenant boundaries.
+
+Q4. How do you reduce RAG latency?
+
+Measure the latency of each stage, then optimize the actual bottleneck using efficient retrieval, bounded context, caching, parallel execution where appropriate, and model routing.
+
+Q5. Why not use an LLM for everything?
+
+Deterministic code is usually preferable for arithmetic, permissions, schema validation, and business rules. LLMs are useful for language understanding, flexible reasoning, and generating natural-language responses.
+
+# 🧠 ACTIVE RECALL — DAY 127
+
+Try these without looking at your notes.
+
+1\. Why does earliest-finish-time greedy work for standard interval scheduling?
+
+2\. What is the difference between Greedy and DP?
+
+3\. When is Binary Search on Answer appropriate?
+
+4\. How do you locate a RAG failure?
+
+5\. What do Recall\@K and Precision\@K measure?
+
+6\. Why is an LLM not an authorization system?
+
+# ✅ DAY 127 COMPLETION CHECKLIST
+
+Today's progress
+
+## 0/7
+
+Solve Activity Selection and explain the greedy proof
+
+Implement Coin Change DP from memory
+
+Explain Binary Search on Answer
+
+Diagnose retrieval versus generation failures
+
+Explain Recall\@K, Precision\@K, and groundedness
+
+Design secure RAG + agent integration
+
+Practise two interview answers aloud
+
+## 📈 Your 150-day progress
+
+## Day 127 / 150
+
+## 84.7%
+
+23 days remaining · Next milestone: Day 130 (86.7%)
+
+## 🔮 Tomorrow — Day 128
+
+- DSA: Greedy problem patterns, heaps, intervals, and advanced mixed-problem drills.
+- AI Engineering: LLM evaluation, observability, and production incident debugging.
+- Placement: Timed coding practice and a system-design explanation.
+
+Today's takeaway: Don't blindly change the algorithm or model when a solution fails. Identify the failure, find the bottleneck, and fix the right layer. That is how you move from knowing concepts to engineering reliable systems.
