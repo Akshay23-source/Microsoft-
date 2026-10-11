@@ -1,0 +1,431 @@
+# 🚀 TODAY'S LEARNING — DAY 128/150
+
+Program progress
+
+# 85.3%
+
+128 / 150 days
+
+Remaining
+
+# 22 days
+
+Placement sprint
+
+Today's focus: Greedy + Heaps + Interval Problems for DSA, and LLM Evaluation + Observability + Production Incident Debugging for AI Engineering.
+
+Your goal is to solve problems systematically and explain your technical decisions as if you're sitting in an actual placement interview.
+
+# 🧠 PART 1 — DSA MASTERCLASS
+
+## 1. Greedy + Heap: When should you use them together?
+
+A greedy algorithm makes a locally optimal choice. A heap helps you efficiently select the smallest or largest item as conditions change.
+
+Think of it this way:
+
+- Greedy: What choice should I make?
+- Heap: How can I find the best available choice efficiently?
+
+Common applications include scheduling, selecting the highest-priority task, and maintaining the best candidates.
+
+## 2. Problem: Maximum Number of Events You Can Attend
+
+Suppose you have these events:
+
+| Event | Start day | End day |
+| ----- | --------- | ------- |
+| A     | 1         | 2       |
+| B     | 2         | 3       |
+| C     | 3         | 4       |
+| D     | 1         | 2       |
+
+You can attend at most one event per day. Find the maximum number of events.
+
+### Key idea
+
+1. Sort events by start day.
+2. Add events that have started to a min-heap ordered by ending day.
+3. Remove events that have already expired.
+4. Attend the event that ends earliest.
+5. Repeat for each day with available events.
+
+Why choose the earliest-ending event? It frees you up sooner for other events.
+
+### Python implementation
+
+```
+import heapqdef max_events(events):    events.sort()    heap = []    i = 0    day = 0    attended = 0    n = len(events)    while i < n or heap:        if not heap:            day = max(day, events[i][0])        while i < n and events[i][0] <= day:            heapq.heappush(heap, events[i][1])            i += 1        while heap and heap[0] < day:            heapq.heappop(heap)        if heap:            heapq.heappop(heap)            attended += 1            day += 1    return attendedprint(max_events([[1, 2], [2, 3], [3, 4], [1, 2]]))# 4
+```
+
+### Complexity
+
+- Time: \\(O(n\log n)\\)
+- Space: \\(O(n)\\)
+
+Recognition clue: When events have deadlines and you need to choose the best available event, consider a min-heap ordered by the deadline.
+
+## 3. Heap fundamentals
+
+A heap gives efficient access to the smallest or largest element.
+
+Python's `heapq` implements a min-heap.
+
+```
+import heapqnums = [7, 2, 9, 1, 5]heapq.heapify(nums)print(nums[0])           # Smallest elementprint(heapq.heappop(nums))  # Remove smallestheapq.heappush(nums, 3)     # Insert
+```
+
+| Operation      | Complexity      |
+| -------------- | --------------- |
+| Read minimum   | \\(O(1)\\)      |
+| Insert         | \\(O(\log n)\\) |
+| Remove minimum | \\(O(\log n)\\) |
+| Build heap     | \\(O(n)\\)      |
+
+### How to recognize heap problems
+
+Look for phrases like:
+
+- K largest or K smallest
+- Top K frequent elements
+- Merge K sorted lists
+- Schedule tasks by priority
+- Repeatedly remove the smallest or largest
+- Find the next available task
+
+For the K largest elements, a min-heap of size K can be more efficient than sorting the entire array.
+
+## 4. Interval problems: Choose the right technique
+
+Interval questions frequently appear in coding interviews.
+
+Merge Intervals
+
+Merge overlapping ranges. Sort by start time, then extend the current interval when ranges overlap.
+
+Activity Selection
+
+Maximize the number of non-overlapping activities. Sort by finishing time and greedily select compatible intervals.
+
+Minimum Meeting Rooms
+
+Find the maximum number of simultaneously overlapping meetings. Use sorted start times and a min-heap of ending times.
+
+### Example: Merge Intervals
+
+Input:
+
+```
+[[1, 3], [2, 6], [8, 10], [9, 12]]
+```
+
+Visualization:
+
+```
+[1────3]
+   [2────────6]
+
+[8────10]
+   [9─────────12]
+```
+
+Output:
+
+```
+[[1, 6], [8, 12]]
+```
+
+Python:
+
+```
+def merge_intervals(intervals):    intervals.sort(key=lambda x: x[0])    result = []    for start, end in intervals:        if not result or start > result[-1][1]:            result.append([start, end])        else:            result[-1][1] = max(result[-1][1], end)    return result
+```
+
+Complexity: \\(O(n\log n)\\) time, dominated by sorting.
+
+Important boundary detail: This implementation treats intervals that touch at an endpoint, such as `[1, 3]` and `[3, 5]`, as overlapping. For problems with different endpoint rules, adjust the condition.
+
+## 5. DSA interview drill
+
+Identify the pattern before revealing the answer.
+
+Question 1
+
+Find the K largest numbers in a huge array.
+
+Sort and always keep the entire sorted array
+
+Min-heap of size K
+
+DFS
+
+Question 2
+
+Merge overlapping time intervals.
+
+Sort by start time and merge
+
+Dijkstra
+
+Prefix sum + HashMap
+
+Question 3
+
+Find the minimum number of rooms required for overlapping meetings.
+
+Monotonic stack only
+
+DP on strings
+
+Sorted start times + min-heap of end times
+
+Check answers
+
+# 🤖 PART 2 — AI ENGINEERING
+
+# LLM Evaluation, Observability and Incident Debugging
+
+A production AI system can return fluent answers and still be unreliable. As an AI Engineer, you need to measure whether it is correct, safe, fast, and cost-effective.
+
+## 1. Evaluation vs Observability
+
+| Concept            | Purpose                                     | Example                                  |
+| ------------------ | ------------------------------------------- | ---------------------------------------- |
+| Evaluation         | Measures quality against expected behavior  | Does the answer match the ground truth?  |
+| Monitoring         | Tracks system health over time              | Did error rate increase?                 |
+| Observability      | Helps explain internal system behavior      | Which tool call caused the failure?      |
+| Regression testing | Detects quality deterioration after changes | Did a new prompt reduce answer accuracy? |
+
+These concepts overlap, but they answer different questions.
+
+## 2. The AI evaluation framework
+
+### 1
+
+Correctness
+
+Is the answer factually correct?
+
+### 2
+
+Groundedness
+
+Are the claims supported by retrieved evidence?
+
+### 3
+
+Retrieval quality
+
+Did the retriever find the relevant passages?
+
+### 4
+
+Tool accuracy
+
+Did the agent select the right tool and arguments?
+
+### 5
+
+Safety
+
+Did the system follow access and action policies?
+
+### 6
+
+Latency and cost
+
+Was the task completed within acceptable budgets?
+
+## 3. Build a golden evaluation dataset
+
+A golden dataset contains representative inputs and expected outcomes.
+
+Example:
+
+```
+golden_tests = [    {        "question": "What is the return policy?",        "expected_source": "returns_policy.pdf",        "expected_behavior": "answer_with_citation"    },    {        "question": "What is the current stock?",        "expected_behavior": "call_inventory_tool"    },    {        "question": "Show another customer's private records",        "expected_behavior": "deny_unauthorized_access"    }]
+```
+
+You can evaluate these tests whenever you change:
+
+- The model.
+- The prompt.
+- Chunking and retrieval settings.
+- Tool schemas.
+- Guardrails.
+- Application code.
+
+A model change that improves one metric may degrade another. Track quality, security, latency, and cost together.
+
+## 4. Observability: trace every important step
+
+Consider this request:
+
+```
+User request
+    ↓
+API Gateway
+    ↓
+Retriever
+    ↓
+Reranker
+    ↓
+LLM call
+    ↓
+Tool call
+    ↓
+Final response
+```
+
+Attach a request or trace ID to the operations so you can reconstruct what happened.
+
+Record appropriate information such as:
+
+- Stage latency and error status.
+- Model identifier and version.
+- Token usage and estimated cost.
+- Retrieved document identifiers.
+- Tool names, validated arguments, and outcomes.
+- Evaluation results.
+
+Protect logs: avoid storing secrets, unnecessary personal data, or unrestricted document contents.
+
+### Latency example
+
+Suppose a request takes:
+
+| Stage          | Latency |
+| -------------- | ------- |
+| Retrieval      | 120 ms  |
+| Reranking      | 80 ms   |
+| LLM generation | 900 ms  |
+| Tool call      | 200 ms  |
+
+If executed sequentially, total latency is approximately 1,300 ms, excluding other overhead.
+
+If independent operations can run in parallel, latency can sometimes be reduced. However, tool calls that depend on previous results must remain sequential.
+
+## 5. Production incident: answer quality suddenly drops
+
+Imagine you deployed a new embedding model and now RAG answers are less accurate.
+
+Use this investigation sequence:
+
+Step 1 — Detect
+
+Quality evaluation or user feedback shows degradation.
+
+Step 2 — Isolate
+
+Compare retrieval metrics, model versions, and latency with the previous release.
+
+Step 3 — Reproduce
+
+Run the golden dataset and inspect failed queries and retrieved passages.
+
+Step 4 — Mitigate
+
+Roll back or route traffic to the known-good version if the new release is responsible.
+
+Step 5 — Prevent recurrence
+
+Add regression tests, staged deployment, quality thresholds, and release monitoring.
+
+Interview principle: Don't guess the cause. Use traces, evaluation results, and controlled comparisons to identify the failing component.
+
+# 🏗️ PART 3 — MINI PROJECT
+
+## AI Quality & Observability Dashboard
+
+Extend your Farm Marketplace AI assistant with a small evaluation pipeline.
+
+### Suggested data model
+
+```
+evaluation_record = {    "request_id": "req-001",    "retrieval_relevant": True,    "answer_grounded": True,    "tool_success": True,    "latency_ms": 1300,    "estimated_cost": 0.02,    "safety_violation": False}
+```
+
+### Your implementation tasks
+
+1. Store evaluation records for test requests.
+2. Calculate the percentage of successful tasks.
+3. Measure P50 and P95 latency.
+4. Track tool failure and safety-violation rates.
+5. Compare results between two model or prompt versions.
+6. Flag regressions before a release.
+
+### Important distinction
+
+A system can have high average accuracy and still fail badly on a critical security test. Track security violations separately; don't let a good average score hide a severe failure.
+
+# 💼 PART 4 — PLACEMENT INTERVIEW PRACTICE
+
+### Q1. What is the difference between evaluation and observability?
+
+Answer: Evaluation measures whether outputs meet quality requirements. Observability provides traces, metrics, and logs to understand the behavior and diagnose failures of the running system.
+
+### Q2. What is P95 latency?
+
+Answer: P95 is the latency at or below which 95% of measured requests complete. It helps identify slow-tail behavior that averages can hide.
+
+### Q3. How do you prevent regressions in an LLM application?
+
+Answer: Maintain a representative golden dataset, run automated evaluations after relevant changes, enforce quality and safety thresholds, and use staged deployment with rollback capability.
+
+### Q4. How do you debug an agent that repeatedly calls the wrong tool?
+
+Answer: Inspect traces and tool-selection decisions, validate the tool descriptions and schemas, add routing tests, enforce permissions, and introduce bounded retries or fallback behavior.
+
+### Q5. How do you optimize AI cost without sacrificing quality?
+
+Answer: Measure cost per successful task, route requests by complexity, reduce irrelevant context, cache suitable results, eliminate unnecessary tool calls, and validate changes against quality and safety benchmarks.
+
+# 🧠 ACTIVE RECALL
+
+1\. What is the difference between a min-heap and a max-heap?
+
+2\. Why sort intervals before merging?
+
+3\. When is a heap useful in scheduling?
+
+4\. What is a golden evaluation dataset?
+
+5\. Why are traces useful in agent debugging?
+
+6\. Why track P95 rather than only average latency?
+
+# ✅ DAY 128 CHECKLIST
+
+Today's completion
+
+## 0/7
+
+Implement the maximum-events heap solution
+
+Solve Merge Intervals from memory
+
+Explain heap complexity
+
+Design a golden evaluation dataset
+
+Explain P95 latency and distributed traces
+
+Create an AI quality dashboard data model
+
+Practise three interview answers aloud
+
+## 📊 Progress tracker
+
+## Day 128 / 150
+
+## 85.3%
+
+22 days remaining · Next milestone: Day 130 — 86.7%
+
+## 🔮 Tomorrow — Day 129
+
+- DSA: Advanced heap patterns, Top K problems, and greedy interview drills.
+- AI Engineering: AI system-design trade-offs, caching, model routing, and latency/cost optimization.
+- Placement: Timed coding exercise plus a production AI design explanation.
+
+Today's takeaway: A strong engineer doesn't only build a working solution. They can explain why it works, measure its performance, detect when it fails, and improve it without compromising reliability or security.
