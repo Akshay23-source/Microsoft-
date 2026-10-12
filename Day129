@@ -1,0 +1,517 @@
+# 🚀 Today's Learning — Day 129/150
+
+# 86%
+
+Program complete
+
+## Placement Conversion Mode
+
+21 days remaining after today's lesson.
+
+Today's focus: solve efficiently, design reliably, explain confidently.
+
+DSA
+
+Heaps, Top K, greedy patterns
+
+AI Engineering
+
+Caching, model routing, optimization
+
+Placement
+
+Timed coding + system design
+
+## Part 1 — 💻 DSA: Heaps, Top K and Greedy Patterns
+
+### 1. Understand the heap
+
+A heap is a data structure that lets you efficiently access the smallest or largest-priority element.
+
+Python's `heapq` implements a min-heap.
+
+```
+import heapqnums = [7, 2, 9, 1, 5]heapq.heapify(nums)print(nums[0])           # Smallest elementprint(heapq.heappop(nums))  # Remove smallestheapq.heappush(nums, 3)     # Insert 3
+```
+
+Important: a heap is not a fully sorted array. Only the heap property is guaranteed.
+
+| Operation                 | Time            |
+| ------------------------- | --------------- |
+| Read minimum `heap[0]`    | \\(O(1)\\)      |
+| Push an element           | \\(O(\log n)\\) |
+| Pop minimum               | \\(O(\log n)\\) |
+| Build heap with `heapify` | \\(O(n)\\)      |
+
+### 2. Pattern: Top K Frequent Elements
+
+Problem: Given `nums = [1,1,1,2,2,3]` and `k = 2`, return the two most frequent elements.
+
+Visualize the frequency table:
+
+1
+
+3 times
+
+2
+
+2 times
+
+3
+
+1 time
+
+Answer: `[1, 2]`
+
+One efficient approach uses a frequency map and a heap:
+
+```
+from collections import Counterimport heapqdef top_k_frequent(nums, k):    freq = Counter(nums)    return heapq.nlargest(k, freq.keys(), key=freq.get)print(top_k_frequent([1, 1, 1, 2, 2, 3], 2))# [1, 2]
+```
+
+How it works
+
+1. `Counter(nums)` counts each element.
+2. `freq.keys()` gives the distinct elements.
+3. `nlargest(k, ..., key=freq.get)` selects the `k` elements with the highest frequencies.
+
+Complexity: typically \\(O(n + m\log k)\\) for a bounded-size heap implementation, where \\(n\\) is the input length and \\(m\\) is the number of distinct elements; Python's `nlargest` may use a full sort when `k` is large relative to \\(m\\).
+
+Recognition trick: When a question says top K, K most frequent, K largest, or K closest, immediately consider a heap or bucket-based approach.
+
+### 3. Pattern: Kth Largest Element
+
+Problem: Find the third-largest element in `[3, 2, 1, 5, 6, 4]`.
+
+The answer is `4` because the descending order is `6, 5, 4, 3, 2, 1`.
+
+Instead of sorting the whole array, keep only the largest `k` elements in a min-heap.
+
+```
+import heapqdef find_kth_largest(nums, k):    heap = []    for num in nums:        heapq.heappush(heap, num)        if len(heap) > k:            heapq.heappop(heap)    return heap[0]print(find_kth_largest([3, 2, 1, 5, 6, 4], 3))# 4
+```
+
+Dry run:
+
+| Number processed | Heap after keeping at most 3 elements |
+| ---------------- | ------------------------------------- |
+| 3                | `[3]`                                 |
+| 2                | `[2, 3]`                              |
+| 1                | `[1, 3, 2]`                           |
+| 5                | `[2, 3, 5]`                           |
+| 6                | `[3, 5, 6]`                           |
+| 4                | `[4, 6, 5]`                           |
+
+The heap root is the smallest among the largest three elements, so it is the third-largest overall.
+
+- Time: \\(O(n\log k)\\)
+- Extra space: \\(O(k)\\)
+
+Common trap: Decide whether the problem asks for the kth largest element or kth largest distinct value. Those are different requirements when duplicates exist.
+
+### 4. Pattern: Merge K Sorted Lists
+
+Suppose you need to merge these sorted lists:
+
+```
+[1, 4, 7]
+[2, 5, 8]
+[3, 6, 9]
+```
+
+A brute-force approach concatenates all values and sorts them. A heap-based approach keeps only the current smallest candidate from each list.
+
+```
+Heap initially: 1, 2, 3
+Pop 1 → insert 4
+Pop 2 → insert 5
+Pop 3 → insert 6
+...
+Result: 1, 2, 3, 4, 5, 6, 7, 8, 9
+```
+
+For \\(N\\) total elements across \\(k\\) lists:
+
+- Time: \\(O(N\log k)\\)
+- Heap space: \\(O(k)\\)
+
+Recognition trick: When multiple sorted streams must be combined, use a min-heap containing one current element from each stream.
+
+### 5. Greedy interview drill: Meeting Rooms
+
+Problem: Given intervals representing meeting start and end times, determine the minimum number of rooms needed.
+
+Example:
+
+```
+Meetings: [ [0, 30], [5, 10], [15, 20] ]
+
+Time: 0----5----10----15----20----------30
+      |------Meeting 1------------------|
+           |--Meeting 2--|
+                     |--Meeting 3--|
+```
+
+Meeting 1 overlaps with Meeting 2 and Meeting 3, but Meetings 2 and 3 do not overlap. Therefore, 2 rooms are sufficient.
+
+```
+import heapqdef min_meeting_rooms(intervals):    if not intervals:        return 0    intervals.sort(key=lambda x: x[0])    end_times = []    for start, end in intervals:        if end_times and end_times[0] <= start:            heapq.heappop(end_times)        heapq.heappush(end_times, end)    return len(end_times)print(min_meeting_rooms([[0, 30], [5, 10], [15, 20]]))# 2
+```
+
+Why it works:
+
+- Sort meetings by start time.
+- The heap root is the earliest room to become free.
+- If that room is free by the next meeting's start, reuse it.
+- Otherwise, allocate another room.
+
+Complexity: \\(O(n\log n)\\) time and \\(O(n)\\) space.
+
+Important: For this problem, the final heap size represents the number of rooms needed. For maximum meetings attended, however, you are solving a different problem and may use a different greedy strategy.
+
+### 6. Choose the correct pattern
+
+Quick interview challenge
+
+You receive a continuous stream of millions of numbers. At any time, you must report the five largest values seen so far. Which approach is most suitable?
+
+Sort the entire stream after every insertion
+
+Maintain a min-heap of size 5
+
+Use a stack
+
+Use binary search on the stream
+
+### 7. DSA practice set for today
+
+Complete these in order. Try each problem yourself before looking up solutions.
+
+Kth Largest Element in an Array — Medium
+
+LeetCode #215
+
+Top K Frequent Elements — Medium
+
+LeetCode #347
+
+Merge k Sorted Lists — Hard
+
+LeetCode #23
+
+Meeting Rooms II — Medium
+
+LeetCode #253
+
+0/4 completed
+
+Open LeetCode&#x20;
+
+## Part 2 — 🤖 AI Engineering: Optimize Latency, Cost and Quality
+
+In a production AI application, a correct answer is not enough. The system must answer quickly, control costs, protect user data and remain reliable during failures.
+
+### 1. Understand the AI request lifecycle
+
+User request
+
+Authenticate · validate · identify intent
+
+Cache lookup
+
+Is there a safe, reusable answer?
+
+Model router
+
+Select a suitable model for the request
+
+RAG / tools / model inference
+
+Retrieve evidence, call authorized tools, generate
+
+Validate and respond
+
+Check permissions, quality, safety and output format
+
+The architecture can short-circuit at the cache layer. If a safe, valid cached answer exists, the system may avoid an expensive model call.
+
+### 2. Caching: Exact match vs semantic match
+
+Caching stores a previous result so the system can reuse it instead of repeating expensive work.
+
+[Caching and CDN | system-design-refresher](https://images.openai.com/static-rsc-4/aSF42BasNPCNVluKGyJXObX9_AaymnBfD8YfHmTShnzqToZB5qQIz_Biz6hWlS1Y5obG0aBL152wdWwrnHiNAe3Y0QfQVIk1uIoEoI3k_5UDNk9rJifFfKadMoywN2kapc4opbu5SG3m1moNwncy7WxQgdcIrYHlmv4Q6WJNQvw?purpose=inline)
+
+Exact-match caching
+
+Reuse a result when the normalized request and relevant context match exactly.
+
+Example: a public FAQ request for the same documented return policy.
+
+Fast · predictable · easier to validate
+
+[How to build index with text embeddings - DEV Community](https://images.openai.com/static-rsc-4/Jmh114glda58RzDb6T7Ko0_kU3DOMpfTLrkiU3AU63X4xcPb9tXreIAbxYEmVY9bd9Z6oKIYeCoWeALuDTglm_X_OoQ1D47m8kLiY8TY860WaNo2TW1WROQvGSMYLobvEIfUA9AWsdWNQw72Cf13y_iigdB0yF_t0wHl2dqBHu8?purpose=inline)
+
+Semantic caching
+
+Reuse a result for a sufficiently similar request, based on embeddings or another similarity method.
+
+Example: “How can I reset my password?” and “I forgot my password; how do I reset it?”
+
+Potentially more hits · requires similarity thresholds and careful validation
+
+Critical security rule: Never treat semantic similarity as proof that two users are entitled to the same data.
+
+For example, two farmers may ask about the same order status. One user's cached answer must not expose another user's private order details.
+
+A robust cache key or cache policy should account for relevant dimensions such as:
+
+- Tenant or user authorization scope.
+- Model and prompt version.
+- Retrieved-document version or freshness.
+- Locale and output format.
+- Tool permissions and data sensitivity.
+
+For dynamic information, use a suitable time-to-live (TTL), invalidation strategy or skip caching. Never cache a sensitive answer for reuse without checking authorization.
+
+### 3. Model routing: Use the right model for the task
+
+A model router decides which model should handle a request. It should balance quality, latency, cost and reliability.
+
+| Request type                   | Routing strategy                      |
+| ------------------------------ | ------------------------------------- |
+| Simple classification          | Small, fast model                     |
+| FAQ with verified evidence     | Cache or retrieval-first path         |
+| Complex reasoning              | More capable model                    |
+| Structured extraction          | Model with reliable structured output |
+| High-risk or ambiguous request | Stronger validation or human review   |
+
+These are example routing strategies, not guarantees about particular model performance. Benchmark your candidate models on your own evaluation set before choosing them.
+
+A simple conceptual router:
+
+```
+def choose_route(task, risk):    if risk == "high":        return "strong_model_with_validation"    if task == "classification":        return "small_fast_model"    if task == "complex_reasoning":        return "reasoning_model"    return "general_model"
+```
+
+A real router should also consider deadlines, model availability, token limits, rate limits and fallback options.
+
+Interview insight: Routing everything to the most powerful model can waste money and increase latency. Routing everything to the cheapest model can reduce quality. The goal is to meet a defined quality target at an acceptable cost and response time.
+
+### 4. Optimize latency: Know where time goes
+
+Total request latency includes several stages:
+
+\\[ T\_{\text{total}} = T\_{\text{auth}}+T\_{\text{cache}}+T\_{\text{retrieval}}+ T\_{\text{model}}+T\_{\text{validation}} \\]
+
+This is a simplified additive model; parallel stages and streaming can change the observed end-to-end latency.
+
+Important terms:
+
+- TTFT (Time to First Token): how long before the first generated token arrives.
+- TPOT (Time per Output Token): average time taken per generated token after generation begins, subject to the measurement convention.
+- P50 latency: median request latency.
+- P95 latency: latency at or below which 95% of measured requests finish.
+
+Why does P95 matter? A system can have a good average while a meaningful minority of users experience very slow responses.
+
+Practical optimization sequence:
+
+1. Instrument each stage before changing the architecture.
+2. Cache safe, frequently repeated requests.
+3. Reduce unnecessary retrieval calls and reranking.
+4. Limit prompt size and retrieved context to relevant information.
+5. Stream output when appropriate.
+6. Run independent operations in parallel where safe.
+7. Apply deadlines, bounded retries and fallback routes.
+8. Re-evaluate quality after every performance change.
+
+### 5. Optimize cost without damaging quality
+
+A rough cost model for a model call is:
+
+\\[ C\_{\text{request}} = \frac{I \cdot P_i + O \cdot P_o}{10^6} \\]
+
+Where:
+
+- \\(I\\) = input tokens.
+- \\(O\\) = output tokens.
+- \\(P_i\\) = price per million input tokens.
+- \\(P_o\\) = price per million output tokens.
+
+This estimates model token cost only; retrieval, storage, tools, networking and other infrastructure may add costs.
+
+Example: Suppose a hypothetical model costs ₹20 per million input tokens and ₹80 per million output tokens. A request uses 2,000 input tokens and 500 output tokens.
+
+- Input cost: \\(2000/10^6 \times ₹20 = ₹0.04\\)
+- Output cost: \\(500/10^6 \times ₹80 = ₹0.04\\)
+- Total estimated model cost: ₹0.08 per request
+
+If you handle 100,000 such requests, the estimated model token cost is ₹8,000 before infrastructure and other charges.
+
+Cost levers include:
+
+- Prompt compression without removing necessary evidence.
+- Caching repeated, safe requests.
+- Using smaller models for suitable tasks.
+- Limiting unnecessary tool calls.
+- Controlling output length.
+- Measuring cost per successful task, not just cost per call.
+
+Trade-off to remember: A cheaper response that is wrong and triggers retries, support tickets or business losses may be more expensive overall.
+
+### 6. Mini-project — AI Cost & Latency Optimizer
+
+Build a small Python service that records AI request metrics and estimates token cost. This extends your AI engineering skills toward production monitoring.
+
+```
+def estimate_cost(input_tokens, output_tokens,                  input_price, output_price):    input_cost = input_tokens * input_price / 1_000_000    output_cost = output_tokens * output_price / 1_000_000    return round(input_cost + output_cost, 6)def analyze_request(metrics):    cost = estimate_cost(        metrics["input_tokens"],        metrics["output_tokens"],        metrics["input_price"],        metrics["output_price"]    )    return {        "latency_ms": metrics["latency_ms"],        "estimated_cost": cost,        "cache_hit": metrics["cache_hit"],        "status": (            "OPTIMIZE"            if metrics["latency_ms"] > 3000            else "OK"        )    }request = {    "input_tokens": 2000,    "output_tokens": 500,    "input_price": 20,    "output_price": 80,    "latency_ms": 4200,    "cache_hit": False}
+```
+
+Expected output:
+
+```
+{    'latency_ms': 4200,    'estimated_cost': 0.08,    'cache_hit': False,    'status': 'OPTIMIZE'}
+```
+
+The example uses illustrative prices in rupees per million tokens.
+
+Your next engineering improvements:
+
+- Record P50 and P95 latency over many requests.
+- Compare cache-hit and cache-miss performance.
+- Add model selection and fallback.
+- Track answer quality alongside cost.
+- Add tenant isolation and privacy-safe logging.
+- Create a dashboard showing latency, cost and failure rate.
+
+The `OPTIMIZE` threshold is a demonstration, not a universal production SLO. Set service-level objectives according to your actual use case.
+
+## Part 3 — 🎯 Placement interview preparation
+
+### Five questions you should be able to answer
+
+Q1. Why use a heap instead of sorting?
+
+A heap is useful when I need repeated access to the smallest or largest element, or only the top K elements. For a size-K heap, I can process \\(n\\) values in \\(O(n\log k)\\) time instead of sorting all of them in \\(O(n\log n)\\).
+
+Q2. What is the difference between greedy and dynamic programming?
+
+Greedy makes the best local choice according to a strategy that must be proven correct. Dynamic programming solves overlapping subproblems and combines their results. Greedy is not always optimal; for example, arbitrary coin denominations can make greedy coin change fail.
+
+Q3. What is semantic caching?
+
+Semantic caching reuses a response for a sufficiently similar request rather than requiring an exact text match. It can improve cache-hit rates, but similarity thresholds, freshness and authorization must be handled carefully.
+
+Q4. How would you reduce the latency of an AI application?
+
+I would measure latency by stage, identify the bottleneck, then apply targeted improvements such as caching, smaller suitable models, reduced retrieval overhead, parallel execution and streaming. I would validate quality and P95 latency after each change.
+
+Q5. How do you decide between a small and a large language model?
+
+I compare them on a representative evaluation dataset for task quality, latency, cost and reliability. I route simple requests to a smaller model when it meets the quality target and reserve more capable models for tasks that need them.
+
+## Part 4 — ⏱️ Today's timed challenge
+
+Try this 45-minute interview simulation.
+
+## 45-minute sprint
+
+## 20m
+
+Coding
+
+Solve Kth Largest Element or Top K Frequent Elements without copying a solution. Explain the pattern and complexity aloud.
+
+## 15m
+
+AI system design
+
+Design a customer-support AI assistant that uses a cache, a model router and RAG. Explain authorization, latency, cost and fallback.
+
+## 10m
+
+Communication
+
+Give a two-minute explanation of one project: the problem, architecture, your contribution, one trade-off and how you would test it.
+
+## Part 5 — 🧠 Active recall test
+
+Answer these before checking notes. Select an option to see feedback.
+
+1\. Which data structure is ideal for maintaining the largest 5 elements in a stream?
+
+A full sorted list
+
+A min-heap of size 5
+
+A stack
+
+2\. What is the main danger of semantic caching in a multi-tenant application?
+
+It always increases latency
+
+It cannot store strings
+
+It may expose another user's private data
+
+3\. What should you do first when production AI latency rises?
+
+Immediately replace the model
+
+Measure latency by pipeline stage
+
+Increase every timeout
+
+4\. Why route simple requests to smaller models when appropriate?
+
+To balance cost, latency and required quality
+
+Because small models are always more accurate
+
+To eliminate evaluation
+
+0/4 correct
+
+Try again
+
+## Part 6 — ✅ Day 129 completion checklist
+
+I understand min-heaps and the Top K pattern.
+
+I can code Kth Largest Element without copying.
+
+I can explain Meeting Rooms II and its heap invariant.
+
+I understand exact vs semantic caching.
+
+I can explain model routing, TTFT, P95 latency and token cost.
+
+I completed the timed challenge and active recall.
+
+## 0/6
+
+Tasks completed
+
+&#x20;Copy learning log
+
+## 📅 Progress tracker
+
+Current lesson
+
+# 129 / 150
+
+# 86%
+
+21 days remaining
+
+Next milestone: Day 130
+
+Reach 86.7% completion. The final stretch is about turning knowledge into interview-ready performance.
+
+### 🔥 Tomorrow — Day 130 preview
+
+- DSA: Advanced heap patterns, streaming median and mixed-pattern timed practice.
+- AI engineering: Production AI architecture, model fallback, resilience and system-level trade-offs.
+- Placement: Mock interview, project-defense questions and communicating complexity under pressure.
+
+Today's rule: Don't just read the code. Close the lesson, reconstruct one solution from memory, and explain why it works. That's how you convert preparation into placement performance.
