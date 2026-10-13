@@ -1,0 +1,386 @@
+# 🚀 Today's Learning — Day 130/150
+
+# 86.7%
+
+Course completion
+
+## Final Stretch: Interview Readiness
+
+20 days remaining after today.
+
+Today's mission: master streaming heaps, design resilient AI systems, and explain your decisions like an engineer.
+
+DSA
+
+Two heaps, streaming median, timed patterns
+
+AI Engineering
+
+Fallbacks, resilience, system trade-offs
+
+Placement
+
+Mock interview + project defense
+
+## Part 1 — 💻 DSA: Advanced Heaps and Streaming Median
+
+### 1. The interview problem
+
+Imagine numbers are arriving continuously:
+
+```
+Stream: 5 → 2 → 10 → 4 → 8
+```
+
+After each number arrives, you must report the median of all numbers seen so far.
+
+For sorted numbers:
+
+- Odd count: the median is the middle element.
+- Even count: the median is the average of the two middle elements.
+
+Sorting the entire stream after every insertion is wasteful. We can solve this using two heaps.
+
+### 2. The two-heap technique
+
+Maintain two groups:
+
+- Lower half: a max-heap, giving quick access to its largest element.
+- Upper half: a min-heap, giving quick access to its smallest element.
+
+Python's `heapq` only provides a min-heap, so we simulate a max-heap by storing negative values.
+
+All numbers seen so far
+
+Split into two balanced halves
+
+Lower half
+
+## Max-heap
+
+Largest value in the lower half is at the root.
+
+## 4
+
+Root / boundary
+
+Upper half
+
+## Min-heap
+
+Smallest value in the upper half is at the root.
+
+## 5
+
+Root / boundary
+
+Illustration: lower half [1, 2, 4] and upper half [5, 8, 10]. Their roots are 4 and 5; the median of all six numbers is (4 + 5) / 2 = 4.5.
+
+Two invariants to remember:
+
+1. Every value in the lower half is less than or equal to every value in the upper half.
+2. The heap sizes differ by at most one.
+
+### 3. Complete Python solution
+
+```
+import heapqclass MedianFinder:    def __init__(self):        self.lower = []  # Max-heap using negative values        self.upper = []  # Min-heap    def addNum(self, num):        heapq.heappush(self.lower, -num)        # Move the largest lower-half value to upper.        value = -heapq.heappop(self.lower)        heapq.heappush(self.upper, value)        # Keep lower at least as large as upper.        if len(self.lower) < len(self.upper):            value = heapq.heappop(self.upper)            heapq.heappush(self.lower, -value)    def findMedian(self):        if len(self.lower) > len(self.upper):            return -self.lower[0]        return (-self.lower[0] + self.upper[0]) / 2mf = MedianFinder()for num in [5, 2, 10, 4, 8]:    mf.addNum(num)    print(mf.findMedian())
+```
+
+Output:
+
+```
+5
+3.5
+5
+4.5
+5
+```
+
+### 4. Dry run: watch the heaps change
+
+| Incoming value | Lower half (sorted conceptually) | Upper half | Median |
+| -------------- | -------------------------------- | ---------- | ------ |
+| 5              | `[5]`                            | `[]`       | 5      |
+| 2              | `[2]`                            | `[5]`      | 3.5    |
+| 10             | `[2, 5]`                         | `[10]`     | 5      |
+| 4              | `[2, 4]`                         | `[5, 10]`  | 4.5    |
+| 8              | `[2, 4, 5]`                      | `[8, 10]`  | 5      |
+
+The heaps themselves are not fully sorted internally; the table shows each half sorted conceptually to make the explanation easier.
+
+Complexity
+
+- Insert one number: \\(O(\log n)\\).
+- Read the median: \\(O(1)\\).
+- Store \\(n\\) numbers: \\(O(n)\\) space.
+
+Interview memory trick: Lower heap gives the lower boundary; upper heap gives the upper boundary.
+
+### 5. Heap pattern recognition: when should you use two heaps?
+
+Use two heaps when you need to maintain a changing boundary between two groups.
+
+| Problem clue                             | Likely approach                                  |
+| ---------------------------------------- | ------------------------------------------------ |
+| Median of a data stream                  | Two heaps                                        |
+| Kth largest element                      | Min-heap of size K                               |
+| K most frequent elements                 | Heap or bucket sort                              |
+| Merge K sorted lists                     | Min-heap with one item per list                  |
+| Schedule jobs by earliest finishing time | Min-heap of end times                            |
+| Find the closest K points                | Max-heap of size K or another selection strategy |
+
+A common interview mistake is to use a heap for every ordering problem. If the entire array is already available and you only need one selection, sorting or Quickselect may be simpler. Choose based on constraints and required operations.
+
+### 6. Timed DSA challenge
+
+Try these in order. Give yourself 20 minutes total.
+
+Find Median from Data Stream
+
+LeetCode #295 · Target: 8 min
+
+Kth Largest Element in an Array
+
+LeetCode #215 · Target: 6 min
+
+Top K Frequent Elements
+
+LeetCode #347 · Target: 6 min
+
+0/3 solved
+
+Practice on LeetCode&#x20;
+
+## Part 2 — 🤖 AI Engineering: Production Resilience and Fallbacks
+
+A production AI system will eventually encounter a model timeout, rate limit, retrieval failure, malformed output or unavailable external tool.
+
+A strong engineer doesn't assume everything will work. They design the system to detect failures, contain their impact and recover safely.
+
+### 1. Design a resilient AI request pipeline
+
+API gateway
+
+Authentication, quotas, request validation
+
+Cache + model router
+
+Reuse safe results; select an appropriate model
+
+Primary model / RAG / tools
+
+Bounded timeouts and explicit failure handling
+
+Success
+
+Validate and respond
+
+Failure
+
+Retry or safe fallback
+
+The fallback path must not bypass authentication, tenant authorization, safety checks or required output validation.
+
+### 2. Five reliability patterns to know
+
+Timeouts
+
+Give each external call a deadline. Don't allow one slow model or tool to hold a request indefinitely.
+
+Retries with exponential backoff
+
+Retry transient failures, such as temporary service errors, with increasing delays and jitter. Avoid blindly retrying permanent errors or validation failures.
+
+Circuit breaker
+
+If a dependency repeatedly fails, temporarily stop sending it requests. This gives the dependency time to recover and protects the rest of the application.
+
+Fallback routing
+
+Switch to an approved alternative model or a constrained response when the primary model is unavailable. Validate the fallback's quality and permissions too.
+
+Observability
+
+Record request IDs, stage latency, model versions, error categories and outcome metrics. Exclude secrets and avoid unnecessary sensitive user data in logs.
+
+### 3. Retries: understand the hidden trap
+
+Suppose a model API times out. Your application retries the request three times.
+
+If the request triggers a payment, order placement or another state-changing tool, the operation could happen more than once.
+
+Solution: use idempotency where appropriate.
+
+An idempotent operation can be safely repeated without causing duplicate effects. For state-changing operations, use an idempotency key, persist operation status and reconcile uncertain outcomes before retrying.
+
+A simple bounded retry example:
+
+```
+import randomimport timedef retry_call(call, attempts=3):    for attempt in range(attempts):        try:            return call()        except TemporaryError:            if attempt == attempts - 1:                raise            delay = min(2 ** attempt, 8)            time.sleep(delay + random.uniform(0, 0.25))
+```
+
+`TemporaryError` is a placeholder for an exception your application defines or maps from a genuinely transient failure.
+
+In production, also enforce a total deadline, classify retryable errors, honor provider retry guidance and avoid retrying non-idempotent actions unless duplicate execution is prevented.
+
+### 4. Model fallback: a worked example
+
+Imagine your Farm Marketplace assistant uses a primary model to explain why a farmer's order is delayed.
+
+The primary model becomes unavailable.
+
+A robust response strategy is:
+
+1. Detect the timeout.
+2. Check whether the request can safely be routed to an approved backup model.
+3. Retrieve current order status using authorized backend data.
+4. Provide a grounded response only if the required evidence is available.
+5. If the backup also fails, show a clear temporary-unavailability message and offer a safe next step.
+
+Never invent an order status just to maintain availability. A truthful failure message is better than a confident hallucination.
+
+### 5. Availability versus correctness
+
+These are different goals:
+
+- Availability: the service responds when requested.
+- Correctness: the response is accurate and appropriate.
+- Reliability: the service consistently meets its expected behavior over time.
+
+An AI assistant that returns an answer every time but often fabricates information is available, but not reliable.
+
+A useful design principle is to define separate measures for successful responses, task quality, unsafe outputs, latency and cost. A fallback should improve resilience without silently lowering quality below an acceptable threshold.
+
+## Part 3 — 🏗️ Mini-project: Resilient AI Gateway
+
+Build a small Python prototype that models primary-model failure and a fallback. This is a useful foundation for the AI services in your Farm Marketplace project.
+
+```
+def resilient_answer(primary, fallback, question):    try:        answer = primary(question)        source = "primary"    except TemporaryError:        try:            answer = fallback(question)            source = "fallback"        except TemporaryError:            return {                "status": "unavailable",                "message": "Please try again shortly."            }    return {        "status": "success",        "source": source,        "answer": answer    }
+```
+
+This example assumes `TemporaryError`, `primary` and `fallback` are defined by your application. It demonstrates the control flow, not a complete production gateway.
+
+Extend it with these features:
+
+- Add a timeout for each model.
+- Record latency and the model used.
+- Validate that the returned answer meets your application's requirements.
+- Add a request ID for tracing.
+- Prevent unauthorized tool calls in both primary and fallback routes.
+- Track fallback rate and failed-request rate.
+
+Suggested metrics:
+
+| Metric                   | Why it matters                                 |
+| ------------------------ | ---------------------------------------------- |
+| Primary success rate     | Measures normal model availability             |
+| Fallback rate            | Detects primary-model degradation              |
+| P95 latency              | Reveals slow user experiences                  |
+| Task success rate        | Measures whether requests are actually solved  |
+| Cost per successful task | Tracks economic efficiency                     |
+| Unsafe-output rate       | Tracks an important quality and safety failure |
+
+### System design interview question
+
+Interviewer: How would you design an AI assistant that must remain responsive when its model provider fails?
+
+A strong answer follows this structure:
+
+1. Clarify latency and quality requirements.
+2. Draw the request path from gateway to cache, retrieval, model and validation.
+3. Explain timeouts, bounded retries and fallback routing.
+4. Discuss authorization and idempotency for tools.
+5. Define observability and quality metrics.
+6. Explain how you would test failures before deployment.
+
+## Part 4 — 🎯 Placement mock interview
+
+Try answering these aloud before revealing the suggested answers.
+
+1\. Why use two heaps for streaming median?
+
+Reveal suggested answer
+
+2\. What is a circuit breaker?
+
+Reveal suggested answer
+
+3\. Why can retrying an AI tool call be dangerous?
+
+Reveal suggested answer
+
+4\. How do you optimize AI cost without hurting quality?
+
+Reveal suggested answer
+
+## Part 5 — 🧠 Active recall
+
+1\. If you need the median after every insertion, what data structure do you use?
+
+Two heaps
+
+Sort the complete stream after every insertion
+
+A queue only
+
+2\. A primary model times out. What is the best next step?
+
+Retry forever
+
+Bypass authorization using the backup
+
+Apply bounded failure handling and an approved fallback
+
+3\. A request places an order, but the tool response times out. What should you consider before retrying?
+
+Idempotency and operation status
+
+Only increase the prompt length
+
+Ignore the original operation
+
+0/3 correct
+
+Reset quiz
+
+## Part 6 — ✅ Day 130 completion checklist
+
+I can explain the two-heap median algorithm and implement it in Python.
+
+I understand heap-based streaming and its time complexity.
+
+I can explain timeouts, retries, circuit breakers and fallback routing.
+
+I understand idempotency for state-changing AI tool calls.
+
+I designed the Resilient AI Gateway mini-project.
+
+I practiced at least one coding problem and answered the mock interview questions aloud.
+
+## 0/6
+
+Day 130 tasks completed
+
+&#x20;Copy log
+
+## 📈 Your 150-day journey
+
+Day 130 milestone
+
+# 130 / 150
+
+# 86.7%
+
+20 days remaining
+
+The next 20 days should emphasize timed problem solving, mixed DSA patterns, AI system design, project defense and mock interviews.
+
+### 🔥 Tomorrow — Day 131
+
+- DSA: Mixed-pattern coding under time pressure, with emphasis on selecting the right approach from constraints.
+- AI engineering: Production evaluation, graceful degradation, quality gates and failure testing.
+- Placement: Resume-based questioning and a project-defense simulation.
+
+Today's final rule: Build for failure, measure what matters, and explain the trade-offs. That's the difference between knowing a concept and being ready to engineer a production system.
