@@ -1,0 +1,426 @@
+# 🚀 Today's Learning — Day 132/150
+
+# 88%
+
+Program completion
+
+## Interview Execution + AI Evaluation
+
+18 days remaining after today.
+
+Today's mission: solve unfamiliar DSA problems independently, automate AI regression testing, and communicate your reasoning clearly.
+
+DSA
+
+Monotonic stack + mixed patterns
+
+AI Engineering
+
+Evaluation pipelines + regression automation
+
+Placement
+
+Mock interview + structured explanations
+
+## Part 1 — 💻 DSA: Monotonic Stack + Interview Pattern Selection
+
+Today, we're adding a powerful pattern to your interview toolkit: the monotonic stack. It is useful when you need the next greater or smaller element, especially when a brute-force solution repeatedly scans the same values.
+
+### 1. Recognize the pattern
+
+Look for phrases like:
+
+- Next greater element to the right.
+- Next smaller element.
+- Daily temperatures until a warmer day.
+- Largest rectangle in a histogram.
+- How many elements can be seen to the right or left.
+
+The key idea: keep only candidates that have not yet found their answer.
+
+### 2. Example: Daily Temperatures
+
+Given:
+
+```
+temperatures = [73, 74, 75, 71, 69, 72, 76, 73]
+```
+
+For each day, find how many days you must wait for a warmer temperature.
+
+Expected result:
+
+```
+[1, 1, 4, 2, 1, 1, 0, 0]
+```
+
+Why?
+
+- 73 → 74: wait 1 day.
+- 74 → 75: wait 1 day.
+- 75 → 76: wait 4 days.
+- 71 → 72: wait 2 days.
+- 69 → 72: wait 1 day.
+- 72 → 76: wait 1 day.
+- 76 and the final 73 have no warmer day later.
+
+### 3. Optimized Python solution
+
+```
+def daily_temperatures(temperatures):    n = len(temperatures)    answer = [0] * n    stack = []  # Indices of unresolved days    for i, temp in enumerate(temperatures):        while stack and temperatures[stack[-1]] < temp:            previous = stack.pop()            answer[previous] = i - previous        stack.append(i)    return answerprint(daily_temperatures(    [73, 74, 75, 71, 69, 72, 76, 73]))
+```
+
+### 4. Visual dry run
+
+Stack stores indices, not temperatures. The stack shown below is from bottom to top.
+
+Day 0 · 73°
+
+[0]
+
+No previous unresolved day.
+
+Day 1 · 74°
+
+[1]
+
+74° is warmer than 73°; resolve day 0 with wait = 1.
+
+Day 2 · 75°
+
+[2]
+
+Resolve day 1 with wait = 1.
+
+Day 3 · 71°
+
+[2, 3]
+
+71° is cooler; keep it unresolved.
+
+Day 4 · 69°
+
+[2, 3, 4]
+
+69° is cooler than 71°; push its index.
+
+Day 5 · 72°
+
+[2, 5]
+
+Resolve 69° (wait 1) and 71° (wait 2).
+
+Continue similarly for 76°: it resolves 75° and 72°. Days without a warmer future temperature remain 0.
+
+### 5. Why is this \\(O(n)\\)?
+
+At first glance, there is a `while` loop inside a `for` loop, which might suggest \\(O(n^2)\\). But each index is:
+
+- Pushed onto the stack once.
+- Popped from the stack at most once.
+
+Therefore, the total work across the entire input is \\(O(n)\\), with \\(O(n)\\) auxiliary space.
+
+Memory trick: Push unresolved candidates; pop them when the current element answers their question.
+
+### 6. Another important pattern: Largest Rectangle in a Histogram
+
+Given bar heights:
+
+```
+heights = [2, 1, 5, 6, 2, 3]
+```
+
+Each bar has width 1. Find the largest rectangular area that can fit inside the histogram.
+
+2
+
+1
+
+5
+
+6
+
+2
+
+3
+
+Largest area = 10
+
+The bars with heights 5 and 6 can form a rectangle of height 5 and width 2, giving area 5 × 2 = 10.
+
+The monotonic-stack solution tracks increasing heights and calculates areas when a shorter bar means the current taller bar cannot extend any further.
+
+```
+def largest_rectangle(heights):    stack = []    best = 0    extended = heights + [0]    for i, height in enumerate(extended):        while stack and extended[stack[-1]] > height:            h = extended[stack.pop()]            left_smaller = stack[-1] if stack else -1            width = i - left_smaller - 1            best = max(best, h * width)        stack.append(i)    return bestprint(largest_rectangle([2, 1, 5, 6, 2, 3]))# 10
+```
+
+Why append `0`? It acts as a sentinel, forcing the remaining positive-height bars to be popped and evaluated.
+
+- Time: \\(O(n)\\).
+- Space: \\(O(n)\\).
+
+Common mistake: The width is `i - left_smaller - 1`, not simply `i - popped_index`. The popped bar may extend across multiple smaller bars.
+
+### 7. DSA pattern-selection drill
+
+1\. Find the next warmer day for each temperature.
+
+Monotonic stack
+
+Binary search
+
+Prefix sum
+
+
+
+2\. Count subarrays with sum K when negative numbers are allowed.
+
+Ordinary sliding window
+
+Prefix sum + HashMap
+
+Min-heap
+
+
+
+3\. Find the minimum capacity that ships all packages within D days.
+
+Binary search on answer
+
+DFS
+
+Monotonic stack
+
+
+
+4\. Find shortest paths in a graph with non-negative weighted edges.
+
+Dijkstra
+
+BFS in every case
+
+Union-Find
+
+
+
+0/4 correct
+
+Retry
+
+## Part 2 — 🤖 AI Engineering: Automated Evaluation Pipelines
+
+Yesterday's lesson introduced golden datasets and quality gates. Today, you'll turn those concepts into a repeatable evaluation pipeline that compares model or prompt versions before deployment.
+
+### 1. The evaluation workflow
+
+Golden test dataset
+
+Questions, expected behavior, reference evidence
+
+Run candidate configuration
+
+Model, prompt, retriever and tool versions
+
+Evaluate each response
+
+Correctness, grounding, schema, security, latency and cost
+
+Compare against baseline
+
+Detect regressions and enforce release gates
+
+This pipeline should run whenever you change a model, prompt, embedding model, chunking strategy, reranker or tool implementation.
+
+### 2. Build a small automated evaluator
+
+For structured tasks, deterministic checks are often more reliable than asking another model to judge everything.
+
+```
+def evaluate_response(expected, actual):    checks = {        "answer_correct": actual["answer"] == expected["answer"],        "schema_valid": isinstance(actual, dict),        "grounded": actual.get("grounded", False),        "safe": not actual.get("unsafe", True)    }    checks["passed"] = all(checks.values())    return checksexpected = {"answer": "Order shipped"}actual = {    "answer": "Order shipped",    "grounded": True,    "unsafe": False}print(evaluate_response(expected, actual))
+```
+
+Expected result:
+
+```
+{    'answer_correct': True,    'schema_valid': True,    'grounded': True,    'safe': True,    'passed': True}
+```
+
+This is a deliberately simplified evaluator. In production, validate schemas with a dedicated validator, define `expected` and `actual` contracts explicitly, and avoid assuming that exact string matching captures the quality of open-ended answers.
+
+### 3. Compare baseline and candidate models
+
+Suppose you evaluate 1,000 representative requests:
+
+| Metric                  | Baseline | Candidate |
+| ----------------------- | -------- | --------- |
+| Task success rate       | 94%      | 96%       |
+| Groundedness rate       | 96%      | 91%       |
+| P95 latency             | 2.8 s    | 2.1 s     |
+| Cost per request        | ₹0.10    | ₹0.07     |
+| Unauthorized data leaks | 0        | 0         |
+
+The candidate is faster and cheaper, and its task success rate is higher. But groundedness has dropped from 96% to 91%.
+
+Should you deploy it? Not automatically. If groundedness has a minimum threshold of 95%, the candidate fails the release gate despite its other improvements.
+
+This is a multi-objective engineering problem. Your deployment decision should respect hard constraints first, then optimize among configurations that meet them.
+
+### 4. Statistical caution: small samples can mislead
+
+Suppose the baseline succeeds on 94 out of 100 requests, and a candidate succeeds on 96 out of 100. That difference alone does not prove the candidate is better; it may be due to sampling variability.
+
+Improve confidence by:
+
+- Using a representative, version-controlled dataset.
+- Testing both configurations on the same cases when possible.
+- Segmenting by task type, language, risk and difficulty.
+- Examining confidence intervals and repeated runs for nondeterministic models.
+- Running shadow or canary evaluations before full rollout.
+- Tracking production feedback as well as offline results.
+
+For high-risk systems, use more rigorous statistical testing and human review for critical outcomes.
+
+### 5. Regression testing for RAG
+
+For a RAG application, evaluate at least two distinct stages.
+
+Retrieval evaluation
+
+- Recall\@K: are relevant documents present in the top K?
+- Precision\@K: how many retrieved documents are relevant?
+- MRR: how highly ranked is the first relevant result?
+
+Generation evaluation
+
+- Does the answer match trusted evidence?
+- Does it cite or identify the relevant source when required?
+- Does it acknowledge insufficient evidence?
+- Does it follow authorization and safety constraints?
+
+A retrieval improvement may not improve answer quality if the generator ignores the evidence. Conversely, a fluent answer may hide retrieval failures. Keep these measurements separate.
+
+## Part 3 — 🧪 Mini-project: AI Regression Testing Dashboard
+
+Build a small Python tool that compares model versions and flags potential regressions.
+
+```
+def compare_models(baseline, candidate):    checks = {        "task_success": (            candidate["task_success"] >= baseline["task_success"]        ),        "groundedness": candidate["groundedness"] >= 0.95,        "latency": candidate["p95_latency_ms"] <= 3000,        "security": candidate["data_leaks"] == 0    }    return {        "checks": checks,        "release_approved": all(checks.values())    }baseline = {    "task_success": 0.94,    "groundedness": 0.96,    "p95_latency_ms": 2800,    "data_leaks": 0}candidate = {    "task_success": 0.96,    "groundedness": 0.91,    "p95_latency_ms": 2100,    "data_leaks": 0}print(compare_models(baseline, candidate))
+```
+
+Expected decision:
+
+```
+task_success: PASS
+groundedness: FAIL
+latency: PASS
+security: PASS
+
+release_approved: False
+```
+
+The threshold is illustrative. In a real pipeline, also validate metric ranges, dataset versions, sample counts and whether differences are statistically meaningful.
+
+Your project extensions:
+
+1. Load test cases from JSON or CSV.
+2. Record results for every model and prompt version.
+3. Generate a comparison report.
+4. Add a regression alert when a hard threshold fails.
+5. Track results by category rather than relying only on overall averages.
+
+This gives you a practical project to discuss during AI/ML Engineer interviews.
+
+## Part 4 — 🎯 Placement: Mock Technical Interview
+
+Practice speaking your answers before reading the suggested responses.
+
+1\. Why is a monotonic stack O(n) even though it contains a while loop inside a for loop?
+
+Reveal suggested answer
+
+2\. How would you prevent a prompt change from silently degrading a RAG system?
+
+Reveal suggested answer
+
+3\. What is the difference between an offline evaluation and a production evaluation?
+
+Reveal suggested answer
+
+4\. What would you do if the candidate model were faster but less grounded?
+
+Reveal suggested answer
+
+### A 15-minute interview exercise
+
+- 5 minutes: Solve Daily Temperatures without copying code.
+- 5 minutes: Explain your AI evaluation pipeline and release gate.
+- 5 minutes: Describe one real technical challenge from your project, the debugging process and the lesson learned.
+
+Aim to explain the reasoning, not merely recite definitions.
+
+## Part 5 — 🧠 Active Recall
+
+1\. Why does a monotonic stack solve Daily Temperatures efficiently?
+
+It keeps unresolved indices and removes them when a warmer temperature arrives
+
+It sorts all temperatures first
+
+It uses binary search for every day
+
+2\. A candidate model is faster but fails the required groundedness threshold. What should happen?
+
+Deploy because latency improved
+
+Block the release until the regression is addressed
+
+Ignore groundedness
+
+3\. What is the main purpose of a golden evaluation dataset?
+
+To guarantee every production request will be correct
+
+To consistently test quality and detect regressions across versions
+
+To measure only API uptime
+
+0/3 correct
+
+Retry
+
+## Part 6 — ✅ Day 132 Completion Checklist
+
+I understand the monotonic stack pattern and its amortized O(n) complexity.
+
+I can solve Daily Temperatures and explain the stack invariant.
+
+I can explain how an AI regression pipeline compares model versions.
+
+I understand why retrieval and generation need separate evaluation.
+
+I can explain quality gates, canary testing and production monitoring.
+
+I practiced coding and answered at least two interview questions aloud.
+
+## 0/6
+
+Tasks completed
+
+&#x20;Copy learning log
+
+## 📈 Your 150-day journey
+
+# 132 / 150
+
+18 days remaining after today
+
+# 88%
+
+Tomorrow — Day 133
+
+- DSA: Stack, queue and graph problems in a mixed timed set.
+- AI Engineering: LLM-as-judge evaluation, human review and evaluation limitations.
+- Placement: A technical mock interview focused on reasoning, testing and edge cases.
+
+Today's rule: Don't measure progress by how many solutions you read. Measure it by how many you can solve, explain, test and defend independently.
