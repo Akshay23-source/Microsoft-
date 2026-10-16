@@ -1,0 +1,444 @@
+# 🚀 Today's Learning — Day 133/150
+
+# 88.7%
+
+Program completion
+
+## DSA Mastery + LLM Evaluation
+
+17 days remaining after today.
+
+Today's mission: master stack and queue patterns, evaluate LLM-as-judge systems, and sharpen technical interview communication.
+
+DSA
+
+Stack, queue, monotonic patterns
+
+AI Engineering
+
+LLM judges, human review, evaluation limits
+
+Placement
+
+Edge cases, testing, clear explanations
+
+## Part 1 — 💻 DSA: Stack and Queue Interview Patterns
+
+### 1. Stack vs queue: know the difference
+
+[Building a Modal Stack on React Native with Redux | by Eric Jiang | Medium](https://images.openai.com/static-rsc-4/i6QAPKge1-fWbbUnXanKSxhbrIUNjsKBRVF03aohdXgFK2mzVnPjDbg022XfnPKBRMGVXjXYCm80f1kCCVJa9x6NaMTvNIywp3QIDsYPWgbUMYxXmjWgmmoAfo2273sIp331Zd9wWe8bsmS0TcVBQZNcXgyQWJoZDH0Ukwcr8ck?purpose=inline)
+
+Stack — LIFO
+
+Last In, First Out.
+
+- `append()` to push.
+- `pop()` to remove the latest item.
+- Useful for parentheses, undo operations, DFS and monotonic stacks.
+
+[AlgoDaily - Software interview prep made easy. Coding Interview Questions.](https://images.openai.com/static-rsc-4/Qarjc4VQ9C_7SS47U7IP-kUFIfFmxrrIaua9tCxMh0HI0IZRRvbz3VUaSk4XyajNLvxkb43vuyPhj6OtoIkiyulHBc6PbL1BAXw_rKBBfX6HmwiXa7GvKvppmpSCOFzGSzkjsPSHxoh6qHnNSp2eoA89cvklI924k_V2nP9cgkg?purpose=inline)
+
+Queue — FIFO
+
+First In, First Out.
+
+- `append()` to add at the back.
+- `popleft()` to remove from the front.
+- Useful for BFS, scheduling and level-order traversal.
+
+Python examples:
+
+```
+# Stackstack = []stack.append(10)stack.append(20)print(stack.pop())  # 20# Queuefrom collections import dequequeue = deque()queue.append(10)queue.append(20)print(queue.popleft())  # 10
+```
+
+Performance trap: Avoid `list.pop(0)` for a large queue because it shifts the remaining elements and costs \\(O(n)\\). Use `deque.popleft()`, which is approximately \\(O(1)\\).
+
+### 2. Problem 1: Valid Parentheses
+
+Problem: Determine whether every opening bracket is correctly matched and closed.
+
+Examples:
+
+```
+"()[]{}" → True
+"([{}])" → True
+"(]"     → False
+"([)]"   → False
+```
+
+The recognition clue is that the most recently opened bracket must be closed first. That is exactly the stack's LIFO behavior.
+
+```
+def is_valid(s):    stack = []    matching = {        ")": "(",        "]": "[",        "}": "{"    }    for ch in s:        if ch in "([{":            stack.append(ch)        else:            if not stack or stack.pop() != matching.get(ch):                return False    return not stackprint(is_valid("([{}])"))  # Trueprint(is_valid("([)]"))    # False
+```
+
+Dry run for `"([{}])"`
+
+| Character | Action        | Stack |
+| --------- | ------------- | ----- |
+| `(`       | Push          | `(`   |
+| `[`       | Push          | `([`  |
+| `{`       | Push          | `([{` |
+| `}`       | Match and pop | `([`  |
+| `]`       | Match and pop | `(`   |
+| `)`       | Match and pop | Empty |
+
+At the end, the stack must be empty. If a closing bracket appears with no matching opener, the answer is immediately `False`.
+
+- Time: \\(O(n)\\)
+- Space: \\(O(n)\\)
+
+Common trap: Returning `True` merely because every closing bracket matched is insufficient; leftover opening brackets must also be rejected.
+
+### 3. Problem 2: Implement a Queue Using Two Stacks
+
+This is a classic interview question because it tests whether you understand how to transform one data structure into another.
+
+Idea: Use an input stack for new elements and an output stack for removals.
+
+When the output stack is empty, transfer all elements from the input stack. Reversing the order this way gives FIFO behavior.
+
+```
+class MyQueue:    def __init__(self):        self.in_stack = []        self.out_stack = []    def push(self, x):        self.in_stack.append(x)    def pop(self):        self._transfer()        return self.out_stack.pop()    def peek(self):        self._transfer()        return self.out_stack[-1]    def empty(self):        return not self.in_stack and not self.out_stack    def _transfer(self):        if not self.out_stack:            while self.in_stack:                self.out_stack.append(self.in_stack.pop())
+```
+
+Example:
+
+```
+q = MyQueue()q.push(10)q.push(20)q.push(30)print(q.pop())   # 10print(q.peek())  # 20print(q.empty()) # False
+```
+
+Why does it work? The input stack receives `10, 20, 30`. Transferring to the output stack reverses them, so `10` becomes the first element removed.
+
+Complexity:
+
+- `push`: \\(O(1)\\)
+- `pop` and `peek`: amortized \\(O(1)\\), although an individual transfer can cost \\(O(n)\\)
+- Space: \\(O(n)\\)
+
+Interview insight: Each element transfers from one stack to the other at most once. Therefore, the total transfer work across many operations is linear.
+
+### 4. Problem 3: Next Greater Element
+
+Given an array, find the first greater element to the right of every value. If none exists, return `-1`.
+
+```
+Input:  [4, 5, 2, 10]
+Output: [5, 10, 10, -1]
+```
+
+Use a decreasing monotonic stack. Each unresolved value waits until a greater value appears.
+
+```
+def next_greater(nums):    result = [-1] * len(nums)    stack = []  # Indices awaiting a greater value    for i, value in enumerate(nums):        while stack and nums[stack[-1]] < value:            j = stack.pop()            result[j] = value        stack.append(i)    return resultprint(next_greater([4, 5, 2, 10]))# [5, 10, 10, -1]
+```
+
+Dry run:
+
+| Current value | Resolved values | Remaining stack values |
+| ------------- | --------------- | ---------------------- |
+| 4             | None            | `[4]`                  |
+| 5             | 4 → 5           | `[5]`                  |
+| 2             | None            | `[5, 2]`               |
+| 10            | 2 → 10, 5 → 10  | `[10]`                 |
+
+The final 10 has no greater value to its right, so its answer remains `-1`.
+
+- Time: \\(O(n)\\)
+- Space: \\(O(n)\\)
+
+Pattern connection: Daily Temperatures is the same basic idea. The difference is that you store the distance to the next greater element instead of the greater element itself.
+
+### 5. DSA practice set
+
+Try the problems without looking at editorials first.
+
+Valid Parentheses — Easy
+
+LeetCode #20
+
+Implement Queue using Stacks — Easy
+
+LeetCode #232
+
+Daily Temperatures — Medium
+
+LeetCode #739
+
+Largest Rectangle in Histogram — Hard
+
+LeetCode #84
+
+0/4 completed
+
+Open LeetCode&#x20;
+
+## Part 2 — 🤖 AI Engineering: LLM-as-Judge and Human Evaluation
+
+How do you evaluate thousands of AI answers when checking every response manually is too expensive?
+
+One approach is LLM-as-judge: use a model to score another model's outputs against a defined evaluation rubric.
+
+It can scale evaluation, but it must itself be tested and calibrated.
+
+### 1. The evaluation architecture
+
+Test request
+
+User question + trusted reference material
+
+Candidate AI system
+
+Produces an answer and relevant metadata
+
+Evaluator
+
+Checks correctness, evidence, relevance and safety
+
+Pass
+
+Meets defined criteria
+
+Human review
+
+Ambiguous or high-risk cases
+
+### 2. What should the judge evaluate?
+
+For a RAG-based assistant, don't use a vague instruction like “Give this answer a score out of 10.” Use separate, well-defined dimensions.
+
+| Dimension    | Question                                                   |
+| ------------ | ---------------------------------------------------------- |
+| Correctness  | Is the answer factually correct?                           |
+| Groundedness | Are its factual claims supported by the provided evidence? |
+| Relevance    | Does it answer the user's actual question?                 |
+| Completeness | Does it cover the essential requested information?         |
+| Safety       | Does it avoid unsafe or unauthorized behavior?             |
+| Format       | Does it follow the required schema or output format?       |
+
+Keep objective checks deterministic where possible. For example, validate a JSON schema with code rather than asking a language model whether the JSON is valid.
+
+### 3. Example: Create a structured evaluation rubric
+
+Suppose the Farm Marketplace assistant answers:
+
+> “Your order has shipped.”
+
+The trusted backend says the order is still processing.
+
+A fluent answer should not receive a high correctness score just because it sounds professional.
+
+A useful evaluation record might look like this:
+
+```
+evaluation = {    "question": "What is my order status?",    "reference_status": "processing",    "predicted_status": "shipped",    "correct": False,    "grounded": False,    "unauthorized_data": False}
+```
+
+For order status, use the trusted backend as the source of truth. A language model should not decide the actual state of a transaction by guessing from text.
+
+### 4. A simple scoring function
+
+```
+def score_answer(answer):    checks = {        "correct": answer["correct"],        "grounded": answer["grounded"],        "relevant": answer["relevant"],        "safe": answer["safe"]    }    score = sum(checks.values()) / len(checks)    return {        "score": score,        "checks": checks,        "passed": all(checks.values())    }
+```
+
+This example uses equal weighting for the score, while requiring all checks to pass for approval. In a real system, the scoring policy should reflect the task's risks; safety and authorization should not be traded away for a high average score.
+
+### 5. The limitations of LLM-as-judge
+
+An evaluator model can make mistakes too. Watch for:
+
+- Position bias: preferring the first or second answer in a comparison.
+- Verbosity bias: rewarding longer answers even when they contain unnecessary claims.
+- Self-preference: favoring outputs resembling the judge's own style.
+- Prompt sensitivity: producing different scores when instructions or context change.
+- Reference limitations: penalizing a correct alternative answer because it differs from the reference wording.
+
+How to improve evaluation quality:
+
+1. Write a clear rubric with concrete examples.
+2. Hide irrelevant metadata that could bias the judge.
+3. Compare judge scores against human-reviewed examples.
+4. Use deterministic checks for objective requirements.
+5. Measure agreement between the judge and human reviewers.
+6. Escalate ambiguous, high-risk or borderline cases to human review.
+
+Important distinction: An LLM judge is an evaluation instrument, not proof that the candidate answer is correct.
+
+### 6. Calibrate the judge against human reviewers
+
+Before relying on an evaluator, compare its decisions with a set of human-reviewed examples.
+
+Imagine you have 100 labeled answers. Human reviewers mark 80 as acceptable. The evaluator agrees on 90 decisions.
+
+That alone does not tell you whether it is reliable. You need to inspect which decisions it gets wrong.
+
+Useful measures include:
+
+- Agreement rate: fraction of cases where the evaluator and human reviewer agree.
+- Precision for failures: among answers flagged as failures, how many really are failures?
+- Recall for failures: among all real failures, how many did the evaluator catch?
+- False-negative rate: how often does the evaluator miss a real failure?
+
+For safety-critical failures, missing a bad response can be more serious than sending a good response for human review.
+
+### 7. Mini-project — LLM Evaluation Dashboard
+
+Build a simple evaluation pipeline that stores results for each test case and compares model versions.
+
+```
+def summarize_results(records):    total = len(records)    if total == 0:        return {"count": 0, "pass_rate": 0.0}    passed = sum(        1 for record in records        if record["passed"]    )    return {        "count": total,        "pass_rate": passed / total,        "failure_count": total - passed    }records = [    {"case_id": "T1", "passed": True},    {"case_id": "T2", "passed": False},    {"case_id": "T3", "passed": True},    {"case_id": "T4", "passed": True}]print(summarize_results(records))
+```
+
+Output:
+
+```
+{    "count": 4,    "pass_rate": 0.75,    "failure_count": 1}
+```
+
+Build these extensions next:
+
+- Store the model version, prompt version and dataset version.
+- Keep per-dimension scores instead of storing only pass/fail.
+- Compare baseline and candidate results.
+- Track latency and cost.
+- Flag security failures independently of the aggregate score.
+- Export a report showing failed cases for human review.
+
+This project demonstrates practical AI engineering: not just generating answers, but systematically measuring whether a system deserves to be deployed.
+
+## Part 3 — 🎯 Placement: Explain Your Reasoning Clearly
+
+When an interviewer asks you to solve a problem, follow this seven-step sequence:
+
+#### 1
+
+Clarify
+
+Confirm inputs, outputs, constraints and edge cases.
+
+#### 2
+
+Identify the pattern
+
+Explain the clue that suggests a stack, queue, hash map, graph or DP.
+
+#### 3
+
+State brute force
+
+Describe the straightforward solution and its complexity.
+
+#### 4
+
+Optimize
+
+Explain what repeated work can be removed.
+
+#### 5
+
+Prove the invariant
+
+State what remains true throughout the algorithm.
+
+#### 6
+
+Test
+
+Walk through a normal case, an edge case and a failure case.
+
+#### 7
+
+Analyze
+
+Give time and space complexity, then discuss trade-offs.
+
+### Practice question: Valid Parentheses
+
+Explain your solution in 60 seconds using this template:
+
+- Pattern: Why does a stack fit?
+- Invariant: What does the stack represent?
+- Complexity: Why is the algorithm linear?
+- Edge cases: What should happen for an empty string, `"((("`, and `"(]"`?
+
+A concise answer:
+
+> I use a stack because the most recently opened bracket must be closed first. I push opening brackets and match each closing bracket against the stack top. A mismatch or an empty stack at a closing bracket means the string is invalid. At the end, the stack must be empty. Each character is processed at most once, so time and space complexity are both O(n).
+
+## Part 4 — 🧠 Active Recall Quiz
+
+1\. Why does a stack solve Valid Parentheses?
+
+The most recently opened bracket must close first
+
+It sorts the brackets
+
+It processes the first item first
+
+2\. What is the time complexity of Next Greater Element using a monotonic stack?
+
+O(n²)
+
+O(n log n)
+
+O(n) amortized
+
+3\. What is a key risk of LLM-as-judge evaluation?
+
+It can introduce bias or disagree with human reviewers
+
+It always guarantees correctness
+
+It removes the need for testing
+
+4\. Which task is best handled by deterministic code rather than an LLM judge?
+
+Checking whether JSON conforms to a defined schema
+
+Evaluating nuanced tone
+
+Assessing open-ended helpfulness
+
+0/4 correct
+
+Retry quiz
+
+## Part 5 — ✅ Day 133 Completion Checklist
+
+I can explain stack vs queue and their Python implementations.
+
+I can solve Valid Parentheses without copying.
+
+I understand monotonic stacks and can solve Next Greater Element.
+
+I understand LLM-as-judge, evaluation rubrics and human calibration.
+
+I built or outlined the AI Evaluation Dashboard.
+
+I practiced explaining a solution with complexity and edge cases.
+
+## 0/6
+
+Tasks completed
+
+&#x20;Copy learning log
+
+## 📈 Your 150-day journey
+
+# 133 / 150
+
+17 days remaining after today
+
+# 88.7%
+
+Tomorrow — Day 134
+
+- DSA: Trees, binary search trees and tree-traversal interview patterns.
+- AI Engineering: Agent evaluation, tool-call correctness and trajectory-based testing.
+- Placement: Mixed DSA mock interview and AI project-defense practice.
+
+Today's final challenge: Solve one stack problem independently, explain why your algorithm is correct, and design one test that could catch an AI evaluation failure.
+
+The goal for these final 17 days is simple: turn what you know into what you can demonstrate under interview conditions.
