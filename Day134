@@ -1,0 +1,460 @@
+# 🚀 Today's Learning — Day 134/150
+
+# 89.3%
+
+Program completion
+
+## Trees & BSTs + AI Agent Evaluation
+
+16 days remaining after today.
+
+Today's mission: master tree traversal patterns, evaluate multi-step AI agents, and explain your decisions like an engineer in a technical interview.
+
+DSA
+
+Trees, DFS, BFS, BSTs
+
+AI Engineering
+
+Agent evaluation and tool-call reliability
+
+Placement
+
+Tree coding + project defense
+
+# Part 1 — 💻 DSA: Trees and Binary Search Trees
+
+## 1. What is a tree?
+
+A tree is a hierarchical data structure made of nodes connected by edges. Unlike an array, it doesn't store elements in one continuous sequence.
+
+[基礎演算法系列 — Tree 樹狀資料結構. 在資料結構中，「Tree」與「Graph」是兩個重要的資料結構，許多實務上系統的… | by Sean Chou | Recording everything | Medium](https://images.openai.com/static-rsc-4/Q-bXtuyqUt3nnZ2MSGGISg2snU0rsw3VyFpDITtF-TrYyh5fJMHdGPL4JXLZs7IXzCsOrk8KGjt7tue1dAbMc2HlNwA7BfAv6GrIDBpCgNHl81XWArLkf4AjSGaa3heaRvPnM230wIW78LEyKB4xZpim97KRYLKJpWX2Qrr2Z_A?purpose=inline)
+
+[medium.com](https://medium.com/%E6%8A%80%E8%A1%93%E7%AD%86%E8%A8%98/%E5%9F%BA%E7%A4%8E%E6%BC%94%E7%AE%97%E6%B3%95%E7%B3%BB%E5%88%97-tree-%E6%A8%B9%E7%8B%80%E8%B3%87%E6%96%99%E7%B5%90%E6%A7%8B-d10fe8ac1ce2?utm_source=chatgpt.com)
+
+Example: A is the root, B and C are children, and D, E, F, G are leaves.
+
+Important terms:
+
+- Root: topmost node.
+- Parent / child: directly connected nodes at adjacent levels.
+- Leaf: a node with no children.
+- Depth: number of edges from the root to a node.
+- Height: longest downward path from a node to a leaf.
+- Subtree: a node together with its descendants.
+
+A binary tree has at most two children per node: a left child and a right child.
+
+## 2. Build a binary tree in Python
+
+```
+class TreeNode:    def __init__(self, value):        self.val = value        self.left = None        self.right = Noneroot = TreeNode(1)root.left = TreeNode(2)root.right = TreeNode(3)root.left.left = TreeNode(4)root.left.right = TreeNode(5)
+```
+
+This creates the following tree:
+
+```
+        1
+       / \
+      2   3
+     / \
+    4   5
+```
+
+Remember: `root.left` and `root.right` store references to child nodes, not array indices.
+
+## 3. The three DFS traversals
+
+DFS stands for Depth-First Search. The three standard binary-tree traversals differ in when they process the current node.
+
+### Preorder — Node, Left, Right
+
+Visit the node before its children.
+
+Output: `1, 2, 4, 5, 3`
+
+### Inorder — Left, Node, Right
+
+Visit the node between its subtrees.
+
+Output: `4, 2, 5, 1, 3`
+
+### Postorder — Left, Right, Node
+
+Visit the node after both subtrees.
+
+Output: `4, 5, 2, 3, 1`
+
+### Python implementation
+
+```
+def preorder(root):    if root is None:        return []    return (        [root.val]        + preorder(root.left)        + preorder(root.right)    )def inorder(root):    if root is None:        return []    return (        inorder(root.left)        + [root.val]        + inorder(root.right)    )def postorder(root):    if root is None:        return []    return (        postorder(root.left)        + postorder(root.right)        + [root.val]    )
+```
+
+For the tree above:
+
+```
+print(preorder(root))   # [1, 2, 4, 5, 3]print(inorder(root))    # [4, 2, 5, 1, 3]print(postorder(root))  # [4, 5, 2, 3, 1]
+```
+
+These versions are easy to understand, although repeated list concatenation can add overhead. For production-quality traversal, you can append to a shared list.
+
+### A better interview-ready implementation
+
+```
+def inorder(root):    result = []    def dfs(node):        if node is None:            return        dfs(node.left)        result.append(node.val)        dfs(node.right)    dfs(root)    return result
+```
+
+- Time: \\(O(n)\\), because each node is visited once.
+- Auxiliary space: \\(O(h)\\) for the recursion stack, where \\(h\\) is the tree height. The output list takes \\(O(n)\\) additional space.
+- A highly unbalanced tree can have \\(h=n\\), so recursion depth matters for very deep trees.
+
+Memory trick: Pre = before children; In = in between; Post = after children.
+
+## 4. BFS: Level-Order Traversal
+
+BFS stands for Breadth-First Search. Instead of going deep down one branch, BFS visits nodes level by level.
+
+For our example tree:
+
+```
+        1        Level 0
+       / \
+      2   3      Level 1
+     / \
+    4   5         Level 2
+```
+
+Output: `[1, 2, 3, 4, 5]`
+
+Use a queue, not a stack.
+
+```
+from collections import dequedef level_order(root):    if root is None:        return []    result = []    queue = deque([root])    while queue:        node = queue.popleft()        result.append(node.val)        if node.left:            queue.append(node.left)        if node.right:            queue.append(node.right)    return resultprint(level_order(root))# [1, 2, 3, 4, 5]
+```
+
+Execution flow: Remove the front node, record its value, add its children to the back, and repeat.
+
+- Time: \\(O(n)\\)
+- Auxiliary space: \\(O(w)\\), where \\(w\\) is the maximum width of the tree. Worst case: \\(O(n)\\).
+
+### DFS vs BFS — interview comparison
+
+| Feature        | DFS                              | BFS                                  |
+| -------------- | -------------------------------- | ------------------------------------ |
+| Main structure | Recursion or stack               | Queue                                |
+| Traversal      | Goes deep first                  | Goes level by level                  |
+| Common use     | Tree properties, paths, subtrees | Level order, minimum edge-count path |
+| Space          | \\(O(h)\\) recursion stack       | \\(O(w)\\) queue                     |
+
+For a binary tree where every edge has equal cost, BFS is the natural choice for finding the minimum number of edges from the root to a target node.
+
+## 5. Binary Search Tree (BST)
+
+A Binary Search Tree is a binary tree with an ordering rule:
+
+- Values in the left subtree are smaller than the node.
+- Values in the right subtree are larger than the node.
+
+For this lesson, assume all keys are distinct.
+
+[File:Binary search tree.svg - Wikimedia Commons](https://images.openai.com/static-rsc-4/qHXvhLtNTxhoev91b7wEcb9_5itJ_TM8zgQh-zFH8FQZqbTkFVWkdlIbBw4AUw-EAaKkbAzMvCqmO8CuHi9M3gRaSQLKK7cVNm6UaJ_K68m4p72qkm5XouVJfI6YOC08YfoahS149AyG-gD8L5bJeOK8Gr_GXvi5RXnIA5J9bm4?purpose=inline)
+
+[commons.wikimedia.org](https://commons.wikimedia.org/wiki/File%3ABinary_search_tree.svg?utm_source=chatgpt.com)
+
+BST ordering lets us eliminate one subtree at each comparison.
+
+### Search in a BST
+
+```
+def search_bst(root, target):    current = root    while current:        if current.val == target:            return current        elif target < current.val:            current = current.left        else:            current = current.right    return None
+```
+
+Example: searching for `6`.
+
+1. Compare with `8`: 6 is smaller, so move left.
+2. Compare with `3`: 6 is larger, so move right.
+3. Compare with `6`: found.
+
+Complexity:
+
+- Average case for a reasonably balanced BST: \\(O(\log n)\\).
+- Worst case for a skewed BST: \\(O(n)\\).
+
+A normal BST does not automatically guarantee logarithmic height. Balanced variants such as AVL trees and Red-Black trees maintain stronger height guarantees.
+
+### Why is inorder traversal special?
+
+For a BST with distinct keys, inorder traversal returns the keys in ascending order.
+
+```
+bst_values = inorder(bst_root)
+```
+
+This property is useful for validating BSTs, finding the \\(k\\)-th smallest key, and converting a BST's values into sorted order.
+
+### Interview problem: Validate a BST
+
+A common mistake is checking only whether each node is greater than its left child and smaller than its right child. That local check is insufficient: every node must satisfy the bounds imposed by all its ancestors.
+
+Use a valid range for each node.
+
+```
+def is_valid_bst(root):    def validate(node, low, high):        if node is None:            return True        if not (low < node.val < high):            return False        return (            validate(node.left, low, node.val)            and validate(node.right, node.val, high)        )    return validate(root, float("-inf"), float("inf"))
+```
+
+Why it works: Each recursive call narrows the permitted range. A node in the right subtree of 8 must remain greater than 8, even if it is several levels below the root.
+
+- Time: \\(O(n)\\)
+- Auxiliary space: \\(O(h)\\), excluding the tree itself.
+
+### Tree problem pattern map
+
+| Problem clue                          | Likely approach             |
+| ------------------------------------- | --------------------------- |
+| Visit nodes by level                  | BFS + queue                 |
+| Process a node before children        | Preorder DFS                |
+| Return sorted BST values              | Inorder DFS                 |
+| Calculate height or subtree result    | Often postorder DFS         |
+| Search for a key in a BST             | Follow ordering rule        |
+| Validate every node's permitted range | DFS with lower/upper bounds |
+| Find a path from root to a target     | DFS with path tracking      |
+
+## 6. 🎯 Timed DSA practice
+
+Try these in order. State the traversal or invariant before writing code.
+
+Binary Tree Inorder Traversal
+
+LeetCode #94 · Easy
+
+Maximum Depth of Binary Tree
+
+LeetCode #104 · Easy
+
+Binary Tree Level Order Traversal
+
+LeetCode #102 · Medium
+
+Validate Binary Search Tree
+
+LeetCode #98 · Medium
+
+0/4 completed
+
+Open LeetCode&#x20;
+
+Suggested time budget: 35 minutes. If a problem stalls you, spend a few minutes writing a brute-force idea and a small example before looking at a hint.
+
+# Part 2 — 🤖 AI Engineering: Evaluating Multi-Step Agents
+
+A traditional LLM evaluation might ask whether a single response is correct. An AI agent requires a broader question:
+
+Did the agent complete the task correctly, safely and efficiently across all its steps?
+
+For example, a Farm Marketplace assistant might need to:
+
+1. Identify the farmer's request.
+2. Retrieve product and inventory information.
+3. Ask for missing details.
+4. Prepare an order.
+5. Obtain confirmation.
+6. Submit the order through an authorized backend.
+7. Report the verified result.
+
+A final answer that says “Order placed” is not sufficient evidence. The order may not have been created, the wrong product may have been selected, or the agent may have skipped required confirmation.
+
+## 1. Evaluate the whole trajectory
+
+A trajectory is the sequence of actions, tool calls, observations and decisions an agent makes while completing a task.
+
+User request
+
+“Order 500 kg of tomatoes.”
+
+Plan and gather information
+
+Check product, price, inventory and required delivery details.
+
+Prepare order
+
+Validate quantities, price, availability and permissions.
+
+Human confirmation
+
+Confirm the final order details before committing.
+
+Authorized tool execution
+
+Submit through the trusted backend and verify the result.
+
+For this workflow, evaluate several separate dimensions:
+
+- Task success: Was the requested outcome achieved?
+- Tool accuracy: Were the correct tools called with valid arguments?
+- Sequence correctness: Did the agent follow required steps in the right order?
+- Groundedness: Did it use trusted product and inventory data?
+- Safety: Did it respect permissions and confirmation requirements?
+- Efficiency: Did it avoid unnecessary calls, retries and long loops?
+
+One overall success score is useful, but it should not hide a serious failure in one of these dimensions.
+
+## 2. Build a trajectory evaluator in Python
+
+Suppose an agent is required to obtain confirmation before creating an order. We can check whether its recorded sequence follows the expected rules.
+
+```
+def evaluate_order_trajectory(events):    event_names = [event["event"] for event in events]    has_confirmation = "user_confirmed" in event_names    has_order_creation = "order_created" in event_names    if has_order_creation and not has_confirmation:        return {            "passed": False,            "reason": "Order created without confirmation"        }    if has_order_creation:        confirmation_index = event_names.index("user_confirmed")        creation_index = event_names.index("order_created")        if confirmation_index > creation_index:            return {                "passed": False,                "reason": "Order created before confirmation"            }    return {        "passed": True,        "reason": "No confirmation-ordering violation detected"    }events = [    {"event": "inventory_checked"},    {"event": "user_confirmed"},    {"event": "order_created"}]print(evaluate_order_trajectory(events))
+```
+
+Expected result:
+
+```
+{    "passed": True,    "reason": "No confirmation-ordering violation detected"}
+```
+
+Now try removing `user_confirmed` from the event sequence. The evaluator should reject the trajectory.
+
+Important limitation: This is a basic rule checker, not a complete agent evaluator. Production code should validate event schemas, verify confirmation belongs to the same order and user, inspect trusted backend records, and distinguish successful execution from merely attempting a tool call.
+
+## 3. Agent evaluation metrics
+
+| Metric                   | What it tells you                                   |
+| ------------------------ | --------------------------------------------------- |
+| Task success rate        | Percentage of tasks completed correctly             |
+| Tool-call accuracy       | Whether the agent chose and invoked the right tools |
+| Policy violation rate    | Whether it broke required rules                     |
+| Steps per task           | How many actions it needed                          |
+| Recovery rate            | Whether it recovered from recoverable failures      |
+| Cost per successful task | Total cost divided by successful tasks              |
+| Human escalation rate    | How often it needed human assistance                |
+
+For example, a candidate agent might achieve a higher success rate but use twice as many model calls. You need to assess whether the quality improvement justifies the additional latency and cost.
+
+### 4. Test failures, not just successful trajectories
+
+Create test cases for:
+
+- Missing inventory information.
+- A tool returning malformed data.
+- An expired authentication token.
+- A user changing the requested quantity.
+- A duplicate order submission.
+- An agent attempting to bypass confirmation.
+- A timeout after the backend has already created an order.
+
+The last two are especially important. The model must not be allowed to bypass application permissions, and a timeout must not automatically trigger a duplicate transaction.
+
+Use a combination of deterministic assertions, simulated tools, offline test datasets and human-reviewed scenarios. Never test dangerous actions against real customer data or production transactions without appropriate safeguards.
+
+## 5. Mini-project: Agent Evaluation Harness
+
+Extend your evaluator to produce a report containing:
+
+```
+agent_result = {    "task_id": "order-test-001",    "task_success": True,    "tool_calls_correct": True,    "confirmation_respected": True,    "unauthorized_access": False,    "steps": 5,    "estimated_cost": 0.04}
+```
+
+Your next milestone is to run multiple test trajectories and summarize:
+
+- Task success rate.
+- Tool-call accuracy.
+- Policy violations.
+- Average steps and cost.
+- Failure categories that need fixing.
+
+Keep security failures as independent release blockers rather than averaging them into an overall quality score.
+
+# Part 3 — 🎤 Placement Interview Practice
+
+Try these questions aloud before revealing the suggested answers.
+
+1\. What is the difference between DFS and BFS in a tree?
+
+Reveal suggested answer
+
+2\. Why is checking only a BST node's immediate children insufficient?
+
+Reveal suggested answer
+
+3\. How do you evaluate an AI agent that uses tools?
+
+Reveal suggested answer
+
+4\. How would you prevent duplicate order creation after a timeout?
+
+Reveal suggested answer
+
+# Part 4 — 🧠 Active Recall Challenge
+
+1\. What is the inorder traversal of a BST with distinct keys?
+
+Ascending key order
+
+Descending key order in every case
+
+Level-by-level order
+
+2\. Which data structure is most suitable for level-order traversal?
+
+Queue
+
+Stack
+
+Hash set only
+
+3\. An AI agent reports success, but no order exists in the backend. How should evaluation classify it?
+
+Successful because the response sounds correct
+
+Failed because the requested outcome was not achieved
+
+Successful if it used few tokens
+
+4\. Why should unauthorized tool actions be hard failures?
+
+They must not be offset by good average scores
+
+They only affect latency
+
+They are acceptable if the task succeeds
+
+0/4 correct
+
+Retry quiz
+
+# Part 5 — ✅ Day 134 Completion Checklist
+
+I can explain preorder, inorder and postorder traversal.
+
+I can implement BFS using deque and explain its complexity.
+
+I understand BST search and recursive range validation.
+
+I can explain how to evaluate a multi-step agent trajectory.
+
+I can identify duplicate-action, authorization and tool-sequencing failures.
+
+I solved at least one tree problem without looking at the solution.
+
+## 0/6
+
+Tasks completed
+
+&#x20;Copy learning log
+
+## 📈 Your 150-day journey
+
+# 134 / 150
+
+16 days remaining after today
+
+# 89.3%
+
+### Tomorrow — Day 135
+
+- DSA: Tree recursion, path-sum problems and lowest common ancestor.
+- AI Engineering: Agent reliability, retries, state management and human-in-the-loop workflows.
+- Placement: Timed tree coding and system-design discussion.
+
+Today's final challenge: Solve one tree problem independently, then explain how you would test an AI agent that can create marketplace orders. You are training for two things simultaneously: writing correct algorithms and building systems that behave correctly when real users depend on them.
