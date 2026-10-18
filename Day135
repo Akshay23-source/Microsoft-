@@ -1,0 +1,497 @@
+# 🚀 Today's Learning — Day 135/150
+
+150-Day AI Engineer + SWE Placement Program
+
+# Day 135: Tree Recursion + Reliable AI Agents
+
+90% complete · 15 days remaining after today
+
+## 90%
+
+DSA
+
+Tree recursion, Path Sum, Lowest Common Ancestor, Python coding patterns.
+
+AI Engineering
+
+Retries, durable state, human approval, timeouts and safe tool execution.
+
+Today's goal: solve tree problems by recognizing the recursive pattern, then design AI agents that recover safely when something fails. These are useful for both coding interviews and real backend/AI engineering work.
+
+## 🧠 Part 1 — DSA: Tree Recursion
+
+### 1. The mental model
+
+A tree is made of smaller trees. Instead of solving the entire tree at once, solve the current node and delegate the remaining work to its children.
+
+[Google](https://images.openai.com/static-rsc-4/422nhCL5VIho6WvKfjdE2xZvaz-g8kbRsLsncwzXBCcA-BhKXI04QRXO4ZoYuSPq-BFsByZ4H3OWj3809TyZrQONg9v1iHP-5cGcir3ENAHeuvuAYC8_4GsPFFD4xH27guKz_qCiZlOc6-PAesUgH9yAxBf4Qsy5s93ZkkIMPbY?purpose=inline)
+
+[imsfreespeech.org](https://imsfreespeech.org/en/what-is-binary-tree-and-its-types.html?utm_source=chatgpt.com)
+
+Consider this tree:
+
+```
+        5
+       / \
+      4   8
+     /   / \
+    11  13  4
+   /  \       \
+  7    2       1
+```
+
+Three questions help you reason about almost every recursive tree problem:
+
+1. Base case: What should happen when the node is `None`?
+2. Current node: What work must I do with this node's value?
+3. Recursive step: What should I ask the left and right subtrees to calculate?
+
+A standard recursive structure looks like this:
+
+```
+def solve(root):    if root is None:        return ...  # Base case    left_result = solve(root.left)    right_result = solve(root.right)    return ...  # Combine the results
+```
+
+The `...` changes with the problem. Sometimes you return a Boolean, sometimes a number, and sometimes a tree node.
+
+### 2. Problem A — Path Sum
+
+Problem: Given the root of a binary tree and a target value, determine whether any root-to-leaf path adds up to that target.
+
+For the example tree, the path `5 → 4 → 11 → 2` sums to \\(22\\).
+
+Pattern recognition: Look for root-to-leaf, path total, or target sum. These keywords suggest carrying a remaining sum down the tree.
+
+LeetCode 112 · Easy · Recursive DFS
+
+```
+def has_path_sum(root, target):    if root is None:        return False    # A valid path must end at a leaf.    if root.left is None and root.right is None:        return root.val == target    remaining = target - root.val    return (        has_path_sum(root.left, remaining)        or has_path_sum(root.right, remaining)    )
+```
+
+Understand each important line
+
+- `root is None`: an empty subtree cannot provide a valid root-to-leaf path.
+- Leaf check: only compare the sum when both children are absent.
+- `remaining = target - root.val`: account for the current node before moving down.
+- `or`: the path may succeed in either the left or right subtree.
+
+Dry run: Target = `22`
+
+| Node | Remaining before node | Remaining after node |
+| ---- | --------------------- | -------------------- |
+| 5    | 22                    | 17                   |
+| 4    | 17                    | 13                   |
+| 11   | 13                    | 2                    |
+| 2    | 2                     | 0                    |
+
+Node `2` is a leaf and the remaining target is zero, so the answer is `True`.
+
+Important trap: Reaching a node with the correct sum is not enough if it is not a leaf. For example, a target of `9` matches `5 + 4`, but node `4` has a child, so that path is not valid for this tree.
+
+- Time complexity: \\(O(n)\\) worst case, where \\(n\\) is the number of nodes.
+- Auxiliary recursion space: \\(O(h)\\), where \\(h\\) is the tree height; worst case \\(O(n)\\) for a skewed tree.
+
+### 3. Problem B — Lowest Common Ancestor (LCA)
+
+Problem: Find the lowest node that is an ancestor of two given nodes, `p` and `q`. A node can be an ancestor of itself.
+
+Example:
+
+```
+        3
+       / \
+      5   1
+     / \ / \
+    6  2 0  8
+      / \
+     7   4
+```
+
+- LCA of `5` and `1` is `3`.
+- LCA of `5` and `4` is `5`, because `5` is an ancestor of `4`.
+
+Pattern recognition: If a question asks where two target nodes' paths meet, think recursive DFS and combine the left and right results.
+
+LeetCode 236 · Medium · General binary tree
+
+```
+def lowest_common_ancestor(root, p, q):    if root is None or root is p or root is q:        return root    left = lowest_common_ancestor(root.left, p, q)    right = lowest_common_ancestor(root.right, p, q)    if left is not None and right is not None:        return root    return left if left is not None else right
+```
+
+The key logic
+
+1. If the current node is empty or equals `p` or `q`, return it.
+2. Search both subtrees.
+3. If both searches return a node, one target was found on each side. The current node is the LCA.
+4. If only one side returns a node, pass that result upward.
+
+This standard version assumes both target nodes exist in the tree. If either might be missing, track whether both targets were actually found before reporting an LCA.
+
+Complexity: \\(O(n)\\) time and \\(O(h)\\) auxiliary recursion space.
+
+### 4. Bonus — LCA in a Binary Search Tree
+
+A BST gives extra information through its ordering.
+
+- If both target values are smaller than the current value, go left.
+- If both are larger, go right.
+- Otherwise, the current node is the split point and therefore the LCA.
+
+```
+def lca_bst(root, p, q):    while root is not None:        if p.val < root.val and q.val < root.val:            root = root.left        elif p.val > root.val and q.val > root.val:            root = root.right        else:            return root    return None
+```
+
+Time: \\(O(h)\\). A balanced BST gives \\(O(\log n)\\); a skewed BST can take \\(O(n)\\).
+
+Memory trick: General binary tree → search both sides. BST → use ordering to choose a direction.
+
+### 5. Tree interview pattern card
+
+| If the question asks for…           | Think of…                              |
+| ----------------------------------- | -------------------------------------- |
+| Height or depth                     | DFS; combine child heights             |
+| Level-by-level traversal            | BFS with a queue                       |
+| Root-to-leaf target sum             | DFS with a remaining target            |
+| Whether two nodes share an ancestor | Recursive LCA                          |
+| Search in a BST                     | Compare values and choose a direction  |
+| Longest path through a node         | Combine left and right subtree results |
+
+#### Your turn — quick DSA check
+
+A tree has a root-to-leaf path problem. You need to check whether the path sum equals a target. What is the best approach among these?
+
+Sort all node values and use binary search.
+
+Use DFS and subtract each visited node's value from the remaining target.
+
+Use a stack to sort the tree before searching.
+
+Use two pointers on the tree's values.
+
+Check answer
+
+## 🤖 Part 2 — AI Engineering: Building Reliable Agents
+
+A demo agent may work when everything goes right. A production agent must also handle timeouts, invalid tool results, expired authentication, duplicate requests and risky actions.
+
+Think of your Farm Marketplace order agent:
+
+```
+User requests an order
+        ↓
+Agent gathers product and inventory data
+        ↓
+Agent prepares an order proposal
+        ↓
+User explicitly confirms
+        ↓
+Backend validates and creates the order
+        ↓
+Agent verifies the actual result
+```
+
+Core principle: An AI model can propose an action, but the backend must enforce authorization, business rules and confirmation requirements.
+
+### 1. Retry logic — recover without creating duplicates
+
+Not all failures should be retried.
+
+| Failure                   | Recommended response                                     |
+| ------------------------- | -------------------------------------------------------- |
+| Temporary network error   | Retry with a bounded policy                              |
+| HTTP 429 or temporary 503 | Respect `Retry-After` when provided; retry within limits |
+| Invalid request or schema | Correct or reject; don't blindly retry                   |
+| Expired authentication    | Refresh credentials or request reauthentication          |
+| User denies confirmation  | Stop the action                                          |
+| Order creation times out  | Check backend status before attempting creation again    |
+
+#### Exponential backoff with jitter
+
+Instead of retrying immediately, increase the delay between attempts and add randomness to avoid many clients retrying simultaneously.
+
+\\[ d_k=\min(d\_{\max},d_0 2^k)+J_k \\]
+
+Here, \\(d_0\\) is the initial delay, \\(d\_{\max}\\) is the delay cap, and \\(J_k\\) is a small random jitter.
+
+Example: a request fails temporarily, so the client waits approximately 1 second, then 2 seconds, then 4 seconds—subject to a maximum delay, retry budget and total deadline.
+
+A safe Python retry pattern for a read-only operation
+
+```
+import randomimport timedef retry_read(operation, attempts=3):    for attempt in range(attempts):        try:            return operation()        except TemporaryError:            if attempt == attempts - 1:                raise            delay = min(4, 0.5 * (2 ** attempt))            time.sleep(delay + random.uniform(0, 0.2))
+```
+
+Illustrative pattern: define `TemporaryError` for your actual client/library. In production, also enforce a total deadline and handle server-provided retry delays. Avoid sleeping inside an asynchronous event loop; use its async sleep function instead.
+
+Crucial interview distinction: A retry policy is not the same as exactly-once execution. If an order-creation request succeeded on the server but the response was lost, retrying it may create a duplicate.
+
+### 2. Idempotency — prevent duplicate side effects
+
+An operation is idempotent if repeating the same operation has the same intended effect as performing it once.
+
+For order creation, use a stable idempotency key tied to the logical request, for example:
+
+```
+create-order:user-42:checkout-abc123
+```
+
+The backend should atomically associate that key with the result. If the same request is received again, return the existing result rather than creating another order. Validate that a reused key refers to the same request payload.
+
+A practical sequence:
+
+1. Generate or receive a stable request ID.
+2. Validate the user's identity, permissions, inventory and confirmation.
+3. Persist the idempotency key with the order operation.
+4. Perform the operation with appropriate transactional safeguards.
+5. On a timeout, query the existing operation's status.
+6. Retry only according to the operation's state and backend contract.
+
+Never treat the LLM's memory of an earlier tool call as proof that a transaction succeeded. The backend's durable record is the source of truth.
+
+### 3. State management — make the agent resumable
+
+A reliable multi-step agent should not rely only on its conversation history. It needs explicit state that survives process restarts.
+
+For example:
+
+```
+order_state = {    "request_id": "checkout-abc123",    "status": "awaiting_confirmation",    "user_id": "user-42",    "product_id": "product-17",    "quantity": 2,    "confirmed": False,    "order_id": None,    "attempt_count": 0}
+```
+
+A useful state machine:
+
+PROPOSED
+
+Validate product, quantity and price
+
+AWAITING CONFIRMATION
+
+Wait for explicit approval of this order
+
+Approved
+
+PROCESSING
+
+Revalidate and submit idempotently
+
+SUCCEEDED / FAILED / UNKNOWN
+
+Persist outcome; reconcile unknown status
+
+The transition from `AWAITING CONFIRMATION` to `PROCESSING` must be enforced by the application—not by trusting a model-generated claim that the user approved.
+
+Store durable state in a database or workflow engine, use checkpoints for recovery, and record a trace ID across agent and tool calls.
+
+### 4. Human-in-the-loop (HITL)
+
+Human review is useful when an action has meaningful consequences or the agent cannot safely decide what to do.
+
+Proceed automatically
+
+Low-risk, read-only lookups with validated inputs and access controls.
+
+Request approval
+
+Placing an order, submitting a complaint, sending a message or taking another consequential action when approval is required.
+
+Stop or escalate
+
+Unauthorized requests, policy violations, repeated failures or an action whose outcome cannot safely be determined.
+
+Approval should be bound to the specific user, action, amount or quantity, and relevant order details. If the price or quantity changes, require a new confirmation where appropriate. An approval for one action must not authorize a different one.
+
+### 5. Production reliability toolkit
+
+| Mechanism          | Purpose                                                                 |
+| ------------------ | ----------------------------------------------------------------------- |
+| Timeouts           | Prevent calls from hanging indefinitely                                 |
+| Retry budget       | Bound repeated attempts and resource consumption                        |
+| Circuit breaker    | Temporarily stop calls to a failing dependency                          |
+| Idempotency key    | Prevent duplicate side effects                                          |
+| Checkpointing      | Resume from durable workflow state                                      |
+| Schema validation  | Reject malformed tool input/output                                      |
+| Trace IDs and logs | Reconstruct what happened across components                             |
+| Compensation       | Recover from partial multi-step operations where rollback is impossible |
+
+For example, suppose an agent reserves inventory successfully but payment fails. A distributed workflow may need to release the reservation or mark the transaction for reconciliation. This is a compensating action; it is not necessarily a database rollback.
+
+Design rule: Bound the agent's tool calls, elapsed time and token/cost budget. Repeatedly asking an LLM to "try again" is not a recovery strategy.
+
+## 🛠️ Part 3 — Mini-project: Reliable Order Agent
+
+Today, design a small reliability layer for your Farm Marketplace AI agent.
+
+Objective: Make order execution safe when the network fails, the process restarts or the user hasn't confirmed.
+
+### Implementation plan
+
+1. Validate the proposal: check product ID, quantity, current price and inventory using trusted backend data.
+2. Record approval: store explicit confirmation against the exact order proposal.
+3. Execute safely: pass a stable idempotency key to the backend and validate authorization again.
+4. Handle uncertainty: if the request times out, query the operation status before deciding whether to retry.
+5. Log and recover: persist the state, trace ID, attempt count and final outcome without logging secrets.
+
+### Example: a guarded execution function
+
+This is a simplified application-layer illustration. `backend` represents your trusted server-side service; it must enforce the same rules independently.
+
+```
+def execute_order(proposal, user, backend):    if not backend.is_authorized(user, proposal):        return {"status": "rejected", "reason": "unauthorized"}    if not backend.has_valid_confirmation(user, proposal):        return {"status": "awaiting_confirmation"}    if not backend.validate_current_order(proposal):        return {"status": "revalidation_required"}    key = proposal["idempotency_key"]    try:        result = backend.create_order(            user=user,            proposal=proposal,            idempotency_key=key        )        return {            "status": "succeeded",            "order_id": result.order_id        }    except TimeoutError:        result = backend.get_operation_status(key)        if result.status == "succeeded":            return {                "status": "succeeded",                "order_id": result.order_id            }        return {"status": "reconciliation_required"}
+```
+
+This example assumes the backend offers reliable idempotency and operation-status lookup. In real code, handle missing or unknown statuses, authentication failures, validation errors and unexpected exceptions separately. Never convert every exception into a success or blindly retry an uncertain transaction.
+
+### Test scenarios
+
+Reliability test checklist
+
+0/6
+
+Unconfirmed order is blocked
+
+No order is created before explicit approval.
+
+Duplicate request is safe
+
+Replaying the same idempotency key does not create another order.
+
+Network timeout is reconciled
+
+The agent checks backend status before attempting another creation.
+
+Inventory changes after approval
+
+The proposal is revalidated and confirmation is renewed if needed.
+
+Workflow resumes after restart
+
+Persisted state allows the agent to continue without losing its transaction status.
+
+Unauthorized user is rejected
+
+The backend verifies access independently of the LLM.
+
+## 🎯 Part 4 — Placement interview practice
+
+Try answering each question aloud before reading the suggested answer.
+
+Q1. Why is recursion suitable for tree problems?
+
+Sample answer: A tree consists of smaller subtrees. Recursion lets us solve the left and right subtrees using the same logic, with a base case to stop at empty nodes or target nodes.
+
+Q2. What is the difference between finding the LCA in a general binary tree and a BST?
+
+Sample answer: In a general binary tree, we search both subtrees and combine the results. In a BST, the ordering property lets us move toward the targets and find their split point in \\(O(h)\\) time.
+
+Q3. Why can retrying an order request be dangerous?
+
+Sample answer: The server may have created the order even though the client never received the response. A retry can create a duplicate unless the backend uses idempotency and reliable status reconciliation.
+
+Q4. Why shouldn't an LLM enforce authorization by itself?
+
+Sample answer: Model outputs are not a security boundary. The backend must independently verify the user's identity, permissions, request validity and required confirmation before executing the action.
+
+Q5. How would you make a multi-step AI agent recover after a crash?
+
+Sample answer: Persist workflow state and checkpoints, use stable operation IDs, record tool outcomes, resume from the last safe state and reconcile uncertain side effects before retrying.
+
+## ⏱️ Part 5 — Timed coding drill
+
+Give yourself 25 minutes. Use Python, and explain your reasoning as if an interviewer were watching.
+
+Choose your challenge
+
+Challenge A — Path Sum (LeetCode 112)
+
+Find whether a root-to-leaf path matches a target sum.
+
+Challenge B — Lowest Common Ancestor (LeetCode 236)
+
+Return the lowest common ancestor of two nodes.
+
+Challenge C — Maximum Depth (LeetCode 104)
+
+Find the number of nodes on the longest root-to-leaf path.
+
+Available time: 25 minutes
+
+10 min
+
+25 min
+
+40 min
+
+Reveal first hintStart guided coding session
+
+## 📚 Part 6 — Active recall
+
+Before ending today's session, see what you can remember without scrolling up.
+
+1\. What is the base case for Path Sum when the current node is empty?
+
+Return True
+
+Return False
+
+Return the target
+
+2\. For LCA in a general binary tree, what does it mean when both recursive calls return non-empty results?
+
+The tree is invalid
+
+The current node is the LCA
+
+The current node must be a leaf
+
+3\. A tool request times out after submitting an order. What should the agent do first?
+
+Immediately submit a new order
+
+Assume the order failed
+
+Check the backend operation status
+
+4\. Where should the final authorization check live?
+
+Only in the LLM prompt
+
+In the trusted backend
+
+Only in conversation history
+
+Submit recall quiz
+
+## ✅ Day 135 completion checklist
+
+Today's mastery tracker
+
+### 0%
+
+I can explain tree recursion and its base cases.
+
+I can code Path Sum and explain why the leaf check matters.
+
+I understand LCA for a general binary tree and a BST.
+
+I can distinguish transient failures from permanent failures.
+
+I can explain retries, idempotency and durable state.
+
+I can describe where human approval and backend authorization belong.
+
+### 🏁 Final revision card
+
+- Tree recursion: base case → solve subtrees → combine results.
+- Path Sum: subtract node values and validate only at a leaf.
+- LCA: general tree searches both sides; BST exploits ordering.
+- Agent reliability: bounded retries, explicit state, checkpoints and status reconciliation.
+- Safe execution: authorization and required confirmation must be enforced by the backend.
+- Idempotency: repeating a logical request must not create duplicate side effects.
+
+## 🔭 Tomorrow — Day 136
+
+- DSA: mixed tree and graph interview drills, with emphasis on choosing the correct pattern under time pressure.
+- AI Engineering: deployment, guardrails, monitoring and production incident handling for agents.
+- Placement practice: a timed coding round followed by an AI-agent system design mock interview.
+
+Your objective for today is not to memorize the code. It is to be able to recognize the pattern, explain the trade-offs, and defend your design in an interview.
