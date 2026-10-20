@@ -1,0 +1,338 @@
+# 🚀 Today's Learning — Day 137/150
+
+AI Engineer + Software Engineer Placement Program
+
+# Day 137: Advanced DSA + Production AI Systems
+
+13 days remaining after today's session
+
+## 91.3%
+
+DSA
+
+Graph patterns, connected components, cycle detection and timed problem solving.
+
+AI Engineering
+
+Deployment, scaling, model fallbacks and graceful degradation.
+
+Today's objective: recognize graph patterns quickly and explain how to keep an AI agent useful when its model or tools become unreliable.
+
+## 🧠 Part 1 — DSA: Connected Components and Cycle Detection
+
+### 1. Connected components
+
+A connected component is a group of vertices where every vertex can reach every other vertex in that group.
+
+Consider this undirected graph:
+
+Example: A–D form one component, E–F another, and G is isolated.
+
+The key algorithm is simple:
+
+1. Visit every vertex.
+2. If it is unvisited, a new component has been found.
+3. Run DFS or BFS to mark all vertices reachable from it.
+4. Continue until every vertex has been considered.
+
+```
+def count_components(n, edges):    graph = [[] for _ in range(n)]    for u, v in edges:        graph[u].append(v)        graph[v].append(u)    visited = set()    components = 0    for node in range(n):        if node in visited:            continue        components += 1        stack = [node]        visited.add(node)        while stack:            current = stack.pop()            for neighbor in graph[current]:                if neighbor not in visited:                    visited.add(neighbor)                    stack.append(neighbor)    return components
+```
+
+Example:
+
+```
+print(count_components(    7,    [(0, 1), (0, 2), (1, 3), (4, 5)]))
+```
+
+Output:
+
+```
+3
+```
+
+Vertices `0–3` form one component, `4–5` form another, and vertex `6` is isolated.
+
+- Time: \\(O(V+E)\\)
+- Space: \\(O(V+E)\\) including adjacency lists and visited state.
+
+Interview trap: An isolated vertex counts as a component.
+
+### 2. Cycle detection in an undirected graph
+
+A cycle exists when you can start at a vertex, follow edges, and return to that vertex without repeating the cycle's edges.
+
+When using DFS in an undirected graph, a neighbor that has already been visited is not always a cycle. The neighbor may simply be the current vertex's parent.
+
+```
+def has_cycle(n, edges):    graph = [[] for _ in range(n)]    for u, v in edges:        graph[u].append(v)        graph[v].append(u)    visited = set()    def dfs(node, parent):        visited.add(node)        for neighbor in graph[node]:            if neighbor not in visited:                if dfs(neighbor, node):                    return True            elif neighbor != parent:                return True        return False    for node in range(n):        if node not in visited:            if dfs(node, -1):                return True    return False
+```
+
+This version assumes a simple undirected graph without self-loops or parallel edges. Those cases need explicit handling if permitted by the problem.
+
+Why check `neighbor != parent`?
+
+Suppose `0 — 1`. When DFS reaches `1`, it sees `0` as already visited. That is the edge it just used, not a cycle. But if `1` also connects to another previously visited vertex that is not its parent, a cycle exists.
+
+- Time: \\(O(V+E)\\)
+- Auxiliary space: \\(O(V)\\), excluding the graph representation.
+
+For very deep graphs, iterative DFS can avoid Python's recursion-depth limit.
+
+### 3. Directed graph cycle detection
+
+In a directed graph, edge direction matters. A useful DFS technique tracks three states:
+
+- `0`: not visited.
+- `1`: currently in the active DFS path.
+- `2`: completely processed.
+
+An edge to a node in state `1` indicates a back edge and therefore a directed cycle.
+
+```
+def has_directed_cycle(n, edges):    graph = [[] for _ in range(n)]    for u, v in edges:        graph[u].append(v)    state = [0] * n    def dfs(node):        state[node] = 1        for neighbor in graph[node]:            if state[neighbor] == 1:                return True            if state[neighbor] == 0 and dfs(neighbor):                return True        state[node] = 2        return False    for node in range(n):        if state[node] == 0 and dfs(node):            return True    return False
+```
+
+The three-state approach is also useful for dependency graphs and detecting circular dependencies.
+
+### 4. Choose the right graph pattern
+
+| Problem clue                                       | Algorithm to consider               |
+| -------------------------------------------------- | ----------------------------------- |
+| Count disconnected groups                          | DFS/BFS or Union-Find               |
+| Detect a cycle in an undirected graph              | DFS with parent tracking            |
+| Detect a cycle in a directed graph                 | Three-state DFS or topological sort |
+| Order tasks with prerequisites                     | Topological sort                    |
+| Minimum moves in an unweighted graph               | BFS                                 |
+| Shortest paths with non-negative weights           | Dijkstra                            |
+| Group elements by repeated connectivity operations | Union-Find                          |
+
+Memory trick: Components = explore each unvisited region. Undirected cycle = visited neighbor other than parent. Directed cycle = edge back into the active recursion path.
+
+Graph traversal algorithms such as DFS underpin connected-component detection, cycle detection and topological sorting, with \\(O(V+E)\\) time for standard adjacency-list traversals.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub
+
++1
+
+
+
+## 🤖 Part 2 — AI Engineering: Deployment, Scaling and Model Fallbacks
+
+Your Farm Marketplace agent may work locally, but production introduces new problems: traffic spikes, model-provider outages, slow APIs, rate limits and incomplete workflows.
+
+### 1. Deploying an AI agent
+
+A practical deployment pipeline looks like this:
+
+### 1
+
+Develop and test
+
+Unit tests, tool tests, golden evaluation dataset
+
+### 2
+
+Package
+
+Dependencies, configuration and container image
+
+### 3
+
+Deploy to staging
+
+Integration, security and load testing
+
+### 4
+
+Release gradually
+
+Canary traffic, monitoring and rollback
+
+### 5
+
+Operate and improve
+
+Review traces, failures and regression tests
+
+For a production deployment, separate the following:
+
+- Application code: API endpoints, workflow logic and tool adapters.
+- Configuration: model names, timeout limits and feature flags.
+- Secrets: API keys and database credentials, stored in a secret manager.
+- State: persistent orders, workflow checkpoints and idempotency records.
+- Observability: traces, metrics, logs and alerting.
+
+Never hardcode credentials into source code or ship them in a mobile application.
+
+### 2. Scaling an agent
+
+Suppose 100 users simultaneously ask your agent to find products and prepare orders. What becomes the bottleneck?
+
+| Bottleneck                      | Possible solution                                                         |
+| ------------------------------- | ------------------------------------------------------------------------- |
+| Slow model responses            | Set deadlines, stream responses where appropriate, evaluate faster models |
+| Repeated identical read queries | Cache safe, non-sensitive results with suitable expiration                |
+| Slow database queries           | Add indexes, inspect query plans and use connection pooling               |
+| Provider rate limits            | Apply concurrency limits, queue requests and respect retry guidance       |
+| Long-running workflows          | Use durable queues or workflow workers                                    |
+| Excessive model calls           | Remove unnecessary steps, use deterministic code for simple tasks         |
+| Provider outage                 | Use a tested fallback or a safe degraded mode                             |
+
+Important: Caching is not appropriate for every piece of data. Inventory, prices, permissions and order state can change. Revalidate critical data before executing a transaction.
+
+### 3. Model fallback and graceful degradation
+
+Imagine your primary LLM provider is unavailable.
+
+A weak design keeps retrying until every request fails. A better design has a controlled response plan.
+
+Primary model
+
+Normal request processing
+
+Failure or deadline exceeded
+
+Classify the error and check retry budget
+
+Fallback
+
+Use a tested alternate model if policy, tools and output schemas are compatible.
+
+Safe degradation
+
+Offer deterministic search, a read-only response or a clear temporary-unavailable message.
+
+A fallback model may produce different output quality, follow different tool-calling conventions or have different privacy and cost characteristics. Test these differences before relying on it.
+
+For order creation, if the system cannot safely determine whether an order was created, it should show a pending or unknown status and reconcile with the backend—not create a new order blindly.
+
+### 4. Production concepts interviewers expect
+
+- Horizontal scaling: run more application instances to handle traffic.
+- Load balancing: distribute requests among healthy instances.
+- Rate limiting: restrict requests to protect services and enforce usage policies.
+- Circuit breaker: temporarily stop calls to a dependency that is repeatedly failing.
+- Queue: decouple request intake from work that can execute asynchronously.
+- Canary release: send a small portion of traffic to a new version before expanding.
+- Rollback: return to a known-good version when the release causes a regression.
+- Graceful degradation: preserve safe core functionality when some components are unavailable.
+
+Interview answer: “I would make the API stateless where possible, persist workflow state externally, use bounded retries and concurrency limits, and monitor end-to-end success. I'd roll out changes gradually and fall back to a safe mode if model or tool dependencies fail.”
+
+## 🛠️ Part 3 — Mini-project: Build a Reliability Policy
+
+Create a simple policy for your agent's dependency calls. This example shows how you might classify failures before choosing a response.
+
+```
+def choose_recovery(error_type, attempts):    if error_type == "invalid_request":        return "reject_or_correct_request"    if error_type == "unauthorized":        return "stop_and_check_permissions"    if error_type == "timeout":        return "check_operation_status"    if error_type == "rate_limited":        return "retry_after_server_delay_if_budget_allows"    if error_type == "temporary_unavailable":        if attempts < 3:            return "retry_with_backoff"        return "use_tested_fallback_or_safe_mode"    return "stop_and_escalate"
+```
+
+This is a policy sketch, not a complete retry engine. A real implementation also needs a total deadline, cancellation, logging, provider-specific error classification and idempotency protections for side effects.
+
+### Your engineering task
+
+Design a table for the agent that specifies:
+
+- Failure type.
+- Whether retry is permitted.
+- Maximum attempts.
+- Whether backend status reconciliation is required.
+- Safe fallback behavior.
+- Alerting severity.
+
+That table can later become a configuration-driven policy rather than hardcoded logic.
+
+## 🎯 Part 4 — Interview practice
+
+Q1. Why is DFS useful for connected components?
+
+Answer: DFS visits every vertex reachable from a starting vertex. Starting a new traversal from each unvisited vertex discovers another component. With adjacency lists, the total time is \\(O(V+E)\\).
+
+Q2. Why is a visited neighbor not always a cycle in an undirected graph?
+
+Answer: It may be the parent edge used to reach the current vertex. A cycle is detected when a visited neighbor is found that is not the parent, under the usual simple-graph assumptions.
+
+Q3. What is graceful degradation in an AI application?
+
+Answer: It means preserving safe, useful functionality when a dependency fails. For example, the app might still allow product browsing while temporarily disabling AI-generated recommendations.
+
+Q4. What is a canary release?
+
+Answer: A new version is initially exposed to a small share of traffic. We monitor errors, latency and quality before increasing traffic or rolling back.
+
+Q5. How would you prevent a fallback model from making unsafe tool calls?
+
+Answer: Enforce authorization and tool permissions outside the model, validate tool arguments, require confirmation for consequential actions and run the fallback through the same safety and evaluation gates.
+
+## 🧪 Part 5 — Active recall quiz
+
+1\. You need to count disconnected groups in an undirected graph. Which approach is suitable?
+
+DFS/BFS from every unvisited vertex
+
+Binary search over edges
+
+Sort all vertices by value
+
+2\. In undirected DFS, when does a visited neighbor indicate a cycle under simple-graph assumptions?
+
+Whenever any neighbor is visited
+
+When the neighbor is not the parent
+
+Only when the neighbor has a larger ID
+
+3\. The primary LLM provider is down. What is the best response?
+
+Retry forever
+
+Switch to any untested model
+
+Use a tested fallback or safe degraded mode
+
+4\. What does a canary deployment help you do?
+
+Release to a small portion of traffic and observe results
+
+Store model secrets in code
+
+Guarantee that the model never fails
+
+5\. The order API times out after a creation request. What should happen next?
+
+Create the order again with a new key
+
+Reconcile the existing operation's status
+
+Assume it failed
+
+Check answers
+
+## ✅ Day 137 completion checklist
+
+Today's progress
+
+## 0%
+
+I can count connected components using DFS or BFS.
+
+I understand cycle detection in undirected and directed graphs.
+
+I can explain horizontal scaling, rate limits and circuit breakers.
+
+I understand model fallback and safe degraded behavior.
+
+I can explain canary releases and rollback.
+
+I attempted a coding problem and answered the interview questions aloud.
+
+## 🔭 Tomorrow — Day 138
+
+- DSA: topological sorting, dependency ordering and detecting cycles in prerequisite problems.
+- AI Engineering: secure tool orchestration, permissions, audit trails and multi-tenant isolation.
+- Placement drill: explain one graph solution and one production AI architecture in interview-ready language.
+
+Today's takeaway: A strong engineer can find the correct algorithm, anticipate failure, and build a system that responds safely when the unexpected happens.
