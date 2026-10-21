@@ -1,0 +1,381 @@
+# 🚀 Today's Learning — Day 138/150
+
+150-Day AI Engineer + SWE Placement Program
+
+# Graph Algorithms + Secure AI Agents
+
+Day 138 · 12 days remaining after today
+
+## 92%
+
+DSA
+
+Topological sorting, dependency ordering, directed cycles and Kahn's algorithm.
+
+AI Engineering
+
+Secure tool execution, permissions, audit trails and multi-tenant isolation.
+
+Today's goal: recognize dependency-graph problems in coding interviews and design AI agents that cannot bypass application security just because a model asks them to.
+
+## 🧠 Part 1 — DSA: Topological Sorting
+
+### 1. What is topological sorting?
+
+Topological sorting is a linear ordering of vertices in a directed acyclic graph (DAG) such that every directed edge \\(u \rightarrow v\\) places \\(u\\) before \\(v\\).
+
+Think about completing your CSE coursework:
+
+- Learn programming fundamentals before advanced algorithms.
+- Learn database basics before building a database-heavy application.
+- Complete prerequisites before taking the next dependent course.
+
+These dependencies can be represented as a directed graph.
+
+Dependencies: A → C, B → C, C → D
+
+Valid order: A, B, C, D
+
+B, A, C, D is also valid. Independent tasks can appear in either order.
+
+Important: Topological ordering exists only if the directed graph has no directed cycle. If A depends on B, B depends on C, and C depends on A, no valid ordering exists.
+
+### 2. Kahn's algorithm — the interview-friendly method
+
+Kahn's algorithm uses indegree, the number of incoming edges to a vertex.
+
+Steps:
+
+1. Calculate the indegree of every vertex.
+2. Add every vertex with indegree zero to a queue.
+3. Remove one vertex from the queue and append it to the result.
+4. Decrease the indegree of each outgoing neighbor.
+5. Whenever a neighbor's indegree reaches zero, add it to the queue.
+6. If the result contains fewer than \\(V\\) vertices, the graph contains a directed cycle.
+
+Python implementation · O(V + E)
+
+```
+from collections import dequedef topological_sort(n, edges):    graph = [[] for _ in range(n)]    indegree = [0] * n    for u, v in edges:        graph[u].append(v)        indegree[v] += 1    queue = deque(        node for node in range(n)        if indegree[node] == 0    )    order = []    while queue:        node = queue.popleft()        order.append(node)        for neighbor in graph[node]:            indegree[neighbor] -= 1            if indegree[neighbor] == 0:                queue.append(neighbor)    if len(order) != n:        return []  # Cycle detected    return order
+```
+
+Example:
+
+```
+edges = [(0, 2), (1, 2), (2, 3)]print(topological_sort(4, edges))
+```
+
+Possible output:
+
+```
+[0, 1, 2, 3]
+```
+
+The exact ordering may differ when multiple vertices have indegree zero.
+
+Complexity
+
+- Time: \\(O(V+E)\\)
+- Space: \\(O(V+E)\\), including the graph representation.
+
+### 3. Dry run
+
+Using edges `0 → 2`, `1 → 2`, and `2 → 3`:
+
+| Step     | Queue    | Result         | Important change          |
+| -------- | -------- | -------------- | ------------------------- |
+| Initial  | `[0, 1]` | `[]`           | Indegrees: `[0, 0, 2, 1]` |
+| Remove 0 | `[1]`    | `[0]`          | Node 2 indegree becomes 1 |
+| Remove 1 | `[2]`    | `[0, 1]`       | Node 2 indegree becomes 0 |
+| Remove 2 | `[3]`    | `[0, 1, 2]`    | Node 3 indegree becomes 0 |
+| Remove 3 | `[]`     | `[0, 1, 2, 3]` | All vertices processed    |
+
+### 4. Alternative: DFS-based topological sort
+
+DFS can also produce a topological ordering. The key is to append each node after visiting its descendants, then reverse the resulting list.
+
+```
+def topo_dfs(n, graph):    state = [0] * n  # 0=unvisited, 1=active, 2=done    order = []    def dfs(node):        state[node] = 1        for neighbor in graph[node]:            if state[neighbor] == 1:                return False            if state[neighbor] == 0:                if not dfs(neighbor):                    return False        state[node] = 2        order.append(node)        return True    for node in range(n):        if state[node] == 0:            if not dfs(node):                return []    return order[::-1]
+```
+
+This function expects an adjacency list named `graph`. An empty list means either a cycle was detected or the graph has no vertices; if those cases must be distinguished, return an explicit status alongside the order.
+
+Memory trick: Kahn = indegree zero → queue. DFS = finish descendants → reverse finish order.
+
+### 5. Placement problems to practice
+
+| Problem                           | What it teaches                                    |
+| --------------------------------- | -------------------------------------------------- |
+| Course Schedule — LeetCode 207    | Detect whether prerequisites contain a cycle       |
+| Course Schedule II — LeetCode 210 | Return a valid course ordering                     |
+| Alien Dictionary — LeetCode 269   | Build a dependency graph from ordering constraints |
+| Parallel Courses — LeetCode 1136  | Level-by-level scheduling and minimum semesters    |
+
+Interview pattern: When you see “prerequisites,” “dependency order,” “build sequence,” or “can all tasks be completed?”, consider a directed graph and topological sorting.
+
+## 🤖 Part 2 — AI Engineering: Secure Tool Orchestration
+
+Your AI agent may be able to search products, check inventory, prepare orders and communicate with backend APIs. The central security question is:
+
+How do you ensure the model can request only actions that the user is actually allowed to perform?
+
+### 1. Never treat model output as authorization
+
+Imagine the model generates this tool call:
+
+```
+{    "tool": "create_order",    "arguments": {        "user_id": "another_user",        "product_id": "product-17",        "quantity": 500    }}
+```
+
+Even if the JSON is perfectly valid, the request might be unauthorized.
+
+A secure architecture follows this flow:
+
+1\. User request
+
+Authenticate identity and establish tenant context
+
+2\. LLM proposes a tool call
+
+Treat arguments as untrusted input
+
+3\. Application validates
+
+Schema, allowlist, permissions, limits and business rules
+
+4\. Trusted backend executes
+
+Uses authenticated identity and server-side authorization
+
+5\. Verify and audit
+
+Record the outcome and return only permitted data
+
+The model can propose a `user_id`, but the application should derive the acting identity from the authenticated session or verified token. It must not blindly trust an ID supplied by the model.
+
+### 2. Least privilege
+
+Least privilege means each component receives only the permissions it needs.
+
+| Component           | Appropriate permissions                                              |
+| ------------------- | -------------------------------------------------------------------- |
+| Product-search tool | Read permitted product information                                   |
+| Inventory tool      | Read current inventory                                               |
+| Order proposal tool | Prepare a draft, without committing it                               |
+| Order-creation tool | Create orders only after server-side validation                      |
+| Audit service       | Append authorized audit events                                       |
+| LLM                 | No direct database credentials or unrestricted infrastructure access |
+
+Separate read-only tools from tools that create, update or delete data. Avoid giving an agent a general-purpose database or shell tool when a narrow API would do the job.
+
+### 3. Multi-tenant isolation
+
+A multi-tenant system serves multiple users, businesses or organizations. In your marketplace, one seller must not be able to retrieve another seller's private orders simply by changing a request parameter.
+
+Consider this unsafe query:
+
+```
+SELECT * FROM orders
+WHERE user_id = :model_supplied_user_id;
+```
+
+The problem is not necessarily the SQL syntax; it is trusting the model-supplied identity.
+
+A safer conceptual approach is to derive the user and tenant context from authenticated server-side identity:
+
+```
+SELECT *
+FROM orders
+WHERE tenant_id = :authenticated_tenant_id
+  AND user_id = :authenticated_user_id;
+```
+
+This query is only one layer. Production systems should also enforce authorization in the service layer and, where suitable, database-level controls such as row-level security. Tenant membership must be verified, and elevated service permissions must be tightly constrained.
+
+Important distinction: Authentication answers “Who are you?” Authorization answers “What are you allowed to do?”
+
+### 4. Audit trails
+
+A useful audit event records enough information to reconstruct an action without exposing unnecessary sensitive data.
+
+```
+audit_event = {    "trace_id": "trace-xyz789",    "actor_id": "user-42",    "action": "create_order",    "resource_id": "order-123",    "authorization": "allowed",    "confirmation_verified": True,    "outcome": "success",    "timestamp": "2026-10-21T09:00:00Z"}
+```
+
+This is illustrative data. In production:
+
+- Use a trusted timestamp and a unique event ID.
+- Record the actual authorization decision and operation outcome.
+- Avoid logging access tokens, passwords or unnecessary personal data.
+- Restrict who can view or alter audit records.
+- Use appropriate retention and tamper-resistance controls.
+- Correlate the event with application and backend traces.
+
+An LLM's statement that “the order was created” is not an audit record. Verify the transaction against the backend.
+
+### 5. Human confirmation and transaction safety
+
+For a consequential order, the agent should present a proposal with the product, quantity, price and other relevant terms. The backend should bind confirmation to that exact proposal.
+
+If the quantity or price changes materially after approval, the application should require revalidation and, where appropriate, fresh confirmation.
+
+A secure sequence is:
+
+1. Prepare the order proposal.
+2. Show it to the user.
+3. Receive explicit confirmation.
+4. Verify the confirmation is valid for the same user and proposal.
+5. Revalidate inventory, price and permissions.
+6. Execute with idempotency protection.
+7. Verify and persist the final outcome.
+
+This prevents the model from turning a conversational statement into unrestricted authority to execute a transaction.
+
+## 🛠️ Part 3 — Mini-project: Build a Secure Tool Gateway
+
+For your Farm Marketplace agent, create a centralized gateway through which every tool call must pass.
+
+The gateway should validate four things before any state-changing action:
+
+- Is this tool permitted?
+- Is the authenticated user authorized?
+- Are the arguments valid and within business limits?
+- Has any required confirmation been verified?
+
+### Example Python implementation
+
+```
+ALLOWED_TOOLS = {    "search_products",    "check_inventory",    "create_order"}def authorize_tool(tool_name, arguments, user, backend):    if tool_name not in ALLOWED_TOOLS:        return False, "Tool not allowed"    if not backend.is_authenticated(user):        return False, "Authentication required"    if not backend.validate_schema(tool_name, arguments):        return False, "Invalid arguments"    if tool_name == "create_order":        if not backend.can_create_order(user, arguments):            return False, "Permission denied"        if not backend.has_valid_confirmation(user, arguments):            return False, "Confirmation required"    return True, "Authorized"
+```
+
+This is a teaching skeleton, not a complete security implementation. `backend` must be a trusted server-side service; its methods must independently enforce the rules, and the authorization decision must be tied to the exact operation being executed. Do not rely on the LLM to report that these checks passed.
+
+### Test cases
+
+Security test checklist
+
+0/6
+
+Unknown tool is rejected
+
+The model cannot invoke tools outside the allowlist.
+
+Cross-tenant request is blocked
+
+A user cannot access another tenant's orders.
+
+Malformed arguments are rejected
+
+Invalid quantities and missing required fields cannot reach execution.
+
+Unconfirmed order is blocked
+
+A valid schema does not replace required confirmation.
+
+Audit event is recorded
+
+The system records the actual decision and backend outcome.
+
+Duplicate creation is prevented
+
+A repeated logical request uses idempotency protection.
+
+## 🎯 Part 4 — Placement interview practice
+
+Q1. What is topological sorting, and when is it possible?
+
+Answer: It is a linear ordering of vertices in a directed graph where every prerequisite comes before its dependent vertex. A complete ordering exists if and only if the directed graph is acyclic.
+
+Q2. How does Kahn's algorithm detect a cycle?
+
+Answer: It repeatedly removes vertices with indegree zero. If fewer than \\(V\\) vertices are processed, some vertices remain blocked by a directed cycle.
+
+Q3. What is the difference between authentication and authorization?
+
+Answer: Authentication verifies identity; authorization determines which resources or actions that identity is permitted to access.
+
+Q4. How would you prevent an AI agent from accessing another tenant's data?
+
+Answer: Derive tenant identity from trusted authentication, enforce tenant-scoped authorization in backend services and database controls, restrict tool permissions, and test cross-tenant access attempts.
+
+Q5. Why is a tool allowlist insufficient by itself?
+
+Answer: A permitted tool can still be called with unauthorized IDs, excessive quantities or invalid arguments. Each call needs schema validation, identity-based authorization and business-rule enforcement.
+
+## 🧪 Part 5 — Active recall quiz
+
+1\. What does indegree represent?
+
+Number of outgoing edges
+
+Number of incoming edges
+
+Total number of connected components
+
+2\. Kahn's algorithm processes fewer than V vertices. What does that mean?
+
+The graph must be disconnected
+
+The graph contains a directed cycle
+
+The graph has no edges
+
+3\. Who should establish the identity used to authorize an order?
+
+The LLM's generated user_id
+
+The user's authenticated server-side identity
+
+The product description
+
+4\. A tool name is on the allowlist. Can the call automatically execute?
+
+Yes, always
+
+Only if the model is confident
+
+No; arguments, permissions and required confirmation must also be checked
+
+5\. What should an audit trail primarily record?
+
+Only the model's final text
+
+Verified decisions, actions and outcomes
+
+Passwords and access tokens
+
+Check answers
+
+## ✅ Day 138 — Completion checklist
+
+Today's mastery tracker
+
+## 0%
+
+I can explain indegree and topological sorting.
+
+I can implement Kahn's algorithm and detect a cycle.
+
+I can distinguish authentication from authorization.
+
+I understand least privilege and tenant isolation.
+
+I can explain safe tool execution and audit trails.
+
+I attempted the coding and interview exercises.
+
+### 🧠 Five points to remember
+
+1. Topological sort: order tasks so prerequisites come first.
+2. Kahn's algorithm: process indegree-zero vertices; an incomplete ordering signals a cycle.
+3. Authentication: establish who the user is.
+4. Authorization: enforce what the user may do.
+5. Secure agents: the model proposes; trusted backend code validates and executes.
+
+## 🔭 Tomorrow — Day 139
+
+- DSA: mixed graph problems, topological-sort applications and timed pattern recognition.
+- AI Engineering: secure RAG, prompt injection, data leakage prevention and tool-boundary testing.
+- Placement practice: a timed coding problem plus a security-focused AI system design discussion.
+
+Keep building the habit of explaining not just what your solution does, but also why it is correct, how it fails, and how you would make it safe in production.
