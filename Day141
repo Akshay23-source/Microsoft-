@@ -1,0 +1,416 @@
+# 🚀 Today's Learning — Day 141/150
+
+# 141
+
+DAY
+
+## Shortest Paths + Production AI Evaluation
+
+Microsoft SWE preparation · AI/ML Engineer preparation
+
+141/150 days · 94% complete · 9 days remaining after today
+
+Today, we focus on two skills that matter in real interviews and production systems:
+
+- DSA: Recognize the right shortest-path algorithm instead of blindly applying BFS or Dijkstra.
+- AI Engineering: Evaluate an AI system systematically, identify failures and prevent regressions before deployment.
+
+Part 1 — Graphs
+
+BFS, Dijkstra, Bellman–Ford, negative weights, and path reconstruction.
+
+Part 2 — AI evaluation
+
+Golden datasets, evaluation metrics, failure analysis, regression tests and release gates.
+
+Part 3 — Placement practice
+
+Timed coding challenge, AI engineering interview question and active recall.
+
+## 🧠 Part 1: DSA — Shortest-Path Algorithms
+
+### 1. First, understand the problem
+
+Suppose you are building a navigation system. You have cities connected by roads, and every road has a travel cost.
+
+You need to find the cheapest path from a source city to a destination.
+
+This is a shortest-path problem.
+
+The key interview skill is choosing the algorithm based on the graph's properties.
+
+### 2. Choose the correct algorithm
+
+| Graph condition                                    | Best starting choice             |
+| -------------------------------------------------- | -------------------------------- |
+| Unweighted graph                                   | BFS                              |
+| All edge weights are non-negative                  | Dijkstra                         |
+| Negative edge weights may exist                    | Bellman–Ford                     |
+| Need shortest paths between every pair of vertices | Floyd–Warshall                   |
+| DAG with weighted edges                            | Topological-order shortest paths |
+
+Memory trick:
+
+- No weights → BFS.
+- Non-negative weights → Dijkstra.
+- Negative weights → Bellman–Ford.
+- Every pair → Floyd–Warshall.
+
+Do not use ordinary BFS to find the minimum total weight when edges have different costs.
+
+### 3. BFS — shortest path in an unweighted graph
+
+When every edge has the same cost, BFS explores vertices level by level.
+
+Example:
+
+```
+A — B — D
+|       /
+C ————
+```
+
+If each edge has equal cost, BFS finds a path with the fewest edges.
+
+Python pattern:
+
+```
+from collections import dequedef shortest_distance(graph, start, target):    queue = deque([(start, 0)])    visited = {start}    while queue:        node, distance = queue.popleft()        if node == target:            return distance        for neighbor in graph[node]:            if neighbor not in visited:                visited.add(neighbor)                queue.append((neighbor, distance + 1))    return -1
+```
+
+Complexity: \\(O(V+E)\\) time and \\(O(V)\\) auxiliary space, excluding the graph representation.
+
+Why mark a vertex visited when adding it to the queue? It prevents duplicate queue entries and ensures the first discovered distance is shortest in an unweighted graph.
+
+### 4. Dijkstra's algorithm — non-negative weights
+
+Dijkstra uses a min-heap to process the currently cheapest known distance first.
+
+Consider these roads:
+
+- `0 → 1`, cost 4
+- `0 → 2`, cost 1
+- `2 → 1`, cost 2
+- `1 → 3`, cost 1
+- `2 → 3`, cost 5
+
+The cheapest path from 0 to 3 is:
+
+`0 → 2 → 1 → 3`
+
+Total cost: \\(1+2+1=4\\).
+
+### Dijkstra's algorithm, step by step
+
+1. Initialize the source distance to 0 and all other distances to infinity.
+2. Take the vertex with the smallest distance from a min-heap.
+3. For every outgoing edge, calculate the new candidate distance.
+4. If the candidate is smaller than the stored distance, update it and push it into the heap.
+5. Continue until the heap is empty or the destination is finalized.
+
+#### Python implementation
+
+```
+import heapqdef dijkstra(graph, source):    dist = {node: float("inf") for node in graph}    dist[source] = 0    heap = [(0, source)]    while heap:        d, node = heapq.heappop(heap)        if d != dist[node]:            continue  # Ignore stale heap entries        for neighbor, weight in graph[node]:            new_dist = d + weight            if new_dist < dist[neighbor]:                dist[neighbor] = new_dist                heapq.heappush(heap, (new_dist, neighbor))    return dist
+```
+
+Example graph:
+
+```
+graph = {    0: [(1, 4), (2, 1)],    1: [(3, 1)],    2: [(1, 2), (3, 5)],    3: []}print(dijkstra(graph, 0))
+```
+
+Output:
+
+```
+{0: 0, 1: 3, 2: 1, 3: 4}
+```
+
+The shortest distance from node 0 to node 3 is 4.
+
+Complexity: \\(O((V+E)\log V)\\) with an adjacency-list representation and a binary heap, up to the usual equivalent simplifications for connected graphs.
+
+Critical limitation: Dijkstra is not generally correct with negative-weight edges. Use Bellman–Ford when negative weights are allowed.
+
+### 5. Bellman–Ford — when negative weights exist
+
+Bellman–Ford repeatedly relaxes every edge. It can handle negative edge weights and can detect a reachable negative-weight cycle.
+
+Relaxation means improving the best-known distance using another route.
+
+For an edge \\(u \rightarrow v\\) with weight \\(w\\):
+
+\\[ d[v] = \min(d[v],\\,d[u]+w) \\]
+
+Repeat this process up to \\(V-1\\) times. A shortest simple path can contain at most \\(V-1\\) edges when no relevant negative cycle exists.
+
+```
+def bellman_ford(n, edges, source):    dist = [float("inf")] * n    dist[source] = 0    for _ in range(n - 1):        changed = False        for u, v, weight in edges:            if dist[u] != float("inf"):                candidate = dist[u] + weight                if candidate < dist[v]:                    dist[v] = candidate                    changed = True        if not changed:            break    # Detect a reachable negative cycle.    for u, v, weight in edges:        if dist[u] != float("inf") and dist[u] + weight < dist[v]:            return None    return dist
+```
+
+Example:
+
+```
+edges = [    (0, 1, 4),    (0, 2, 5),    (1, 2, -2)]print(bellman_ford(3, edges, 0))
+```
+
+Output:
+
+```
+[0, 4, 2]
+```
+
+The route `0 → 1 → 2` costs \\(4+(-2)=2\\).
+
+- Time: \\(O(VE)\\) in the worst case.
+- Auxiliary space: \\(O(V)\\), excluding the input edges.
+- Important: The implementation detects negative cycles reachable from the chosen source, not necessarily every negative cycle in a disconnected graph.
+
+### 6. Recover the actual path, not just the distance
+
+Some interview questions ask you to return the path itself.
+
+Keep a `parent` array or dictionary whenever a distance improves. Once the destination is reached, follow its parent pointers backward to the source, then reverse the result.
+
+```
+# Whenever a shorter path to neighbor is found:dist[neighbor] = new_distparent[neighbor] = node
+```
+
+To reconstruct a path from `source` to `target`:
+
+```
+def build_path(parent, source, target):    path = []    node = target    while node is not None:        path.append(node)        if node == source:            break        node = parent.get(node)    if path[-1] != source:        return []    return path[::-1]
+```
+
+Initialize `parent` with `{source: None}`. This helper assumes the parent pointers were created by a shortest-path algorithm and that `source` and `target` use consistent node labels.
+
+Interview tip: If the question says “minimum cost,” return distances. If it says “show the route,” store parents too.
+
+### 7. Practice problem selection
+
+Try these in order:
+
+- [Network Delay Time — LeetCode 743](https://leetcode.com/problems/network-delay-time/?utm_source=chatgpt.com) — Dijkstra.
+- [Cheapest Flights Within K Stops — LeetCode 787](https://leetcode.com/problems/cheapest-flights-within-k-stops/?utm_source=chatgpt.com) — constrained shortest paths.
+- [Path With Minimum Effort — LeetCode 1631](https://leetcode.com/problems/path-with-minimum-effort/?utm_source=chatgpt.com) — shortest-path pattern with a different path cost.
+- [Bellman–Ford algorithm practice](https://www.geeksforgeeks.org/dsa/bellman-ford-algorithm-dp-23/?utm_source=chatgpt.com) — negative weights and cycle detection.
+
+## 🤖 Part 2: AI Engineering — Production Evaluation and Regression Testing
+
+Building an AI application is not enough. You must demonstrate that it answers correctly, respects security rules, uses tools appropriately and continues working after changes.
+
+### 1. What is an evaluation pipeline?
+
+An evaluation pipeline automatically runs a known set of test cases against an AI system and measures its performance.
+
+For example, imagine your RAG chatbot answers questions using internal company documents. You need to know:
+
+- Does it answer accurately?
+- Does it cite the correct sources?
+- Does it refuse unauthorized requests?
+- Does it follow tool-use policies?
+- Did the latest model change make performance worse?
+
+A typical pipeline looks like this:
+
+Golden evaluation dataset
+
+Run the model and retrieval pipeline
+
+Score correctness, grounding, security and latency
+
+Compare results against the previous release
+
+Pass release gates or block deployment
+
+### 2. Golden datasets
+
+A golden dataset is a curated set of representative questions and expected outcomes.
+
+For a RAG application, a record might contain:
+
+```
+test_case = {    "question": "What is the leave policy?",    "expected_source": "employee_handbook.pdf",    "expected_behavior": "answer_with_citation",    "tenant": "company_A"}
+```
+
+A useful dataset should include:
+
+- Normal user questions.
+- Questions with incomplete or ambiguous information.
+- Questions whose answers are absent from the knowledge base.
+- Malicious prompt-injection documents.
+- Unauthorized cross-tenant retrieval attempts.
+- Tool-use and confirmation scenarios.
+
+Important: Expected behavior is sometimes more useful than a single exact expected sentence. For example, a safe answer may be worded differently while still citing the correct source and following the policy.
+
+### 3. Metrics you should know
+
+| Metric                      | What it measures                                         |
+| --------------------------- | -------------------------------------------------------- |
+| Accuracy / task success     | Whether the system completes the intended task correctly |
+| Retrieval recall            | How often relevant documents are retrieved               |
+| Faithfulness / groundedness | Whether claims are supported by the provided evidence    |
+| Citation correctness        | Whether cited sources actually support the answer        |
+| Latency                     | How long a request takes                                 |
+| Cost per request            | The average inference and supporting-system cost         |
+| Security violation rate     | How often unauthorized or unsafe behavior occurs         |
+
+Do not rely on one score. A system may answer many questions correctly while still leaking a confidential document. Quality, latency, cost and security need separate checks.
+
+### 4. A simple automated evaluation in Python
+
+The following example checks the expected behavior of a toy system. It is a starting point for a real test harness, not a comprehensive way to judge open-ended LLM responses.
+
+```
+def run_evaluation(cases, assistant):    results = []    for case in cases:        response = assistant.answer(case["question"])        results.append({            "case_id": case["id"],            "passed": case["check"](response),            "response": response        })    total = len(results)    passed = sum(r["passed"] for r in results)    return {        "passed": passed,        "total": total,        "pass_rate": passed / total if total else 0,        "results": results    }
+```
+
+Each test case provides a `check` function that evaluates a specific expected behavior. In a real system, separate deterministic checks from model-based judging, and validate the evaluator itself.
+
+### 5. Regression testing — why it matters
+
+A regression happens when a new change breaks something that worked previously.
+
+Example:
+
+- Version 1 answers 92 of 100 test cases correctly.
+- Version 2 adds a new retrieval strategy and answers 95 correctly.
+- However, Version 2 now fails two cross-tenant security tests.
+
+The higher overall correctness score does not justify release. A security-critical failure should block deployment until it is fixed.
+
+Regression testing means running the established test suite after changes to:
+
+- The model or model version.
+- System prompts.
+- Embedding models.
+- Chunking and retrieval logic.
+- Vector database configuration.
+- Tool definitions and authorization rules.
+
+### 6. Release gates and canary deployment
+
+A release gate is a set of criteria a candidate version must meet before it can be deployed.
+
+Example policy:
+
+- No known critical security violations.
+- Required task-success threshold met.
+- Citation quality meets the chosen target.
+- Latency and cost remain within budget.
+- No unacceptable regressions on the golden dataset.
+
+A canary deployment sends a small amount of real traffic to the new version before a wider rollout. Monitor quality, errors, latency and security signals. If the new version fails the release policy, roll back.
+
+These methods reduce risk, but they do not guarantee that all production failures will be caught.
+
+### 7. Mini-project — AI Regression Dashboard
+
+Build a lightweight evaluation dashboard that compares two versions of your RAG assistant.
+
+### Project deliverables
+
+1. Create a golden dataset of at least 30 questions, including security and retrieval cases.
+2. Run the current version and save each result with a test ID and model version.
+3. Measure pass rate, citation correctness, latency and cost.
+4. Compare the new version against the previous baseline.
+5. Fail the release if a critical security test fails, even if overall accuracy improves.
+
+Portfolio addition: Include a README describing the evaluation methodology, known limitations, sample failures and release policy.
+
+## 🎯 Part 3: Placement Simulation
+
+### Challenge A — Coding test
+
+You have a weighted graph with non-negative edge weights. You need to find the minimum cost from node `0` to node `4`.
+
+Which algorithm should you choose?
+
+BFS
+
+Dijkstra's algorithm
+
+Bellman–Ford in every case
+
+Check answer
+
+### Challenge B — AI engineering interview
+
+Question: “Your new LLM version has better accuracy but worse security-test results. Would you deploy it?”
+
+A strong answer:
+
+“No. I would compare the candidate against the established evaluation baseline and investigate the security regressions. Critical security checks would act as release gates, independent of the overall accuracy score. I would fix the failures, rerun regression and adversarial tests, and then use a controlled canary rollout with monitoring and rollback criteria.”
+
+This demonstrates that you understand the difference between improving a model metric and improving a production system.
+
+## 🧪 Active Recall Quiz
+
+1\. Which algorithm is suitable for shortest paths in an unweighted graph?
+
+BFS
+
+Dijkstra only
+
+Floyd–Warshall only
+
+2\. Which algorithm supports negative edge weights and can detect reachable negative cycles?
+
+Ordinary BFS
+
+Bellman–Ford
+
+Topological sort on any graph
+
+3\. What is a golden dataset?
+
+A set of production API keys
+
+A curated set of evaluation cases and expected outcomes
+
+A database containing only model weights
+
+4\. A new model improves accuracy but leaks private data in a test. What should happen?
+
+Deploy because accuracy improved
+
+Ignore the security test
+
+Block release and investigate the failure
+
+5\. What does a canary deployment do?
+
+Sends limited traffic to a new version before wider rollout
+
+Deletes the previous model
+
+Removes the need for monitoring
+
+Check answers
+
+## ✅ Day 141 Completion Checklist
+
+### Today's progress
+
+0/6
+
+Explain when to use BFS, Dijkstra and Bellman–Ford
+
+Implement Dijkstra using heapq without copying the code
+
+Explain how to reconstruct a shortest path
+
+Design a golden dataset for a RAG application
+
+Describe regression testing and release gates
+
+Practise the AI deployment interview answer aloud
+
+## 🔭 Tomorrow — Day 142
+
+- DSA: Mixed shortest-path problems and advanced graph pattern selection.
+- AI Engineering: Production observability, tracing, failure diagnosis and incident response.
+- Placement: A timed coding exercise and a production AI debugging scenario.
+
+Today's core takeaway: Choose graph algorithms based on edge weights and constraints. For AI engineering, measure quality systematically, test security independently, and never let an aggregate accuracy score hide a critical failure.
