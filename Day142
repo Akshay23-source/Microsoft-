@@ -1,0 +1,381 @@
+# 🚀 Today's Learning — Day 142/150
+
+# 142
+
+DAY
+
+## Advanced Graphs + AI Observability
+
+Microsoft SWE · AI/ML Engineer · Placement preparation
+
+142/150 days · 94.7% complete · 8 days remaining after today
+
+Today's goal is to move beyond solving algorithms and building AI applications: learn how to choose advanced graph techniques under interview pressure and diagnose failures in a production AI system.
+
+Part 1 — DSA: Mixed graph problems
+
+Shortest-path pattern selection, constrained paths, and recognizing when ordinary Dijkstra is insufficient.
+
+Part 2 — AI Engineering: Observability
+
+Tracing, logs, metrics, failure diagnosis, incident response and monitoring RAG/agent systems.
+
+Part 3 — Placement simulation
+
+A timed graph challenge, a production debugging scenario and an interview-ready explanation.
+
+## 🧠 Part 1: DSA — Advanced Shortest-Path Patterns
+
+### 1. Revision: choose the algorithm first
+
+Before coding, ask three questions:
+
+1. Are the edges weighted?
+2. Can weights be negative?
+3. Are there extra constraints, such as a maximum number of stops?
+
+| Problem structure                         | Technique                                     |
+| ----------------------------------------- | --------------------------------------------- |
+| Unweighted graph                          | BFS                                           |
+| Non-negative weights                      | Dijkstra                                      |
+| Negative weights may exist                | Bellman–Ford                                  |
+| All-pairs shortest paths                  | Floyd–Warshall                                |
+| DAG with weighted edges                   | Topological-order relaxation                  |
+| Shortest path with a limit on edges/stops | State-aware BFS, DP or modified shortest path |
+
+Interview lesson: A familiar algorithm may become incorrect when the problem adds a constraint.
+
+### 2. Problem: Cheapest Flights Within K Stops
+
+This is a classic interview problem: Cheapest Flights Within K Stops.
+
+You are given flights with prices. Find the cheapest route from a source to a destination using at most `k` stops.
+
+Why is ordinary Dijkstra not enough in its simplest form?
+
+Because the problem has two dimensions:
+
+- Total price.
+- Number of flights used.
+
+A route that is cheaper so far may use too many flights to reach the destination within the allowed limit. We must track the number of edges/flights as part of the state.
+
+### 3. Python solution — bounded Bellman–Ford
+
+For a flight route with at most `k` intermediate stops, the route may contain at most `k + 1` edges.
+
+We relax the edges once per allowed flight, using a copy of the previous distances so that each round adds at most one edge.
+
+```
+def findCheapestPrice(n, flights, src, dst, k):    INF = float("inf")    dist = [INF] * n    dist[src] = 0    # At most k stops means at most k + 1 flights.    for _ in range(k + 1):        next_dist = dist.copy()        for u, v, price in flights:            if dist[u] != INF:                next_dist[v] = min(                    next_dist[v],                    dist[u] + price                )        dist = next_dist    return -1 if dist[dst] == INF else dist[dst]
+```
+
+Example:
+
+```
+n = 4flights = [    [0, 1, 100],    [1, 2, 100],    [0, 2, 500],    [2, 3, 100]]print(findCheapestPrice(n, flights, 0, 2, 1))
+```
+
+Output:
+
+```
+200
+```
+
+The cheapest permitted route from node 0 to node 2 is `0 → 1 → 2`, costing 200. The direct flight costs 500.
+
+Complexity
+
+- Time: \\(O((K+1)E)\\)
+- Auxiliary space: \\(O(V)\\)
+
+Here, \\(K\\) is the maximum number of stops, \\(E\\) is the number of flights and \\(V\\) is the number of vertices.
+
+### 4. Line-by-line reasoning
+
+- `dist[src] = 0`: the source costs nothing to reach.
+- `next_dist = dist.copy()`: preserves routes that use fewer flights.
+- The edge loop attempts to improve each destination using a route with one additional flight.
+- Reading from `dist` and writing to `next_dist` prevents one iteration from accidentally chaining many flights.
+- Repeating the loop `k + 1` times considers paths with up to the permitted number of edges.
+- If the destination remains unreachable, return `-1`.
+
+Common exam/interview trap: If you update `dist` in place, one iteration might use several edges, depending on their order. The copy ensures each round represents at most one additional edge.
+
+### 5. Advanced pattern: shortest path with a state
+
+Sometimes the node alone does not tell you enough to decide which route is best.
+
+Suppose you can reach node 5 with two different states:
+
+- State A: cost 20, with 1 flight used.
+- State B: cost 35, with 0 flights used.
+
+If you have a strict flight limit, State B might be more useful because it leaves more flights available.
+
+The correct state can be represented as:
+
+`(node, flights_used)`
+
+This pattern appears in:
+
+- Cheapest Flights Within K Stops.
+- Shortest paths with a limited number of special moves.
+- Grid paths where you may break one wall.
+- Paths with a limited number of coupons or discounts.
+
+Memory trick: If the question adds a resource limit, ask whether that resource must become part of your state.
+
+### 6. More graph problems to practise
+
+[743. Network Delay Time - HackMD](https://images.openai.com/static-rsc-4/EwVkRDiqBa0XBkHopdGXk_vHG7v0tGaAQ86tknsAvfAWJwzHPp6wds2vGTzrqUF9FeCjcNqCfmv7L1CfTrTUKa5_rcY_Bwsl5e0Qcw4t1Jtbw6U9HbELrqkRF7e2LS1z7VPSiwgcEmzZBsExu-loYM9aepXm70WqHRuJ2II0RBg?purpose=inline)
+
+Network Delay Time — LeetCode 743
+
+Pattern: Dijkstra
+
+Find how long it takes for a signal to reach every node. The answer is the maximum shortest-path distance, or `-1` if some node is unreachable.
+
+[leetcode/solution/1600-1699/1631.Path With Minimum Effort/README_EN.md at main · doocs/leetcode · GitHub](https://images.openai.com/static-rsc-4/H1b0H1byqdqOaCX873BjbNv2tAxukWQU2RRn3bisXW2e_9p472Xb57ugNtYHa8aMVZQekgpL4_iomeQxMTCuhL-3a573gkZrJmAI2bsPMYZVdAA9Qkv4RfulrUq8FA4zhPR8jh7cAV2MGvCtPPj1VadvZNtWj77ZmghvxmsAOtk?purpose=inline)
+
+Path With Minimum Effort — LeetCode 1631
+
+Pattern: Modified Dijkstra or binary search + BFS
+
+Minimize the largest absolute height difference along the path, rather than minimizing the sum of edge weights.
+
+[Cheapest Flights Within K Stops - LeetCode](https://images.openai.com/static-rsc-4/GDTobdvA2MuBqWPThbcIhy-G623XQZ4EgVvrqpJ_a0LsZhYbBqADT74-OroEeD1xaoUonORprMy5ZSODiTKCdMd46AUv9jlF_myGfTJWmC3lln0sv8wwp7VDR7ru1GjcEAGKfJ4KEMeISJpgrNpjexvmQ5iAfNMIVbEHgLvq7MM?purpose=inline)
+
+Cheapest Flights Within K Stops — LeetCode 787
+
+Pattern: Bounded Bellman–Ford or state-aware shortest path
+
+Find the cheapest route while respecting the maximum number of stops.
+
+### 7. Timed DSA drill
+
+Give yourself 10 minutes to answer these before checking the solutions.
+
+Question 1
+
+Which algorithm is suitable for a graph with negative edge weights when you need single-source shortest paths?
+
+BFS
+
+Bellman–Ford
+
+Ordinary Dijkstra
+
+Question 2
+
+What extra information matters in the Cheapest Flights Within K Stops problem?
+
+Only the current node
+
+The node and the number of flights used
+
+Only the number of vertices in the graph
+
+Question 3
+
+Why use a copy of the distance array in bounded Bellman–Ford?
+
+To sort the graph
+
+To ensure each round adds at most one edge to a route
+
+To remove all negative weights
+
+Check answers
+
+
+
+## 🤖 Part 2: AI Engineering — Production Observability
+
+### 1. What is observability?
+
+Observability is the ability to understand what is happening inside a system by examining the information it produces.
+
+When an AI chatbot gives a wrong answer, you need to determine whether the problem came from:
+
+- Retrieval returning irrelevant documents.
+- The model misinterpreting the context.
+- A tool returning an error.
+- A permission check failing.
+- A timeout or rate limit.
+- A prompt or model change.
+
+Without observability, you may know the answer was wrong but not why.
+
+### 2. The three pillars
+
+1\. Logs — What happened?
+
+Individual events, such as retrieval failures, tool errors and authorization denials.
+
+Example: `retrieval_failed`, request ID and error category.
+
+2\. Metrics — How often or how much?
+
+Numeric measurements over time.
+
+Example: error rate, p95 latency, token usage and retrieval success rate.
+
+3\. Traces — Where did the request go?
+
+A trace connects the stages of one request across different services.
+
+Example: authentication → retrieval → LLM → tool execution → response.
+
+Interview memory trick: Logs tell you what happened, metrics tell you how often, and traces tell you where time or failures occurred.
+
+### 3. Trace a RAG request
+
+Imagine one user asks a question and the response takes 8 seconds.
+
+A trace might show:
+
+| Stage             | Duration |
+| ----------------- | -------- |
+| Authentication    | 50 ms    |
+| Query embedding   | 100 ms   |
+| Vector retrieval  | 250 ms   |
+| LLM generation    | 7,200 ms |
+| Output validation | 100 ms   |
+| Other overhead    | 300 ms   |
+
+The main bottleneck is model generation.
+
+What should you investigate?
+
+- Model time-to-first-token and generation time.
+- Output length and token limits.
+- Model choice and service load.
+- Streaming, caching or a smaller model if quality remains acceptable.
+
+Do not optimize vector retrieval first when the trace shows that model generation dominates latency.
+
+### 4. Key production metrics
+
+| Metric            | Meaning                                                |
+| ----------------- | ------------------------------------------------------ |
+| p50 latency       | Median request duration                                |
+| p95 latency       | 95% of requests finish at or below this duration       |
+| Error rate        | Fraction of requests that fail                         |
+| Retrieval quality | Whether relevant evidence is found                     |
+| Task success      | Whether the requested task was completed correctly     |
+| Token usage       | Input and output consumption                           |
+| Cost per request  | Average serving cost for a request                     |
+| Safety violations | Unsafe actions, policy failures or data leaks detected |
+
+Averages alone can hide slow requests. p95 latency is useful because it highlights the slower end of the request distribution.
+
+### 5. Trace IDs and structured logs
+
+A trace ID connects events belonging to the same request.
+
+```
+def handle_request(request, logger):    trace_id = create_trace_id()    logger.info({        "event": "request_started",        "trace_id": trace_id    })    try:        result = run_pipeline(request, trace_id)        logger.info({            "event": "request_completed",            "trace_id": trace_id,            "status": "success"        })        return result    except Exception as exc:        logger.error({            "event": "request_failed",            "trace_id": trace_id,            "error_type": type(exc).__name__        })        raise
+```
+
+This is a simplified logging example; `create_trace_id`, `run_pipeline` and the structured logger must be implemented for your application.
+
+Security rule: Never log API keys, access tokens, full confidential prompts or private documents by default. Use controlled redaction, restricted log access and appropriate retention policies.
+
+### 6. Incident response — when production breaks
+
+Suppose users report that the AI assistant suddenly produces irrelevant answers.
+
+Use this sequence:
+
+1. Detect: An alert or user report indicates a rise in bad answers or errors.
+2. Scope: Identify affected versions, users, requests and time window.
+3. Trace: Inspect request traces, retrieval results and model/tool errors.
+4. Mitigate: Roll back a risky change, disable a failing feature or switch to a safe fallback.
+5. Fix: Address the root cause, not just the symptom.
+6. Verify: Replay failed cases, run regression tests and monitor recovery.
+
+### 7. Mini-project: AI Observability Dashboard
+
+Build a small dashboard for a RAG or agent application.
+
+Track at least:
+
+- Request count and error rate.
+- p50 and p95 latency.
+- Retrieval failures.
+- Model and tool-call failures.
+- Token consumption and estimated cost.
+- Security denials and blocked actions.
+
+For each failed request, retain a trace ID and enough sanitized metadata to diagnose the failure. Add an alert for a sustained error-rate increase and a release marker whenever a new model or prompt version is deployed.
+
+Portfolio advantage: This demonstrates that you understand the lifecycle of an AI system—not just how to call an LLM API.
+
+## 🎯 Part 3: Placement Simulation
+
+### Challenge A — Debug the algorithm choice
+
+Scenario: Your team uses Dijkstra to calculate the cheapest routes. A new requirement introduces negative edge weights.
+
+The interviewer asks: “Can we keep the same algorithm?”
+
+A strong answer:
+
+“Ordinary Dijkstra is not generally correct when negative-weight edges exist because a vertex considered finalized may later receive a cheaper route. I would consider Bellman–Ford, which supports negative edges and can detect reachable negative cycles. If the graph is a DAG, topological-order relaxation is another efficient option.”
+
+### Challenge B — Production AI debugging
+
+Scenario: Your RAG chatbot's p95 latency increases from 2 seconds to 8 seconds after a deployment. What do you do?
+
+Use this interview-ready structure:
+
+1. Check dashboards to confirm the latency increase and determine its scope.
+2. Compare traces before and after deployment.
+3. Identify whether retrieval, model generation, tool execution or another stage is responsible.
+4. Check recent changes to the model, prompt, retrieval configuration and output length.
+5. Mitigate with rollback or a safe fallback if needed.
+6. Verify the fix with regression tests and monitor the system.
+
+Follow-up: What if latency improves but answer quality drops?
+
+Do not optimize latency in isolation. Evaluate quality, security, cost and latency together, and block changes that violate critical release requirements.
+
+### Challenge C — Quick interview flashcards
+
+Flashcard 1 of 5
+
+Active recall
+
+## Why is ordinary BFS unsuitable for different edge weights?
+
+Reveal answer
+
+PreviousNext
+
+## ✅ Day 142 Completion Checklist
+
+### Today's progress
+
+0/6
+
+Choose the correct algorithm for weighted and constrained paths
+
+Implement bounded Bellman–Ford and explain the distance copy
+
+Explain logs, metrics and traces
+
+Diagnose a latency issue using a request trace
+
+Design an AI observability dashboard
+
+Practise both placement scenarios aloud
+
+## 🔭 Tomorrow — Day 143/150
+
+- DSA: Advanced graph patterns and mixed interview problems.
+- AI Engineering: Reliability engineering, timeouts, retries, circuit breakers and graceful degradation.
+- Placement: Timed coding and a production failure analysis.
+- Goal: Explain not only how your solution works, but how you would keep a real system reliable under failure.
+
+Today's final takeaway: Choose shortest-path algorithms according to the graph's weights and constraints. In production AI, use logs, metrics and traces to identify the cause of failures—and measure quality, safety, latency and cost together.
