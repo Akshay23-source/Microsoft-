@@ -1,0 +1,309 @@
+# 🚀 Today's Learning — Day 144/150
+
+# 144
+
+DAY
+
+## Graph Interview Mastery + AI Agent Orchestration
+
+Microsoft SWE · AI/ML Engineer · Final placement sprint
+
+144/150 days · 96% complete · 6 days remaining after today
+
+Today, we'll connect graph problem-solving to real-world AI systems. You'll practise recognizing graph patterns quickly, then learn how to orchestrate AI agents without losing control of their state, permissions or actions.
+
+Part 1 — DSA: Mixed graph interview practice
+
+Pattern selection, graph traversal, shortest paths and a timed coding challenge.
+
+Part 2 — AI Engineering: Agent orchestration
+
+State machines, workflow graphs, tool execution, checkpoints, retries and human approval.
+
+Part 3 — Placement simulation
+
+Coding drill, AI architecture question and interview-ready explanations.
+
+## 🧠 Part 1: DSA — Mixed Graph Pattern Recognition
+
+### 1. The first 60 seconds of a graph problem
+
+Before writing code, identify these four things:
+
+1. Representation: Is the input a grid, adjacency list, edge list or matrix?
+2. Goal: Do you need reachability, a valid ordering, a shortest path or a minimum cost?
+3. Constraints: Are edges weighted? Can weights be negative? Are there cycles?
+4. State: Does the solution depend on additional information, such as stops used, keys collected or resources remaining?
+
+Use the answers to choose your algorithm.
+
+| Interview clue                                 | Likely pattern                                  |
+| ---------------------------------------------- | ----------------------------------------------- |
+| “Can I reach the destination?”                 | DFS or BFS                                      |
+| “Fewest moves” on an unweighted graph          | BFS                                             |
+| “Minimum total cost” with non-negative weights | Dijkstra                                        |
+| “All prerequisites must be satisfied”          | Topological sort                                |
+| “Groups of connected nodes”                    | Connected components                            |
+| “Only 0/1 edge weights”                        | 0–1 BFS                                         |
+| “At most K stops”                              | State-aware shortest path or bounded relaxation |
+| “Detect a dependency cycle”                    | Kahn's algorithm or directed DFS                |
+
+### 2. Problem A — Number of Connected Components
+
+Given an undirected graph with `n` vertices and a list of edges, count how many disconnected groups exist.
+
+Example:
+
+```
+n = 5edges = [(0, 1), (1, 2), (3, 4)]
+```
+
+The components are `{0, 1, 2}` and `{3, 4}`.
+
+Answer: `2`.
+
+#### Python solution
+
+```
+def count_components(n, edges):    graph = [[] for _ in range(n)]    for u, v in edges:        graph[u].append(v)        graph[v].append(u)    visited = [False] * n    components = 0    for node in range(n):        if not visited[node]:            components += 1            stack = [node]            visited[node] = True            while stack:                current = stack.pop()                for neighbor in graph[current]:                    if not visited[neighbor]:                        visited[neighbor] = True                        stack.append(neighbor)    return components
+```
+
+Why does this work?
+
+Every time we discover an unvisited vertex, we have found a new component. The DFS stack explores every vertex reachable from it before the outer loop starts another component.
+
+Complexity: \\(O(V+E)\\) time and \\(O(V+E)\\) space, including the adjacency list.
+
+Interview trap: An isolated vertex is also a connected component. Don't count only components that contain edges.
+
+### 3. Problem B — Shortest path in a binary grid
+
+Suppose a grid contains open cells and blocked cells. You can move to neighboring open cells, and every move costs one. Find the shortest distance between two cells.
+
+The correct starting point is BFS, because each move has equal cost.
+
+The pattern is:
+
+1. Check whether the start and destination are valid.
+2. Initialize the queue with the start.
+3. Explore all legal neighboring cells.
+4. Mark a cell visited when enqueuing it.
+5. Return the distance when the destination is reached.
+6. Return `-1` if no route exists.
+
+If diagonal movement is allowed, include the four diagonal directions too. If each movement has a different cost, reconsider BFS and select a weighted shortest-path algorithm.
+
+### 4. Problem C — Course Schedule versus shortest path
+
+These two questions may both provide directed graphs, but their goals are different.
+
+- Course Schedule: Can every task be completed? Use cycle detection or topological sorting.
+- Network Delay Time: How long until all nodes receive the signal? Use Dijkstra for non-negative weights.
+- Connected Components: How many independent groups exist? Use DFS or BFS.
+- Cheapest Flights Within K Stops: Minimize cost under a resource constraint; ordinary Dijkstra without tracking the constraint is insufficient.
+
+Core lesson: The fact that two problems both use graphs doesn't mean they use the same algorithm. Choose based on the required result and the constraints.
+
+## 🤖 Part 2: AI Engineering — Agent Orchestration
+
+### 1. What is an AI agent workflow?
+
+An AI agent is a system that uses a model to decide or propose actions, often involving tools, intermediate steps and feedback.
+
+A simple AI assistant might answer a question in one model call. An agent workflow may need to:
+
+- Understand the user's request.
+- Retrieve relevant information.
+- Decide which tool to use.
+- Validate the proposed action.
+- Ask for approval when necessary.
+- Execute the action.
+- Check the result and respond.
+
+The challenge is controlling this sequence so the agent does not repeat actions, lose context or execute something unauthorized.
+
+### 2. Model the workflow as a state machine
+
+A state machine makes the allowed stages explicit.
+
+RECEIVED
+
+VALIDATE REQUEST
+
+PLAN AND SELECT TOOL
+
+AUTHORIZE ACTION
+
+Approval required
+
+No approval needed
+
+WAITING
+
+Human approval
+
+EXECUTE
+
+Allowed action
+
+VERIFY RESULT AND RECORD OUTCOME
+
+COMPLETED OR FAILED SAFELY
+
+A production implementation should define allowed transitions explicitly. For example, an unapproved action must not transition directly from `WAITING` to `EXECUTE`.
+
+### 3. State versus conversation history
+
+These are related but different concepts.
+
+- Conversation history: Messages exchanged between the user and assistant.
+- Workflow state: The current stage of the task and the information needed to continue it.
+- Checkpoint: A durable saved state that allows a workflow to resume after a crash or interruption.
+
+Example of a workflow state:
+
+```
+state = {    "task_id": "task-104",    "status": "awaiting_approval",    "tool": "create_order",    "approval_required": True,    "attempts": 0,    "result": None}
+```
+
+This is illustrative data. A real workflow should also store the exact action proposal, an authenticated actor, a version or expiry for approval, and an idempotency key where appropriate.
+
+Why checkpoints matter: If a workflow crashes after retrieving documents but before executing an action, it can resume from a known stage rather than restarting blindly.
+
+### 4. Tool calls must be validated
+
+The model can propose a tool call, but trusted application code should decide whether the call is allowed.
+
+```
+ALLOWED_TOOLS = {    "search_documents",    "get_order_status",    "create_order"}def validate_tool_call(name, args, user):    if name not in ALLOWED_TOOLS:        raise ValueError("Unknown tool")    validate_schema(name, args)    authorize(user, name, args)    if name == "create_order":        require_approval(args)    return True
+```
+
+The helper functions represent backend controls that must be implemented securely.
+
+For consequential actions, approval must be bound to the exact proposed action. If the recipient, amount or other important detail changes after approval, the system should require a new approval.
+
+### 5. Retries, loops and safe termination
+
+Agent loops can be expensive and dangerous if the model repeatedly calls a tool or keeps trying to solve an impossible task.
+
+Useful controls include:
+
+- A maximum number of tool calls or workflow steps.
+- A total time or token budget.
+- Per-tool timeouts.
+- Bounded retries for transient errors.
+- Idempotency for side effects.
+- A clear terminal state for success, failure or cancellation.
+- Human escalation when the system cannot safely continue.
+
+For example, an agent attempting to book a ride should not repeatedly submit booking requests after a timeout. It should check whether the first request succeeded before trying again.
+
+### 6. Workflow orchestration design
+
+For a reliable agent workflow, think in terms of five layers:
+
+| Layer                    | Responsibility                                     |
+| ------------------------ | -------------------------------------------------- |
+| Planner                  | Proposes the next step                             |
+| Policy and authorization | Decides which actions are allowed                  |
+| Executor                 | Calls approved tools                               |
+| State store              | Persists progress and checkpoints                  |
+| Evaluator and observer   | Verifies results, logs events and detects failures |
+
+This separation makes the system easier to test. You can change the model or planning strategy without removing the backend's authorization controls.
+
+### 7. Mini-project — Safe Agent Workflow
+
+Build a small Python agent that searches a document and can propose an order creation action.
+
+### Required features
+
+1. Represent each workflow stage using an explicit state.
+2. Validate tool names and arguments before execution.
+3. Require approval for order creation.
+4. Persist a checkpoint before a long-running or consequential action.
+5. Use idempotency to prevent duplicate orders after retries.
+6. Record the final outcome and support safe failure or cancellation.
+
+Test cases: Unknown tool, malformed arguments, denied permission, rejected approval, timeout after a possible successful action, duplicate retry and successful completion.
+
+Portfolio value: This demonstrates agent orchestration, backend security, workflow state management and reliability engineering in one project.
+
+## 🧪 Part 3: Placement Interview Drill
+
+### Coding challenge — 12 minutes
+
+Given an undirected graph, return the number of connected components.
+
+```
+n = 6edges = [(0, 1), (1, 2), (3, 4)]
+```
+
+Expected result: `3` because the components are `{0, 1, 2}`, `{3, 4}` and `{5}`.
+
+Before coding, explain:
+
+1. Why is node 5 a component even though it has no edges?
+2. Why must you track visited nodes?
+3. What is the time complexity using an adjacency list?
+
+### AI system-design question
+
+“How would you build an AI agent that can search documents and create orders, while preventing unauthorized or duplicate actions?”
+
+A strong answer should mention:
+
+- Explicit workflow states and durable checkpoints.
+- Tool schemas and server-side authorization.
+- Human approval bound to the exact order details.
+- Idempotency keys and safe handling of timeouts.
+- Tool-call limits, timeouts and bounded retries.
+- Audit logging and verification of the actual result.
+
+Interview-ready answer:
+
+“I would separate the model's planning from trusted tool execution. The model proposes an action, but the backend validates its schema, authorization and business rules. Order creation requires approval bound to the exact proposal and uses idempotency to prevent duplicates. I would persist workflow state, apply bounded retries and timeouts, and verify the outcome before reporting success.”
+
+## 🧠 Active Recall Quiz
+
+Test yourself on today's graph algorithms and AI orchestration concepts.
+
+An undirected graph has 6 vertices and edges (0,1), (1,2), and (3,4). How many connected components does it contain?
+
+1 of 10
+
+A6
+
+B4
+
+C3
+
+D2
+
+Next
+
+## ✅ Day 144 Completion Checklist
+
+### Today's progress
+
+0/6
+
+Solve connected components without looking at the code
+
+Explain BFS versus Dijkstra and 0–1 BFS
+
+Describe state machines and durable checkpoints
+
+Explain backend authorization and approval-bound tool execution
+
+Design a retry-safe workflow using idempotency
+
+Practise the agent architecture answer aloud
+
+## 🔭 Tomorrow — Day 145/150
+
+- DSA: Mixed timed problems, complexity analysis and interview pattern recognition.
+- AI Engineering: AI project architecture, trade-offs, evaluation and production readiness.
+- Placement: Resume-based project defense and technical follow-up questions.
+
+Today's takeaway: A good graph solution begins with the correct state and algorithm. A reliable AI agent separates model decisions from trusted execution, preserves workflow state, and verifies consequential actions before claiming success.
