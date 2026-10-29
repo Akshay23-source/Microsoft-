@@ -1,0 +1,221 @@
+# 📘 Today’s Learning — Day 146/150
+
+# Final Sprint: Build, Test, Explain
+
+29 October 2026 · Placement-focused learning
+
+# 146/150
+
+4 days after today
+
+Today’s three targets:
+
+- DSA: Move from brute force to an optimized solution.
+- AI engineering: Test and release an AI feature reliably.
+- Placements: Explain your project architecture and design decisions clearly.
+
+## Part 1 — DSA: From brute force to optimization
+
+### Today's concept: Prefix sums + hash maps
+
+Use this pattern when a problem asks you to count or find contiguous subarrays whose sum equals a target.
+
+Problem: Given `nums = [1, 2, 3]` and `k = 3`, count the contiguous subarrays whose sum is `3`.
+
+The valid subarrays are `[1, 2]` and `[3]`, so the answer is `2`.
+
+### Step 1: Understand the brute-force approach
+
+Try every possible subarray and calculate its sum.
+
+- There are \\(O(n^2)\\) possible subarrays.
+- If you recalculate each sum from scratch, the total time can reach \\(O(n^3)\\).
+
+### Step 2: Optimize using prefix sums
+
+Let `prefix` be the sum of elements seen so far. If a previous prefix sum equals `prefix - k`, the elements between those two prefix positions sum to `k`.
+
+```
+def subarray_sum(nums, k):    prefix = 0    count = 0    seen = {0: 1}    for num in nums:        prefix += num        count += seen.get(prefix - k, 0)        seen[prefix] = seen.get(prefix, 0) + 1    return countprint(subarray_sum([1, 2, 3], 3))  # 2
+```
+
+### Step 3: Dry run
+
+| Current number | Prefix sum | Needed prefix (`prefix - k`) | Count so far |
+| -------------- | ---------- | ---------------------------- | ------------ |
+| 1              | 1          | -2                           | 0            |
+| 2              | 3          | 0                            | 1            |
+| 3              | 6          | 3                            | 2            |
+
+We initialize `seen = {0: 1}` because a prefix sum of zero represents a valid subarray starting at index zero.
+
+Complexity: \\(O(n)\\) expected time and \\(O(n)\\) extra space.
+
+Important interview trap: This prefix-sum method works with negative numbers too. A standard sliding-window approach based on expanding and shrinking according to the sum generally cannot handle arbitrary negative values correctly.
+
+### Your DSA practice challenge
+
+Try these three variations:
+
+1. `nums = [1, 1, 1]`, `k = 2` → count the valid subarrays.
+2. `nums = [1, -1, 0]`, `k = 0` → count the valid subarrays.
+3. Explain why `seen[prefix]` must be incremented rather than simply assigned `1`.
+
+Check my answers
+
+## Part 2 — AI Engineering: Test and deploy an AI feature
+
+A successful AI response in your development environment does not prove the feature is ready for users. Production readiness requires repeatable testing, controlled releases and a way to recover when things go wrong.
+
+### 1. The AI release pipeline
+
+### 1
+
+Prepare a fixed evaluation dataset
+
+Include normal, difficult and adversarial inputs.
+
+### 2
+
+Run automated tests
+
+Check correctness, grounding, permissions and output formats.
+
+### 3
+
+Compare against the current version
+
+Track quality, latency, errors and cost.
+
+### 4
+
+Deploy gradually
+
+Use staging, then a limited rollout when possible.
+
+### 5
+
+Monitor and recover
+
+Watch metrics, investigate failures and roll back when needed.
+
+### 2. Know what to measure
+
+| Metric                            | What it tells you                                              |
+| --------------------------------- | -------------------------------------------------------------- |
+| Task success / correctness        | Whether the AI solves the intended problem                     |
+| Groundedness                      | Whether factual claims are supported by the available evidence |
+| p95 latency                       | How long 95% of measured requests take or less                 |
+| Error rate                        | How often requests fail                                        |
+| Cost per successful task          | The cost of producing a usable result                          |
+| Safety and authorization failures | Whether the system exposes data or performs prohibited actions |
+
+A lower response time is not automatically an improvement if answer quality falls. Evaluate quality and operational performance together.
+
+### 3. Practical Python exercise — Regression checks
+
+Imagine you have an AI assistant that answers questions using approved documents. Create a simple release gate that rejects a release if its evaluation score falls below your threshold.
+
+```
+def release_gate(quality_score, error_rate, min_quality=0.90,                 max_error_rate=0.02):    if quality_score < min_quality:        return "BLOCK: quality below threshold"    if error_rate > max_error_rate:        return "BLOCK: error rate too high"    return "PASS: eligible for release"print(release_gate(0.94, 0.01))print(release_gate(0.86, 0.01))print(release_gate(0.95, 0.04))
+```
+
+Expected output:
+
+```
+PASS: eligible for release
+BLOCK: quality below threshold
+BLOCK: error rate too high
+```
+
+This is a simplified example. A real release gate needs a clearly defined evaluation dataset, trustworthy metric calculation, representative test coverage and appropriate thresholds. A score of 90% does not automatically establish that a model is safe.
+
+### 4. Your mini-project task
+
+Build an AI Feature Release Checker that evaluates these conditions:
+
+- Minimum quality score is met.
+- Error rate is within the agreed limit.
+- No critical authorization or security test fails.
+- Latency and cost stay within the product's limits.
+- Failed checks produce a clear reason and block release.
+
+Try adding a `critical_security_failures` parameter to the function. Even if the quality score is high, the release should be blocked when that parameter is greater than zero.
+
+Interview question: “How would you know that your new prompt or model version is better than the previous version?”
+
+A strong answer: use the same fixed evaluation set, compare task quality and safety, measure latency and cost, investigate regressions, and release gradually with a rollback plan.
+
+## Part 3 — Placement training: Defend your technical decisions
+
+For your Farm Marketplace project, an interviewer may ask you to explain why you selected each technology and how the components work together.
+
+### Practice the STAR + TECH method
+
+- S — Situation: What problem were you solving?
+- T — Task: What were you responsible for?
+- A — Action: What did you design, implement and test?
+- R — Result: What measurable outcome did you achieve?
+- TECH — Technical reasoning: Why this architecture, and what alternatives did you consider?
+
+### Three high-value interview questions
+
+1\. Why use React Native and Expo?
+
+A good answer discusses cross-platform development, shared code and the development workflow. Also explain any native-module, hardware or performance constraints relevant to your application.
+
+2\. How would you protect a marketplace API?
+
+Mention server-side authentication, object-level authorization, input validation, parameterized database queries, rate limiting, secret management and audit logging where appropriate. Never rely on the mobile app alone to enforce permissions.
+
+3\. How would you debug an order that appears in the app but not in the database?
+
+Trace the request from client to API, inspect the HTTP response and server logs using a correlation ID, verify database transaction behavior, and distinguish a failed operation from a delayed UI update. Reproduce the issue and add a regression test.
+
+### One-minute project-defense challenge
+
+Speak your answer aloud before typing it:
+
+“Explain the architecture of your Farm Marketplace app, why you chose PostgreSQL, what role Polygon and IPFS play, and how you would handle a failed transaction.”
+
+Keep your answer around 60–90 seconds. Clearly distinguish implemented and tested features from planned integrations.
+
+Evaluate my project answer
+
+## Part 4 — Active recall quiz
+
+Test your understanding of today's DSA, AI engineering and deployment concepts.
+
+For nums = [1, -1, 0] and k = 0, how many contiguous subarrays have sum 0?
+
+1 of 5
+
+A4
+
+B5
+
+C3
+
+D2
+
+Next
+
+## Day 146 — Completion checklist
+
+Solve the prefix-sum problem and explain why the hash map stores frequencies.
+
+Attempt the three DSA variations.
+
+Run and extend the AI release-checker code.
+
+Practise the three technical interview questions.
+
+Complete the quiz and review incorrect answers.
+
+0/5 tasks completed
+
+Continue to Day 147 planning
+
+Tomorrow — Day 147: Advanced DSA interview patterns, AI system design trade-offs, and a realistic technical mock interview.
+
+Today's takeaway: An engineer doesn't stop at making a solution work. They measure whether it works, protect it against failures, and explain why the design is appropriate.
