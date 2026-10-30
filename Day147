@@ -1,0 +1,269 @@
+# 📘 Today’s Learning — Day 147/150
+
+# The Final 3-Day Sprint
+
+30 October 2026 · DSA + AI/ML Engineering + Placements
+
+# 98%
+
+147/150
+
+Today's mission: Recognize advanced DSA patterns, make AI system design decisions, and practise defending your technical work like an engineer.
+
+- DSA interview patterns — 35 minutes
+- AI system design — 35 minutes
+- Technical mock interview — 25 minutes
+
+## Part 1 — DSA: Monotonic stack
+
+### 1. What is a monotonic stack?
+
+A monotonic stack maintains elements in either increasing or decreasing order.
+
+It is especially useful for problems involving:
+
+- Next greater element
+- Next smaller element
+- Previous greater or smaller element
+- Daily temperatures
+- Largest rectangle in a histogram
+
+Recognition clue: If a problem asks for the next greater or smaller element for every position, consider a monotonic stack.
+
+### 2. Example — Next Greater Element
+
+Given:
+
+```
+nums = [2, 1, 2, 4, 3]
+```
+
+Find the next greater element to the right for each number.
+
+Expected answer:
+
+```
+[4, 2, 4, -1, -1]
+```
+
+Explanation:
+
+- For `2`, the next greater number is `4`.
+- For `1`, the next greater number is `2`.
+- For the second `2`, the next greater number is `4`.
+- For `4` and `3`, no greater number exists to their right.
+
+### 3. Python implementation
+
+```
+def next_greater_element(nums):    result = [-1] * len(nums)    stack = []    for i in range(len(nums)):        while stack and nums[i] > nums[stack[-1]]:            index = stack.pop()            result[index] = nums[i]        stack.append(i)    return resultnums = [2, 1, 2, 4, 3]print(next_greater_element(nums))
+```
+
+### 4. Dry run
+
+| Current value | Stack (indices) | Action                                          |
+| ------------- | --------------- | ----------------------------------------------- |
+| 2             | [0]             | Push index 0                                    |
+| 1             | [0, 1]          | Push index 1                                    |
+| 2             | [0, 2]          | Resolve index 1 with 2                          |
+| 4             | [ ]             | Resolve index 2 and index 0 with 4, then push 3 |
+| 3             | [3, 4]          | Push index 4                                    |
+
+Complexity
+
+- Time: \\(O(n)\\) — every index is pushed and popped at most once.
+- Space: \\(O(n)\\) — result and stack.
+
+### 5. Interview extension — Daily Temperatures
+
+Given daily temperatures, return how many days each day must wait for a warmer temperature.
+
+Example:
+
+```
+temperatures = [73, 74, 75, 71, 69, 72, 76, 73]
+```
+
+Expected output:
+
+```
+[1, 1, 4, 2, 1, 1, 0, 0]
+```
+
+The same monotonic-stack pattern solves this problem. The difference is that you store the number of days between indices rather than the temperature itself.
+
+## Part 2 — AI Engineering: System design for an AI-powered application
+
+Today, let's design a real feature for your Farm Marketplace: an AI assistant that helps users discover products and prepare orders.
+
+### 1. Functional requirements
+
+The assistant should:
+
+1. Understand a user's natural-language request.
+2. Search available marketplace products.
+3. Filter by price, category and availability.
+4. Explain recommendations using actual product information.
+5. Prepare an order only after the user confirms it.
+6. Return the order status from the backend.
+
+### 2. Architecture
+
+React Native application
+
+Chat interface and order confirmation
+
+Node.js API
+
+Authentication · Validation · Rate limiting
+
+AI orchestration
+
+Intent detection · Context · Tool selection
+
+Product search
+
+PostgreSQL query
+
+Order service
+
+Validated business operation
+
+Response and monitoring
+
+Order status · Logs · Latency · Error tracking
+
+### 3. Important system design decisions
+
+| Design question                           | Recommended decision                             |
+| ----------------------------------------- | ------------------------------------------------ |
+| Where should product prices come from?    | Database, not model-generated text               |
+| Who validates orders?                     | Backend business logic                           |
+| Should AI directly write to the database? | No; use authorized backend tools                 |
+| When should an order be created?          | After explicit user confirmation                 |
+| How to prevent duplicate orders?          | Idempotency key and database constraints         |
+| What if the AI provider fails?            | Return a controlled error or offer normal search |
+| How to protect private data?              | Server-side authorization and access checks      |
+
+### 4. A critical concept — Idempotency
+
+Imagine a user clicks "Place Order" twice because the app is slow.
+
+Without protection, the system might create two orders.
+
+An idempotency key lets the backend recognize that both requests refer to the same operation.
+
+Illustrative Python logic:
+
+```
+processed_requests = {}def create_order(idempotency_key, order_data):    if idempotency_key in processed_requests:        return processed_requests[idempotency_key]    # In a real application, validate and persist    # the order in a database transaction.    order = {        "status": "created",        "items": order_data    }    processed_requests[idempotency_key] = order    return orderkey = "request-123"print(create_order(key, ["Seeds", "Fertilizer"]))print(create_order(key, ["Seeds", "Fertilizer"]))
+```
+
+This is only a teaching example. Production systems need durable storage, transaction-safe uniqueness and careful handling of concurrent requests. An in-memory dictionary is not sufficient across multiple servers or restarts.
+
+### 5. System design interview challenge
+
+Question: Design an AI agent that receives a marketplace order and sends it to a delivery agent, who can accept or reject it.
+
+A strong design should cover:
+
+- Order creation and unique order ID.
+- Delivery-agent assignment.
+- Incoming-order notification.
+- Accept/reject API.
+- Atomic status transition.
+- Live tracking after acceptance.
+- Retry and duplicate-event handling.
+- Notifications when the order status changes.
+
+Suggested order state machine:
+
+PENDING
+
+Accept
+
+ACCEPTED
+
+Enable tracking
+
+Reject
+
+REJECTED
+
+Reassign delivery
+
+The backend must validate every state transition. For example, a rejected order should not suddenly become accepted because an old notification was tapped.
+
+## Part 3 — Placement training: Technical mock interview
+
+Today, practise these questions as if you are sitting in a real AI/ML Engineer or Software Developer interview.
+
+### Round 1: Python and DSA
+
+1. What is the difference between a list and a tuple?
+2. Why is a dictionary lookup generally \\(O(1)\\) on average?
+3. Explain how a monotonic stack works.
+4. What is the difference between BFS and DFS?
+5. How would you optimize a nested-loop solution?
+
+### Round 2: AI/ML Engineering
+
+1. What is the difference between machine learning and deep learning?
+2. Explain RAG and why it is useful.
+3. What is an embedding?
+4. How do you evaluate an LLM application's output?
+5. How do you prevent prompt injection from causing unauthorized tool actions?
+
+### Round 3: Project defense
+
+1. Explain the architecture of your Farm Marketplace.
+2. Why did you choose PostgreSQL?
+3. What role do Polygon and IPFS play?
+4. How does the Women Safety Watch App handle connectivity failures?
+5. Describe a difficult technical problem you faced and how you resolved it.
+
+Interview tip: Don't just define a technology. Explain where you used it, why you chose it, what alternatives existed and what trade-off you accepted.
+
+## Part 4 — Active recall quiz
+
+In the Next Greater Element algorithm, why does each array index get pushed onto and popped from the stack at most once?
+
+1 of 5
+
+AThe stack is sorted using a separate sorting algorithm
+
+BThe algorithm uses binary search for every element
+
+CThe algorithm compares every pair of elements exactly once
+
+DAn index is pushed once and removed when its next greater element is found
+
+Next
+
+## Day 147 — Completion checklist
+
+Implement and dry-run the Next Greater Element problem.
+
+Solve Daily Temperatures using a monotonic stack.
+
+Explain idempotency with a real marketplace example.
+
+Draw the AI marketplace order workflow from memory.
+
+Answer at least five technical mock interview questions aloud.
+
+0/5 tasks completed
+
+Review my progress
+
+## Tomorrow — Day 148 preview
+
+- DSA: Dynamic programming interview patterns and optimization.
+- AI/ML: Model evaluation, deployment trade-offs and production monitoring.
+- Placement: Resume-based technical questioning and coding interview simulation.
+
+## Today's principle
+
+Think in patterns. Design for failure. Explain with confidence.
+
+You are now three days away from completing your 150-day learning journey. Keep the final stretch focused on practical implementation and interview readiness.
